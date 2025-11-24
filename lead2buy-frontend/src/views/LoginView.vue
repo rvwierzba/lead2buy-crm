@@ -1,24 +1,37 @@
 <template>
   <div class="login-container">
     <form @submit.prevent="handleLogin" class="login-form">
-      <img src="@/assets/l2b_logo.png" alt="Lead2Buy Logo" class="logo">
+      <img src="@/assets/l2b_logo.png" alt="Lead2Buy Logo" class="logo" />
 
       <div class="form-group">
         <label for="email">Email</label>
-        <input type="email" id="email" v-model="email" required placeholder="seuemail@exemplo.com" />
+        <input
+          type="email"
+          id="email"
+          v-model="email"
+          required
+          placeholder="seuemail@exemplo.com"
+        />
       </div>
 
       <div class="form-group">
         <label for="password">Senha</label>
-        <input type="password" id="password" v-model="password" required placeholder="••••••••" />
+        <input
+          type="password"
+          id="password"
+          v-model="password"
+          required
+          placeholder="••••••••"
+        />
       </div>
 
-      <button type="submit">Entrar</button>
-
-      <p v-if="errorMessage" class="error-message">{{ errorMessage }}</p>
+      <button type="submit" :disabled="loading">
+        {{ loading ? 'Entrando...' : 'Entrar' }}
+      </button>
 
       <p class="register-link">
-        Não tem uma conta? <router-link to="/register">Crie uma agora</router-link>
+        Não tem uma conta?
+        <router-link to="/register">Crie uma agora</router-link>
       </p>
     </form>
   </div>
@@ -28,15 +41,19 @@
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '../stores/authStore';
+import { useToast } from 'vue-toastification';
 
 const email = ref('');
 const password = ref('');
-const errorMessage = ref('');
+const loading = ref(false);
+
 const authStore = useAuthStore();
 const router = useRouter();
+const toast = useToast();
 
 const handleLogin = async () => {
-  errorMessage.value = '';
+  loading.value = true;
+
   const credentials = {
     email: email.value,
     password: password.value
@@ -45,16 +62,17 @@ const handleLogin = async () => {
   const success = await authStore.login(credentials);
 
   if (success) {
-    // A navegação agora é controlada pelo router guard
+    toast.success("Login realizado com sucesso");
     router.push('/');
   } else {
-    errorMessage.value = 'Email ou senha inválidos. Tente novamente.';
+    toast.error("Email ou senha inválidos. Tente novamente.");
   }
+
+  loading.value = false;
 };
 </script>
 
 <style scoped>
-/* ESTILO COMPLETO E CORRIGIDO PARA ESPELHAR O REGISTERVIEW */
 .login-container {
   display: flex;
   justify-content: center;
@@ -64,10 +82,12 @@ const handleLogin = async () => {
   padding: 20px 0;
   transition: background-color 0.3s ease;
 }
+
 .logo {
   max-width: 250px;
   margin-bottom: 30px;
 }
+
 .login-form {
   padding: 40px;
   background: var(--ui-bg);
@@ -80,17 +100,20 @@ const handleLogin = async () => {
   align-items: center;
   border: 1px solid var(--ui-border);
 }
+
 .form-group {
   margin-bottom: 20px;
   width: 100%;
   text-align: left;
 }
+
 label {
   display: block;
   margin-bottom: 8px;
   color: var(--text-color);
   font-weight: 600;
 }
+
 input {
   width: 100%;
   padding: 12px;
@@ -100,6 +123,7 @@ input {
   border-radius: 8px;
   box-sizing: border-box;
 }
+
 button {
   width: 100%;
   padding: 14px;
@@ -110,19 +134,24 @@ button {
   cursor: pointer;
   font-size: 16px;
   font-weight: bold;
+  transition: background-color 0.3s ease;
 }
+
 button:hover {
   background-color: #3A378A;
 }
-.error-message {
-  color: #E74C3C;
-  margin-top: 15px;
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
+
 .register-link {
   margin-top: 20px;
   font-size: 14px;
   color: var(--text-color);
 }
+
 .register-link a {
   color: var(--primary-color);
   font-weight: bold;

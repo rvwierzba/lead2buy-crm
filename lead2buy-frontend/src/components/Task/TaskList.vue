@@ -7,21 +7,22 @@
           <input
             type="checkbox"
             :checked="task.isCompleted"
-            @change="$emit('toggle-complete', task)"
+            @change="handleToggleComplete(task)"
           />
           <div class="task-details">
             <span class="task-title">{{ task.title }}</span>
-            <span class="task-due-date">Vence em: {{ new Date(task.dueDate).toLocaleDateString('pt-BR', { timeZone: 'UTC' }) }}</span>
+            <span class="task-due-date">Vence em: {{ formatDate(task.dueDate) }}</span>
           </div>
         </div>
         <div class="task-actions">
-          <button @click="$emit('delete-task', task.id)">Excluir</button>
+          <button @click="handleDelete(task.id)">Excluir</button>
         </div>
       </li>
       <li v-if="tasks.length === 0" class="no-tasks">
         Nenhuma tarefa agendada.
       </li>
     </ul>
+
     <form @submit.prevent="handleAddTask" class="add-task-form">
       <input type="text" v-model="newTaskTitle" placeholder="Adicionar nova tarefa..." required />
       <input type="date" v-model="newTaskDueDate" required />
@@ -32,25 +33,46 @@
 
 <script setup>
 import { ref } from 'vue';
+import { useToast } from 'vue-toastification';
 
 defineProps({
   tasks: { type: Array, required: true }
 });
 
 const emit = defineEmits(['add-task', 'delete-task', 'toggle-complete']);
+const toast = useToast();
 
 const newTaskTitle = ref('');
 const newTaskDueDate = ref('');
 
 const handleAddTask = () => {
-  if (newTaskTitle.value && newTaskDueDate.value) {
-    emit('add-task', {
-      title: newTaskTitle.value,
-      dueDate: newTaskDueDate.value
-    });
-    newTaskTitle.value = '';
-    newTaskDueDate.value = '';
+  if (!newTaskTitle.value || !newTaskDueDate.value) {
+    toast.warning("Preencha todos os campos antes de adicionar");
+    return;
   }
+
+  emit('add-task', {
+    title: newTaskTitle.value,
+    dueDate: newTaskDueDate.value
+  });
+
+  toast.success("Tarefa adicionada com sucesso");
+  newTaskTitle.value = '';
+  newTaskDueDate.value = '';
+};
+
+const handleDelete = (id) => {
+  emit('delete-task', id);
+  toast.info("Tarefa excluída");
+};
+
+const handleToggleComplete = (task) => {
+  emit('toggle-complete', task);
+  toast.success(task.isCompleted ? "Tarefa marcada como pendente" : "Tarefa concluída");
+};
+
+const formatDate = (date) => {
+  return new Date(date).toLocaleDateString('pt-BR', { timeZone: 'UTC' });
 };
 </script>
 

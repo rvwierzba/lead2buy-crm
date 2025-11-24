@@ -5,6 +5,7 @@
       <p class="page-subtitle">Visão geral do seu funil de vendas e atividades.</p>
     </header>
 
+    <!-- Estatísticas principais -->
     <div v-if="loadingStats" class="loading-text">Carregando métricas...</div>
     <div v-else-if="statsError" class="error-text">{{ statsError }}</div>
     <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
@@ -14,17 +15,25 @@
       <StatCard title="Tarefas Pendentes" :value="stats.pendingTasks" :icon="ClipboardDocumentListIcon" />
     </div>
 
+    <!-- Gráficos -->
     <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 mb-8">
       <div class="lg:col-span-3 card">
         <h3 class="card-header">Aquisição de Leads (Últimos 6 meses)</h3>
-        <LineChart />
+        <LineChart :chartData="leadsChartData" />
       </div>
       <div class="lg:col-span-2 card">
         <h3 class="card-header">Origem dos Leads</h3>
-        <PieChart />
+        <PieChart :chartData="sourceChartData" />
       </div>
     </div>
 
+    <!-- Insights Automáticos -->
+    <div class="card mb-8">
+      <h3 class="card-header">Insights Automáticos</h3>
+      <InsightsList />
+    </div>
+
+    <!-- Contatos recentes e tarefas -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <RecentContacts />
       <UpcomingTasks />
@@ -40,6 +49,7 @@ import LineChart from '@/components/Dashboard/LineChart.vue';
 import PieChart from '@/components/Dashboard/PieChart.vue';
 import RecentContacts from '@/components/Dashboard/RecentContacts.vue';
 import UpcomingTasks from '@/components/Dashboard/UpcomingTasks.vue';
+import InsightsList from '@/components/Dashboard/InsightsList.vue';
 import { UsersIcon, UserPlusIcon, CurrencyDollarIcon, ClipboardDocumentListIcon } from '@heroicons/vue/24/outline';
 
 const stats = ref({
@@ -48,16 +58,41 @@ const stats = ref({
   opportunities: 0,
   pendingTasks: 0,
 });
+const leadsChartData = ref(null);
+const sourceChartData = ref(null);
 const loadingStats = ref(true);
 const statsError = ref(null);
 
 const fetchDashboardStats = async () => {
   try {
-    const response = await apiService.getDashboardStats();
-    stats.value = response.data;
+    const statsRes = await apiService.getDashboardStats();
+    stats.value = statsRes.data;
+
+    const leadsRes = await apiService.getLeadsOverTime();
+    leadsChartData.value = {
+      labels: leadsRes.data.map(item => item.date),
+      datasets: [{
+        label: 'Leads',
+        data: leadsRes.data.map(item => item.count),
+        borderColor: '#3A378A',
+        backgroundColor: 'rgba(58,55,138,0.2)',
+        fill: true,
+        tension: 0.4
+      }]
+    };
+
+    const sourceRes = await apiService.getPerformanceBySource();
+    sourceChartData.value = {
+      labels: sourceRes.data.map(item => item.source),
+      datasets: [{
+        label: 'Leads por Fonte',
+        data: sourceRes.data.map(item => item.count),
+        backgroundColor: ['#3A378A', '#6C63FF', '#A29BFE', '#81ECEC', '#55EFC4']
+      }]
+    };
   } catch (err) {
-    console.error("Erro ao buscar estatísticas do dashboard:", err);
-    statsError.value = "Não foi possível carregar as estatísticas.";
+    console.error("Erro ao buscar dados do dashboard:", err);
+    statsError.value = "Não foi possível carregar os dados.";
   } finally {
     loadingStats.value = false;
   }

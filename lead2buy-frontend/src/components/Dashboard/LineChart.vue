@@ -1,22 +1,32 @@
 <template>
   <div class="chart-container">
-    <Line v-if="chartData.labels && chartData.labels.length" :data="chartData" :options="chartOptions" />
+    <Line v-if="chartData?.labels?.length" :data="chartData" :options="chartOptions" />
     <div v-else class="loading-text">Carregando dados do gráfico...</div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, computed, watch } from 'vue';
+import { computed } from 'vue';
 import { Line } from 'vue-chartjs';
-import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend } from 'chart.js';
-import apiService from '@/services/apiService';
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend
+} from 'chart.js';
 import { useTheme } from '@/composables/useTheme';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend);
 
+ defineProps({
+  chartData: Object
+});
+
 const { theme } = useTheme();
-const rawData = ref([]);
-const chartData = ref({ labels: [], datasets: [] });
 
 const chartOptions = computed(() => ({
   responsive: true,
@@ -40,34 +50,6 @@ const chartOptions = computed(() => ({
     }
   }
 }));
-
-const updateChartData = () => {
-  chartData.value = {
-    labels: rawData.value.map(d => d.date),
-    datasets: [
-      {
-        label: 'Novos Leads',
-        backgroundColor: 'rgba(59, 130, 246, 0.2)',
-        borderColor: 'rgba(59, 130, 246, 1)',
-        data: rawData.value.map(d => d.count),
-        fill: true,
-        tension: 0.4,
-      },
-    ],
-  };
-};
-
-onMounted(async () => {
-  try {
-    const response = await apiService.getLeadsOverTime();
-    rawData.value = response.data;
-    updateChartData();
-  } catch (err) {
-    console.error("Erro ao carregar dados do gráfico de linha:", err);
-  }
-});
-
-watch(theme, updateChartData);
 </script>
 
 <style scoped>

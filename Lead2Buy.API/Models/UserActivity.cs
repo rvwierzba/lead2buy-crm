@@ -11,7 +11,7 @@ namespace Lead2Buy.API.Models
         public string ActionType { get; set; } = string.Empty; // ex: "StageChanged", "InteractionAdded", "TaskCompleted"
         public string? Details { get; set; }
 
-        public User User { get; set; }
-        public Contact Contact { get; set; }
+        public User User { get; set; } = default!;
+        public Contact Contact { get; set; } = default!;
     }
 }

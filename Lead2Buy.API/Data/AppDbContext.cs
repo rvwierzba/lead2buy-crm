@@ -1,5 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Lead2Buy.API.Models; 
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+
 
 namespace Lead2Buy.API.Data
 {
@@ -19,6 +22,8 @@ namespace Lead2Buy.API.Data
         public DbSet<FunnelStage> FunnelStages { get; set; }
         public DbSet<StageResponsibility> StageResponsibilities { get; set; }
         public DbSet<UserActivity> UserActivities { get; set; }
+        public DbSet<UserPreferences> UserPreferences { get; set; }
+
 
 
 
@@ -88,6 +93,27 @@ namespace Lead2Buy.API.Data
                     .HasForeignKey(x => x.ContactId)
                     .OnDelete(DeleteBehavior.Cascade);
             }); 
+
+            modelBuilder.Entity<UserPreferences>(b =>
+            {
+                b.HasKey(x => x.UserId);
+
+                var stringListConverter = new ValueConverter<List<string>, string>(
+                    v => string.Join(';', v),
+                    v => v.Split(';', StringSplitOptions.RemoveEmptyEntries).ToList()
+                );
+
+                var stringListComparer = new ValueComparer<List<string>>(
+                    (c1, c2) => c1.SequenceEqual(c2),
+                    c => c.Aggregate(0, (a, v) => HashCode.Combine(a, v.GetHashCode())),
+                    c => c.ToList()
+                );
+
+                b.Property(x => x.ActiveWidgets)
+                    .HasConversion(stringListConverter)
+                    .Metadata.SetValueComparer(stringListComparer);
+            });
+
 
 
         }

@@ -1,0 +1,52 @@
+using Lead2Buy.API.Data;
+using Lead2Buy.API.Models;
+using Lead2Buy.API.DTOs.User;
+using Microsoft.EntityFrameworkCore;
+
+namespace Lead2Buy.API.Services;
+
+public class UserPreferencesService : IUserPreferencesService
+{
+    private readonly AppDbContext _db;
+
+    public UserPreferencesService(AppDbContext db) => _db = db;
+
+    public async Task<UserPreferencesDto?> GetAsync(string userId)
+    {
+        var entity = await _db.UserPreferences
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.UserId == userId);
+
+        if (entity is null)
+            return null;
+
+        return new UserPreferencesDto
+        {
+            UserId = entity.UserId,
+            ActiveWidgets = entity.ActiveWidgets ?? new List<string>()
+        };
+    }
+
+    public async Task SaveAsync(UserPreferencesDto dto)
+    {
+        var entity = await _db.UserPreferences
+            .FirstOrDefaultAsync(x => x.UserId == dto.UserId);
+
+        if (entity is null)
+        {
+            entity = new UserPreferences
+            {
+                UserId = dto.UserId,
+                ActiveWidgets = dto.ActiveWidgets ?? new List<string>()
+            };
+            _db.UserPreferences.Add(entity);
+        }
+        else
+        {
+            entity.ActiveWidgets = dto.ActiveWidgets ?? new List<string>();
+            _db.UserPreferences.Update(entity);
+        }
+
+        await _db.SaveChangesAsync();
+    }
+}

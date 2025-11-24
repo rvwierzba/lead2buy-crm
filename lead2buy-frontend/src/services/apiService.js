@@ -8,25 +8,22 @@ const apiClient = axios.create({
   }
 });
 
+// Request interceptor: adiciona token se existir
 apiClient.interceptors.request.use(config => {
   const authStore = useAuthStore();
   const token = authStore.token;
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+  if (token?.value) {
+    config.headers.Authorization = `Bearer ${token.value}`;
   }
   return config;
-}, error => {
-  return Promise.reject(error);
-});
+}, error => Promise.reject(error));
 
+// Response interceptor: trata erro 401
 apiClient.interceptors.response.use(
-  (response) => {
-    return response;
-  },
-  (error) => {
+  response => response,
+  error => {
     const authStore = useAuthStore();
-    if (error.response && error.response.status === 401) {
-      console.log("Token expirado ou inválido. Deslogando...");
+    if (error.response?.status === 401) {
       authStore.logout();
     }
     return Promise.reject(error);
@@ -34,12 +31,15 @@ apiClient.interceptors.response.use(
 );
 
 export default {
+  // Auth
   register(userData) {
     return apiClient.post('/api/auth/register', userData);
   },
   login(credentials) {
     return apiClient.post('/api/auth/login', credentials);
   },
+
+  // Contacts
   getContacts(search = '', status = '') {
     return apiClient.get('/api/contacts', { params: { search, status } });
   },
@@ -61,11 +61,15 @@ export default {
   importContacts(file) {
     const formData = new FormData();
     formData.append('file', file);
-    return apiClient.post('/api/contacts/import', formData, { headers: { 'Content-Type': 'multipart/form-data' } });
+    return apiClient.post('/api/contacts/import', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
   },
   downloadImportTemplate() {
     return apiClient.get('/api/contacts/import-template', { responseType: 'blob' });
   },
+
+  // Tasks
   getTasksForContact(contactId) {
     return apiClient.get(`/api/tasks/contact/${contactId}`);
   },
@@ -78,6 +82,8 @@ export default {
   deleteTask(id) {
     return apiClient.delete(`/api/tasks/${id}`);
   },
+
+  // Dashboard
   getDashboardStats() {
     return apiClient.get('/api/dashboard/statistics');
   },
@@ -87,6 +93,14 @@ export default {
   getPerformanceBySource() {
     return apiClient.get('/api/dashboard/performance-by-source');
   },
+  getRecentContacts() {
+    return apiClient.get('/api/dashboard/recent-contacts');
+  },
+  getUpcomingTasks() {
+    return apiClient.get('/api/dashboard/upcoming-tasks');
+  },
+
+  // Chatbot
   converseWithChatbot(prompt) {
     return apiClient.post('/api/chatbot/converse', { prompt });
   },
@@ -95,15 +109,12 @@ export default {
     formData.append('prompt', prompt);
     formData.append('file', file);
     formData.append('userId', userId);
-    return apiClient.post('/api/chatbot/converse-with-attachment', formData, { headers: { 'Content-Type': 'multipart/form-data' } });
+    return apiClient.post('/api/chatbot/converse-with-attachment', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
   },
-   getRecentContacts() {
-    return apiClient.get('/api/dashboard/recent-contacts');
-  },
-  getUpcomingTasks() {
-    return apiClient.get('/api/dashboard/upcoming-tasks');
-  },
-  // --- Métodos para Network ---
+
+  // Network
   getNetworkContacts() {
     return apiClient.get('/api/network');
   },
@@ -115,5 +126,18 @@ export default {
   },
   deleteNetworkContact(id) {
     return apiClient.delete(`/api/network/${id}`);
+  },
+
+  // Insights
+  getInsightsOverview(days = 30) {
+    return apiClient.get(`/api/insights/overview?days=${days}`);
+  },
+
+  // 🔥 NEW IMPLEMENTATION: User Preferences
+  getUserPreferences(userId) {
+    return apiClient.get(`/api/userpreferences/${userId}`);
+  },
+  saveUserPreferences(preferences) {
+    return apiClient.post('/api/userpreferences', preferences);
   }
 };

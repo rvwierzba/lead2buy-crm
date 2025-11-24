@@ -3,59 +3,86 @@ import { useAuthStore } from '@/stores/authStore';
 
 class SignalRService {
     constructor() {
-        this.connection = null;
-        this.startPromise = null;
+        this.connections = {}; // permite múltiplos hubs
+        this.startPromises = {};
     }
 
-    startConnection() {
+    startConnection(hubUrl = "/notificationHub") {
         const authStore = useAuthStore();
         const token = authStore.token;
 
         if (!token) {
-            console.log("SignalR: Token não encontrado. Conexão não iniciada.");
+            console.log(`SignalR: Token não encontrado. Conexão para ${hubUrl} não iniciada.`);
             return Promise.reject("Token não encontrado.");
         }
 
-        this.connection = new signalR.HubConnectionBuilder()
-            .withUrl("/notificationHub", {
+        // Evita recriar conexão se já existir
+        if (this.connections[hubUrl]) {
+            return this.startPromises[hubUrl];
+        }
+
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl(hubUrl, {
                 accessTokenFactory: () => token
             })
             .withAutomaticReconnect()
             .build();
 
-        this.startPromise = this.connection.start()
-            .then(() => console.log("SignalR Connection Started"))
+        this.connections[hubUrl] = connection;
+
+        this.startPromises[hubUrl] = connection.start()
+            .then(() => console.log(`SignalR conectado em ${hubUrl}`))
             .catch(err => {
-                console.error("SignalR Connection Error: ", err);
-                // Limpa a promessa em caso de falha para permitir nova tentativa
-                this.startPromise = null;
+                console.error(`Erro ao conectar no hub ${hubUrl}:`, err);
+                this.connections[hubUrl] = null;
+                this.startPromises[hubUrl] = null;
                 return Promise.reject(err);
             });
 
-        return this.startPromise;
+        return this.startPromises[hubUrl];
     }
 
-    // Garante que a conexão está pronta antes de registrar um listener
-    async on(methodName, newMethod) {
-        if (!this.startPromise) {
-            // Se a conexão não foi nem tentada, inicia agora
-            await this.startConnection();
+    // Registrar listener em um hub específico
+    async on(hubUrl, methodName, newMethod) {
+        if (!this.startPromises[hubUrl]) {
+            await this.startConnection(hubUrl);
         } else {
-            // Se já foi tentada, apenas aguarda a conclusão
-            await this.startPromise;
+            await this.startPromises[hubUrl];
         }
 
-        if (this.connection) {
-            this.connection.on(methodName, newMethod);
+        if (this.connections[hubUrl]) {
+            this.connections[hubUrl].on(methodName, newMethod);
         }
     }
 
-    stopConnection() {
-        if (this.connection) {
-            this.connection.stop();
-            this.connection = null;
-            this.startPromise = null;
+    // Enviar mensagem para o hub (se precisar no futuro)
+    async invoke(hubUrl, methodName, ...args) {
+        if (!this.startPromises[hubUrl]) {
+            await this.startConnection(hubUrl);
+        } else {
+            await this.startPromises[hubUrl];
         }
+
+        if (this.connections[hubUrl]) {
+            return this.connections[hubUrl].invoke(methodName, ...args);
+        }
+    }
+
+    // Encerrar conexão de um hub específico
+    stopConnection(hubUrl = "/notificationHub") {
+        if (this.connections[hubUrl]) {
+            this.connections[hubUrl].stop();
+            this.connections[hubUrl] = null;
+            this.startPromises[hubUrl] = null;
+            console.log(`SignalR desconectado de ${hubUrl}`);
+        }
+    }
+
+    // Encerrar todas as conexões
+    stopAllConnections() {
+        Object.keys(this.connections).forEach(hubUrl => {
+            this.stopConnection(hubUrl);
+        });
     }
 }
 
