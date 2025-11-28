@@ -31,7 +31,7 @@ apiClient.interceptors.response.use(
 );
 
 export default {
-  // Auth
+  // 🔐 Auth
   register(userData) {
     return apiClient.post('/api/auth/register', userData);
   },
@@ -39,7 +39,7 @@ export default {
     return apiClient.post('/api/auth/login', credentials);
   },
 
-  // Contacts
+  // 👥 Contacts
   getContacts(search = '', status = '') {
     return apiClient.get('/api/contacts', { params: { search, status } });
   },
@@ -69,7 +69,7 @@ export default {
     return apiClient.get('/api/contacts/import-template', { responseType: 'blob' });
   },
 
-  // Tasks
+  // ✅ Tasks
   getTasksForContact(contactId) {
     return apiClient.get(`/api/tasks/contact/${contactId}`);
   },
@@ -83,7 +83,7 @@ export default {
     return apiClient.delete(`/api/tasks/${id}`);
   },
 
-  // Dashboard
+  // 📊 Dashboard
   getDashboardStats() {
     return apiClient.get('/api/dashboard/statistics');
   },
@@ -100,7 +100,7 @@ export default {
     return apiClient.get('/api/dashboard/upcoming-tasks');
   },
 
-  // Chatbot
+  // 🤖 Chatbot
   converseWithChatbot(prompt) {
     return apiClient.post('/api/chatbot/converse', { prompt });
   },
@@ -114,7 +114,7 @@ export default {
     });
   },
 
-  // Network
+  // 🌐 Network
   getNetworkContacts() {
     return apiClient.get('/api/network');
   },
@@ -128,16 +128,39 @@ export default {
     return apiClient.delete(`/api/network/${id}`);
   },
 
-  // Insights
+  // 💡 Insights
   getInsightsOverview(days = 30) {
     return apiClient.get(`/api/insights/overview?days=${days}`);
   },
 
-  // 🔥 NEW IMPLEMENTATION: User Preferences
+  // ⚙️ User Preferences
   getUserPreferences(userId) {
     return apiClient.get(`/api/userpreferences/${userId}`);
   },
   saveUserPreferences(preferences) {
     return apiClient.post('/api/userpreferences', preferences);
+  },
+
+  // 🔥 Admin Endpoints (novos)
+  getAdminDashboardStats() {
+    return apiClient.get('/api/dashboard/admin-statistics');
+  },
+  getAdminReports() {
+    return apiClient.get('/api/reports/admin');
+  },
+  getTeamPerformance(team) {
+    return apiClient.get(`/api/reports/team-performance?team=${team}`);
+  },
+  getCampaignPerformance() {
+    return apiClient.get('/api/reports/campaign-performance');
+  },
+  getConversionIndicators() {
+    return apiClient.get('/api/reports/conversion-indicators');
+  },
+  getAdminUsers() {
+    return apiClient.get('/api/admin/users');
+  },
+  deleteAdminUser(id) {
+    return apiClient.delete(`/api/admin/users/${id}`);
   }
 };

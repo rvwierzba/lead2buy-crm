@@ -1,13 +1,10 @@
-using Lead2Buy.API.Data;
-using Lead2Buy.API.Models;
-using Lead2Buy.API.Dtos.User;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using Lead2Buy.API.Dtos.User;
 using Lead2Buy.API.Services;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.Tokens;
 
 namespace Lead2Buy.API.Controllers
 {
@@ -15,36 +12,21 @@ namespace Lead2Buy.API.Controllers
     [Route("api/[controller]")]
     public class AuthController : ControllerBase
     {
-        private readonly AppDbContext _context;
-        private readonly IConfiguration _configuration;
-        private readonly IEmailService _emailService;
+        private readonly IAuthService _service;
+        private readonly IConfiguration _config;
 
-        public AuthController(AppDbContext context, IConfiguration configuration, IEmailService emailService)
+        public AuthController(IAuthService service, IConfiguration config)
         {
-            _context = context;
-            _configuration = configuration;
-            _emailService = emailService;
+            _service = service;
+            _config = config;
         }
 
         [HttpPost("register")]
         public async Task<IActionResult> Register(RegisterUserDto dto)
         {
-            if (await _context.Users.AnyAsync(u => u.Email == dto.Email))
-            {
-                return BadRequest("O e-mail já está em uso.");
-            }
-
-            var user = new User
-            {
-                Name = dto.Name,
-                Email = dto.Email,
-                PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password)
-            };
-
-            _context.Users.Add(user);
-            await _context.SaveChangesAsync();
-
-            await _emailService.SendWelcomeEmailAsync(user.Email, user.Name);
+            var (success, error) = await _service.RegisterAsync(dto);
+            if (!success)
+                return BadRequest(error);
 
             return Ok(new { message = "Usuário registrado com sucesso." });
         }
@@ -52,50 +34,47 @@ namespace Lead2Buy.API.Controllers
         [HttpPost("login")]
         public async Task<IActionResult> Login(LoginUserDto dto)
         {
-            var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == dto.Email);
-
-            if (user == null || !BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash))
-            {
+            // Valida credenciais via serviço
+            var user = await _service.ValidateCredentialsAsync(dto);
+            if (user == null)
                 return Unauthorized(new { message = "E-mail ou senha inválidos." });
-            }
 
+            // Gera token JWT com claims
             var token = GenerateJwtToken(user);
-            return Ok(new { token });
+
+            return Ok(new
+            {
+                token,
+                user = new { user.Id, user.Name, user.Email, user.Role }
+            });
         }
 
-        private string GenerateJwtToken(User user)
+        private string GenerateJwtToken(UserAuthDto user)
         {
-            var tokenHandler = new JwtSecurityTokenHandler();
+            var issuer = Environment.GetEnvironmentVariable("JWT_ISSUER") ?? _config["Jwt:Issuer"];
+            var audience = Environment.GetEnvironmentVariable("JWT_AUDIENCE") ?? _config["Jwt:Audience"];
+            var secret = Environment.GetEnvironmentVariable("JWT_KEY") ?? _config["Jwt:Key"];
 
-            // --- CORREÇÃO ---
-            var secret = _configuration["JWT_KEY"];
-            if (string.IsNullOrEmpty(secret))
-                throw new InvalidOperationException("JWT_KEY não configurada no appsettings ou variáveis de ambiente.");
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret!));
+            var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
-            var key = Encoding.UTF8.GetBytes(secret);
-
-            var issuer = _configuration["JWT_ISSUER"];
-            var audience = _configuration["JWT_AUDIENCE"];
-
-            var tokenDescriptor = new SecurityTokenDescriptor
+            var claims = new List<Claim>
             {
-                Subject = new ClaimsIdentity(new[]
-                {
-                    new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                    new Claim(ClaimTypes.Name, user.Name),
-                    new Claim(ClaimTypes.Email, user.Email)
-                }),
-                Expires = DateTime.UtcNow.AddDays(7),
-                Issuer = issuer,
-                Audience = audience,
-                SigningCredentials = new SigningCredentials(
-                    new SymmetricSecurityKey(key),
-                    SecurityAlgorithms.HmacSha256Signature
-                )
+                new(JwtRegisteredClaimNames.Sub, user.Email),
+                new("name", user.Name ?? user.Email),
+                new(ClaimTypes.Role, user.Role ?? "User"),
+                new("uid", user.Id.ToString())
             };
 
-            var token = tokenHandler.CreateToken(tokenDescriptor);
-            return tokenHandler.WriteToken(token);
+            var token = new JwtSecurityToken(
+                issuer: issuer,
+                audience: audience,
+                claims: claims,
+                expires: DateTime.UtcNow.AddHours(8),
+                signingCredentials: creds
+            );
+
+            return new JwtSecurityTokenHandler().WriteToken(token);
         }
     }
 }

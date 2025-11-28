@@ -30,6 +30,20 @@
             <span>Network</span>
           </router-link>
         </li>
+
+        <!-- 👇 Links extras só para Admin -->
+        <li v-if="authStore.isAdmin" class="nav-item">
+          <router-link to="/admin/users" class="nav-link admin-link" exact-active-class="active">
+            <i class="fas fa-user-shield"></i>
+            <span>Gerenciar Usuários</span>
+          </router-link>
+        </li>
+        <li v-if="authStore.isAdmin" class="nav-item">
+          <router-link to="/admin/reports" class="nav-link admin-link" exact-active-class="active">
+            <i class="fas fa-chart-line"></i>
+            <span>Relatórios Admin</span>
+          </router-link>
+        </li>
       </ul>
 
       <div class="user-actions">
@@ -56,10 +70,8 @@
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/authStore';
 import { useTheme } from '@/composables/useTheme';
-import BasicToggleSwitch from './toggle-switch.vue'; // <-- O nome do arquivo deve ser este
+import BasicToggleSwitch from './toggle-switch.vue';
 
-// isDark é o estado (true/false), toggleTheme é a função que o altera.
-// O v-model no componente filho vai chamar a função automaticamente.
 const { isDark, toggleTheme } = useTheme();
 const authStore = useAuthStore();
 const router = useRouter();
@@ -71,8 +83,6 @@ const logout = () => {
 </script>
 
 <style scoped>
-/* O seu CSS original do Navbar.vue está perfeito, não precisa mudar nada. */
-/* Cole ele aqui ou mantenha o que você já tinha. */
 .navbar {
   background-color: var(--color-background);
   border-bottom: 1px solid var(--color-border);
@@ -126,6 +136,17 @@ const logout = () => {
   font-weight: 700;
   background-color: var(--color-background-mute);
 }
+
+/* 👇 Destaque para links de Admin */
+.admin-link {
+  color: var(--primary-color);
+  font-weight: 600;
+}
+.admin-link:hover {
+  background-color: var(--color-background-soft);
+  color: var(--primary-color);
+}
+
 .user-actions {
   display: flex;
   align-items: center;
@@ -147,7 +168,4 @@ const logout = () => {
   cursor: pointer;
   font-weight: 500;
 }
-/* A classe .theme-toggle não é mais necessária aqui,
-   pois o estilo está dentro do componente filho.
-   Pode remover se quiser. */
 </style>

@@ -6,4 +6,6 @@ public interface IUserPreferencesService
 {
     Task<UserPreferencesDto?> GetAsync(string userId);
     Task SaveAsync(UserPreferencesDto dto);
+    Task DeleteAsync(string userId);
+
 }

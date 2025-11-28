@@ -1,15 +1,19 @@
 using Lead2Buy.API.Data;
-using Lead2Buy.API.Models;
 using Lead2Buy.API.DTOs.User;
+using Lead2Buy.API.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace Lead2Buy.API.Services;
+
 
 public class UserPreferencesService : IUserPreferencesService
 {
     private readonly AppDbContext _db;
 
-    public UserPreferencesService(AppDbContext db) => _db = db;
+    public UserPreferencesService(AppDbContext db)
+    {
+        _db = db;
+    }
 
     public async Task<UserPreferencesDto?> GetAsync(string userId)
     {
@@ -17,14 +21,13 @@ public class UserPreferencesService : IUserPreferencesService
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.UserId == userId);
 
-        if (entity is null)
-            return null;
-
-        return new UserPreferencesDto
-        {
-            UserId = entity.UserId,
-            ActiveWidgets = entity.ActiveWidgets ?? new List<string>()
-        };
+        return entity is null
+            ? null
+            : new UserPreferencesDto
+            {
+                UserId = entity.UserId,
+                ActiveWidgets = entity.ActiveWidgets
+            };
     }
 
     public async Task SaveAsync(UserPreferencesDto dto)
@@ -37,16 +40,28 @@ public class UserPreferencesService : IUserPreferencesService
             entity = new UserPreferences
             {
                 UserId = dto.UserId,
-                ActiveWidgets = dto.ActiveWidgets ?? new List<string>()
+                ActiveWidgets = dto.ActiveWidgets
             };
             _db.UserPreferences.Add(entity);
         }
         else
         {
-            entity.ActiveWidgets = dto.ActiveWidgets ?? new List<string>();
+            entity.ActiveWidgets = dto.ActiveWidgets;
             _db.UserPreferences.Update(entity);
         }
 
         await _db.SaveChangesAsync();
+    }
+
+    public async Task DeleteAsync(string userId)
+    {
+        var entity = await _db.UserPreferences
+            .FirstOrDefaultAsync(x => x.UserId == userId);
+
+        if (entity is not null)
+        {
+            _db.UserPreferences.Remove(entity);
+            await _db.SaveChangesAsync();
+        }
     }
 }

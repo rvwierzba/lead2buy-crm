@@ -15,6 +15,12 @@
       <StatCard title="Tarefas Pendentes" :value="stats.pendingTasks" :icon="ClipboardDocumentListIcon" />
     </div>
 
+    <!-- Estatísticas exclusivas para Admin -->
+    <div v-if="authStore.isAdmin" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <StatCard title="Usuários Ativos" :value="adminStats.activeUsers" :icon="UsersIcon" />
+      <StatCard title="Relatórios Gerados" :value="adminStats.reportsGenerated" :icon="ClipboardDocumentListIcon" />
+    </div>
+
     <!-- Gráficos -->
     <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 mb-8">
       <div class="lg:col-span-3 card">
@@ -43,6 +49,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue';
+import { useAuthStore } from '@/stores/authStore';
 import apiService from '@/services/apiService';
 import StatCard from '@/components/Dashboard/StatCard.vue';
 import LineChart from '@/components/Dashboard/LineChart.vue';
@@ -52,11 +59,17 @@ import UpcomingTasks from '@/components/Dashboard/UpcomingTasks.vue';
 import InsightsList from '@/components/Dashboard/InsightsList.vue';
 import { UsersIcon, UserPlusIcon, CurrencyDollarIcon, ClipboardDocumentListIcon } from '@heroicons/vue/24/outline';
 
+const authStore = useAuthStore();
+
 const stats = ref({
   totalLeads: 0,
   newContactsThisMonth: 0,
   opportunities: 0,
   pendingTasks: 0,
+});
+const adminStats = ref({
+  activeUsers: 0,
+  reportsGenerated: 0
 });
 const leadsChartData = ref(null);
 const sourceChartData = ref(null);
@@ -98,8 +111,20 @@ const fetchDashboardStats = async () => {
   }
 };
 
+const fetchAdminStats = async () => {
+  if (authStore.isAdmin) {
+    try {
+      const res = await apiService.getAdminDashboardStats(); // precisa existir no back
+      adminStats.value = res.data;
+    } catch {
+      console.error("Erro ao buscar dados de admin");
+    }
+  }
+};
+
 onMounted(() => {
   fetchDashboardStats();
+  fetchAdminStats();
 });
 </script>
 

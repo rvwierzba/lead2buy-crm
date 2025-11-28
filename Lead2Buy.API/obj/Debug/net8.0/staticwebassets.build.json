@@ -1,1 +1,11 @@
-{"Version":1,"Hash":"MRWg6vGyhFeGTQ6gkH1Q2+Ro+EGAkyw/wGO4mj/iBZ0=","Source":"Lead2Buy.API","BasePath":"/","Mode":"Root","ManifestType":"Build","ReferencedProjectsConfiguration":[],"DiscoveryPatterns":[],"Assets":[],"Endpoints":[]}
+{
+  "Version": 1,
+  "Hash": "sT1Pv9Zlq4gjcXGCjniU6VafmymnF1SerfgEsRpSp1s=",
+  "Source": "Lead2Buy.API",
+  "BasePath": "_content/Lead2Buy.API",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": []
+}

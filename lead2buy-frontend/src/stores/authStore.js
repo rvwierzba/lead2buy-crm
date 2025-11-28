@@ -1,12 +1,14 @@
 import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
 import apiService from '../services/apiService';
+import jwtDecode from 'jwt-decode';
 
 export const useAuthStore = defineStore('auth', () => {
   const token = ref(localStorage.getItem('token') || null);
   const user = ref(null);
 
   const isAuthenticated = computed(() => !!token.value);
+  const isAdmin = computed(() => user.value?.role === 'Admin');
 
   async function login(credentials) {
     try {
@@ -16,8 +18,13 @@ export const useAuthStore = defineStore('auth', () => {
       localStorage.setItem('token', newToken);
       token.value = newToken;
 
-      // Se o backend retornar dados do usuário, podemos salvar aqui futuramente
-      // user.value = response.data.user;
+      // Decodifica o JWT para extrair role e outros dados
+      const decoded = jwtDecode(newToken);
+      user.value = {
+        id: decoded.sub,
+        email: decoded.email,
+        role: decoded.role // claim que o backend está enviando
+      };
 
       return true;
     } catch {
@@ -32,20 +39,28 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.removeItem('token');
     token.value = null;
     user.value = null;
-
-    // Recarrega a página para limpar o estado e CSS
     window.location.href = '/login';
   }
 
   function checkAuth() {
     const savedToken = localStorage.getItem('token');
     token.value = savedToken || null;
+
+    if (savedToken) {
+      const decoded = jwtDecode(savedToken);
+      user.value = {
+        id: decoded.sub,
+        email: decoded.email,
+        role: decoded.role
+      };
+    }
   }
 
   return {
     token,
     user,
     isAuthenticated,
+    isAdmin,
     login,
     logout,
     checkAuth

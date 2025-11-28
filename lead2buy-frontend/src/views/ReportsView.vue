@@ -5,7 +5,12 @@
     <!-- Seletor de Widgets -->
     <div class="widget-selector">
       <label v-for="widget in todosWidgets" :key="widget">
-        <input type="checkbox" :value="widget" v-model="widgetsAtivos" @change="salvarPreferencias" />
+        <input
+          type="checkbox"
+          :value="widget"
+          v-model="widgetsAtivos"
+          @change="salvarPreferencias"
+        />
         {{ widgetLabels[widget] }}
       </label>
     </div>
@@ -43,8 +48,15 @@
         <option value="Equipe C">Equipe C</option>
       </select>
 
-      <button @click="exportCSV" class="export-btn">📤 Exportar CSV</button>
-      <button @click="exportToPDF" class="export-btn">📄 Exportar PDF</button>
+      <!-- Exportações só para Admin -->
+      <button v-if="authStore.isAdmin" @click="exportCSV" class="export-btn" :disabled="exporting">
+        <span v-if="exporting">📤 Exportando...</span>
+        <span v-else>📤 Exportar CSV</span>
+      </button>
+      <button v-if="authStore.isAdmin" @click="exportToPDF" class="export-btn" :disabled="exportingPdf">
+        <span v-if="exportingPdf">📄 Gerando PDF...</span>
+        <span v-else>📄 Exportar PDF</span>
+      </button>
     </div>
 
     <!-- Indicadores -->
@@ -106,289 +118,346 @@
       :origem="selectedSource"
       :status="selectedStatus"
     />
+
+    <!-- Seção exclusiva para Admin -->
+    <section v-if="authStore.isAdmin" class="card admin-card">
+      <h3 class="card-header">Relatórios Administrativos</h3>
+      <p class="card-text">Somente administradores podem acessar relatórios globais e gerenciais.</p>
+      <ul class="report-list">
+        <li><router-link to="/admin/reports/users">👥 Relatório de Usuários</router-link></li>
+        <li><router-link to="/admin/reports/system">⚙️ Relatório do Sistema</router-link></li>
+        <li><router-link to="/admin/reports/performance">📈 Relatório de Performance Geral</router-link></li>
+      </ul>
+    </section>
   </div>
 </template>
 
 <script setup>
-  import { ref, onMounted } from 'vue';
-  import { useToast } from 'vue-toastification';
-  import html2pdf from 'html2pdf.js';
-  import apiService from '@/services/apiService';
-  import LineChart from '@/components/Dashboard/LineChart.vue';
-  import PieChart from '@/components/Dashboard/PieChart.vue';
-  import FunilChart from '@/components/Dashboard/Funil/FunilChart.vue';
-  import ComparativoEquipeChart from '@/components/Dashboard/ComparativoEquipeChart.vue';
-  import ComparativoCampanhaChart from '@/components/Dashboard/ComparativoCampanhaChart.vue';
-  import IndicadoresConversao from '@/components/Dashboard/IndicadoresConversao.vue';
-  import RelatorioPDF from '@/components/Dashboard/Funil/RelatorioPDF.vue';
-  import AgendamentoRelatorio from '@/components/Dashboard/AgendamentoRelatorio.vue';
+import { ref, onMounted } from 'vue';
+import { useToast } from 'vue-toastification';
+import html2pdf from 'html2pdf.js';
+import { useAuthStore } from '@/stores/authStore';
+import apiService from '@/services/apiService';
 
-  const toast = useToast();
+import LineChart from '@/components/Dashboard/LineChart.vue';
+import PieChart from '@/components/Dashboard/PieChart.vue';
+import FunilChart from '@/components/Dashboard/Funil/FunilChart.vue';
+import ComparativoEquipeChart from '@/components/Dashboard/ComparativoEquipeChart.vue';
+import ComparativoCampanhaChart from '@/components/Dashboard/ComparativoCampanhaChart.vue';
+import IndicadoresConversao from '@/components/Dashboard/IndicadoresConversao.vue';
+import RelatorioPDF from '@/components/Dashboard/Funil/RelatorioPDF.vue';
+import AgendamentoRelatorio from '@/components/Dashboard/AgendamentoRelatorio.vue';
 
-  // Filtros
-  const selectedPeriod = ref('30');
-  const selectedSource = ref('');
-  const selectedStatus = ref('');
-  const selectedTeam = ref('');
+const toast = useToast();
+const authStore = useAuthStore();
 
-  // Dados
-  const stats = ref({});
-  const leadsChartData = ref(null);
-  const sourceChartData = ref(null);
-  const funnelData = ref([]);
-  const teamComparisonData = ref(null);
-  const campanhaChartData = ref(null);
-  const indicadoresConversao = ref({});
-  const pdfRef = ref(null);
+const exporting = ref(false);
+const exportingPdf = ref(false);
 
-  // Painel personalizável
-  const todosWidgets = [
-    'lineChart',
-    'pieChart',
-    'funnelChart',
-    'teamChart',
-    'campaignChart',
-    'indicadores'
-  ];
+// Filtros
+const selectedPeriod = ref('30');
+const selectedSource = ref('');
+const selectedStatus = ref('');
+const selectedTeam = ref('');
 
-  const widgetLabels = {
-    lineChart: 'Evolução de Leads',
-    pieChart: 'Desempenho por Fonte',
-    funnelChart: 'Funil de Conversão',
-    teamChart: 'Comparativo por Equipe',
-    campaignChart: 'Comparativo por Campanha',
-    indicadores: 'Indicadores de Conversão'
-  };
+// Dados base
+const stats = ref({});
+const leadsChartData = ref(null);
+const sourceChartData = ref(null);
 
-  const widgetsAtivos = ref(
-    JSON.parse(localStorage.getItem('widgetsAtivos')) || [...todosWidgets]
-  );
+// Dados derivados/locais (placeholders ajustados no front)
+const funnelData = ref([
+  { etapa: 'Leads', valor: 1200 },
+  { etapa: 'Oportunidades', valor: 600 },
+  { etapa: 'Propostas', valor: 300 },
+  { etapa: 'Convertidos', valor: 150 }
+]);
 
-  const salvarPreferencias = () => {
-    localStorage.setItem('widgetsAtivos', JSON.stringify(widgetsAtivos.value));
-  };
+// Como não há endpoints para equipe/campanha no seu apiService,
+// mantemos placeholders e deixamos TODOs para quando o backend existir.
+const teamComparisonData = ref({
+  labels: ['Equipe A', 'Equipe B', 'Equipe C'],
+  datasets: [{
+    label: 'Leads por Equipe',
+    data: [400, 350, 300],
+    backgroundColor: ['#3A378A', '#6C63FF', '#A29BFE']
+  }]
+});
 
-  // Carregar dados
-  const fetchData = async () => {
-    try {
-      const statsRes = await apiService.getDashboardStats();
-      stats.value = statsRes.data;
+const campanhaChartData = ref({
+  labels: ['Campanha 1', 'Campanha 2', 'Campanha 3'],
+  datasets: [{
+    label: 'Conversões por Campanha',
+    data: [120, 90, 60],
+    backgroundColor: ['#3A378A', '#6C63FF', '#A29BFE']
+  }]
+});
 
-      const leadsRes = await apiService.getLeadsOverTime(
-        selectedPeriod.value,
-        selectedSource.value,
-        selectedStatus.value
-      );
-      leadsChartData.value = {
-        labels: leadsRes.data.map(item => item.date),
-        datasets: [{
-          label: 'Leads',
-          data: leadsRes.data.map(item => item.count),
-          borderColor: '#3A378A',
-          backgroundColor: 'rgba(58,55,138,0.2)',
-          fill: true,
-          tension: 0.4
-        }]
-      };
+const indicadoresConversao = ref({
+  taxaConversao: 12.3,
+  tempoMedioConversaoDias: 18,
+  taxaPerda: 7.2
+});
 
-      const sourceRes = await apiService.getPerformanceBySource(selectedPeriod.value);
-      sourceChartData.value = {
-        labels: sourceRes.data.map(item => item.source),
-        datasets: [{
-          label: 'Leads por Fonte',
-          data: sourceRes.data.map(item => item.count),
-          backgroundColor: ['#3A378A', '#6C63FF', '#A29BFE', '#81ECEC', '#55EFC4']
-        }]
-      };
+const pdfRef = ref(null);
 
-      funnelData.value = [
-        { etapa: 'Leads', valor: 1200 },
-        { etapa: 'Oportunidades', valor: 600 },
-        { etapa: 'Propostas', valor: 300 },
-        { etapa: 'Convertidos', valor: 150 }
-      ];
+// Painel personalizável
+const todosWidgets = [
+  'lineChart',
+  'pieChart',
+  'funnelChart',
+  'teamChart',
+  'campaignChart',
+  'indicadores'
+];
 
-      const teamRes = await apiService.getTeamPerformance(selectedTeam.value);
-      teamComparisonData.value = {
-        labels: teamRes.data.map(item => item.team),
-        datasets: [{
-          label: 'Leads por Equipe',
-          data: teamRes.data.map(item => item.count),
-          backgroundColor: ['#3A378A', '#6C63FF', '#A29BFE']
-        }]
-      };
+const widgetLabels = {
+  lineChart: 'Evolução de Leads',
+  pieChart: 'Desempenho por Fonte',
+  funnelChart: 'Funil de Conversão',
+  teamChart: 'Comparativo por Equipe',
+  campaignChart: 'Comparativo por Campanha',
+  indicadores: 'Indicadores de Conversão'
+};
 
-      const indicadoresRes = await apiService.getConversionIndicators();
-      indicadoresConversao.value = indicadoresRes.data;
+const widgetsAtivos = ref(
+  JSON.parse(localStorage.getItem('widgetsAtivos')) || [...todosWidgets]
+);
 
-      const campanhaRes = await apiService.getCampaignPerformance();
-      campanhaChartData.value = {
-        labels: campanhaRes.data.map(item => item.campanha),
-        datasets: [{
-          label: 'Conversões por Campanha',
-          data: campanhaRes.data.map(item => item.conversoes),
-          backgroundColor: ['#3A378A', '#6C63FF', '#A29BFE']
-        }]
-      };
-    } catch (error) {
-      toast.error('Erro ao carregar dados dos relatórios.');
-      console.error(error);
-    }
-  };
+const salvarPreferencias = () => {
+  localStorage.setItem('widgetsAtivos', JSON.stringify(widgetsAtivos.value));
+};
 
-  // Exportar CSV
-  const exportCSV = async () => {
-    try {
-      const response = await apiService.exportContacts();
-      const blob = new Blob([response.data], { type: 'text/csv' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'relatorio_leads.csv';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-      toast.success('Relatório exportado com sucesso!');
-    } catch {
-      toast.error('Erro ao exportar relatório.');
-    }
-  };
+// Carregar dados
+const fetchData = async () => {
+  try {
+    // Stats gerais (endpoint existente)
+    const statsRes = await apiService.getDashboardStats();
+    stats.value = statsRes.data;
 
-  // Exportar PDF
-  const exportToPDF = () => {
-    const element = pdfRef.value?.pdfContent;
-    if (!element) return toast.error('Erro ao gerar PDF.');
+    // Evolução de leads (seu apiService atual NÃO aceita filtros; mantemos sem params)
+    const leadsRes = await apiService.getLeadsOverTime();
+    leadsChartData.value = {
+      labels: leadsRes.data.map(item => item.date),
+      datasets: [{
+        label: 'Leads',
+        data: leadsRes.data.map(item => item.count),
+        borderColor: '#3A378A',
+        backgroundColor: 'rgba(58,55,138,0.2)',
+        fill: true,
+        tension: 0.4
+      }]
+    };
 
-    html2pdf()
-      .set({ margin: 10, filename: 'relatorio_desempenho.pdf', html2canvas: { scale: 2 } })
-      .from(element)
-      .save();
-  };
+    // Performance por fonte (seu apiService atual NÃO aceita período; mantemos sem params)
+    const sourceRes = await apiService.getPerformanceBySource();
+    sourceChartData.value = {
+      labels: sourceRes.data.map(item => item.source),
+      datasets: [{
+        label: 'Leads por Fonte',
+        data: sourceRes.data.map(item => item.count),
+        backgroundColor: ['#3A378A', '#6C63FF', '#A29BFE', '#81ECEC', '#55EFC4']
+      }]
+    };
 
-  onMounted(fetchData);
+    // TODO: quando houver endpoints específicos:
+    // - teamComparisonData <- apiService.getTeamPerformance(selectedTeam.value)
+    // - indicadoresConversao <- apiService.getConversionIndicators()
+    // - campanhaChartData <- apiService.getCampaignPerformance()
+
+  } catch (error) {
+    toast.error('Erro ao carregar dados dos relatórios.');
+    console.error(error);
+  }
+};
+
+// Exportar CSV (apenas Admin)
+const exportCSV = async () => {
+  if (!authStore.isAdmin) {
+    return toast.warning('Exportação disponível apenas para administradores.');
+  }
+  try {
+    exporting.value = true;
+    const response = await apiService.exportContacts();
+    const blob = new Blob([response.data], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'relatorio_leads.csv';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    toast.success('Relatório exportado com sucesso!');
+  } catch {
+    toast.error('Erro ao exportar relatório.');
+  } finally {
+    exporting.value = false;
+  }
+};
+
+// Exportar PDF (apenas Admin)
+const exportToPDF = () => {
+  if (!authStore.isAdmin) {
+    return toast.warning('Exportação disponível apenas para administradores.');
+  }
+  const element = pdfRef.value?.pdfContent;
+  if (!element) {
+    return toast.error('Erro ao gerar PDF.');
+  }
+  exportingPdf.value = true;
+  html2pdf()
+    .set({ margin: 10, filename: 'relatorio_desempenho.pdf', html2canvas: { scale: 2 } })
+    .from(element)
+    .save()
+    .finally(() => {
+      exportingPdf.value = false;
+    });
+};
+
+onMounted(fetchData);
 </script>
 
 <style scoped>
+:root {
+  --primary-color: #3A378A;
+  --primary-color-dark: #2c2a6e;
+  --ui-bg: #f9f9fb;
+  --ui-border: #dcdce6;
+  --bg-color: #ffffff;
+  --text-color: #333333;
+}
 
-    :root {
-    --primary-color: #3A378A;
-    --primary-color-dark: #2c2a6e;
-    --ui-bg: #f9f9fb;
-    --ui-border: #dcdce6;
-    --bg-color: #ffffff;
-    --text-color: #333333;
-  }
+.reports-view {
+  padding: 2rem;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+}
 
-  .reports-view {
-    padding: 2rem;
-    background-color: var(--bg-color);
-    color: var(--text-color);
-  }
+/* Seletor de widgets */
+.widget-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+.widget-selector label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 500;
+  color: var(--text-color);
+}
+.widget-selector input[type="checkbox"] {
+  accent-color: var(--primary-color);
+}
 
-  /* Seletor de widgets */
-  .widget-selector {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-    margin-bottom: 2rem;
-  }
-  .widget-selector label {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-weight: 500;
-    color: var(--text-color);
-  }
-  .widget-selector input[type="checkbox"] {
-    accent-color: var(--primary-color);
-  }
+/* Filtros */
+.filters-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  margin-bottom: 2rem;
+}
+.filters-bar label {
+  font-weight: 600;
+  color: var(--text-color);
+}
+.filters-bar select {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--ui-border);
+  background-color: var(--bg-color);
+  color: var(--text-color);
+}
 
-  /* Filtros */
-  .filters-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-    align-items: center;
-    margin-bottom: 2rem;
-  }
-  .filters-bar label {
-    font-weight: 600;
-    color: var(--text-color);
-  }
-  .filters-bar select {
-    padding: 8px 12px;
-    border-radius: 8px;
-    border: 1px solid var(--ui-border);
-    background-color: var(--bg-color);
-    color: var(--text-color);
-  }
+/* Botões de exportação */
+.export-btn {
+  padding: 8px 16px;
+  background-color: var(--primary-color);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.export-btn:hover {
+  background-color: var(--primary-color-dark);
+}
+.export-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
 
-  /* Botões de exportação */
-  .export-btn {
-    padding: 8px 16px;
-    background-color: var(--primary-color);
-    color: white;
-    border: none;
-    border-radius: 8px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
-  }
-  .export-btn:hover {
-    background-color: var(--primary-color-dark);
-  }
+/* Cards de estatísticas */
+.stats-cards {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+}
+.card {
+  flex: 1;
+  min-width: 200px;
+  background-color: var(--ui-bg);
+  border: 1px solid var(--ui-border);
+  border-radius: 12px;
+  padding: 1rem;
+  text-align: center;
+}
+.card h4 {
+  margin-bottom: 0.5rem;
+  color: var(--text-color);
+}
+.card p {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: var(--primary-color);
+}
 
-  /* Cards de estatísticas */
-  .stats-cards {
-    display: flex;
-    gap: 1rem;
-    margin-bottom: 2rem;
-    flex-wrap: wrap;
-  }
-  .card {
-    flex: 1;
-    min-width: 200px;
-    background-color: var(--ui-bg);
-    border: 1px solid var(--ui-border);
-    border-radius: 12px;
-    padding: 1rem;
-    text-align: center;
-  }
-  .card h4 {
-    margin-bottom: 0.5rem;
-    color: var(--text-color);
-  }
-  .card p {
-    font-size: 1.5rem;
-    font-weight: bold;
-    color: var(--primary-color);
-  }
+/* Gráficos */
+.charts-section {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+}
+.chart-box {
+  flex: 1;
+  min-width: 300px;
+  background-color: var(--ui-bg);
+  border: 1px solid var(--ui-border);
+  border-radius: 12px;
+  padding: 1rem;
+}
+.chart-box.full-width {
+  flex-basis: 100%;
+}
+.chart-box h3 {
+  margin-bottom: 1rem;
+  color: var(--text-color);
+}
 
-  /* Gráficos */
-  .charts-section {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2rem;
-  }
-  .chart-box {
-    flex: 1;
-    min-width: 300px;
-    background-color: var(--ui-bg);
-    border: 1px solid var(--ui-border);
-    border-radius: 12px;
-    padding: 1rem;
-  }
-  .chart-box.full-width {
-    flex-basis: 100%;
-  }
-  .chart-box h3 {
-    margin-bottom: 1rem;
-    color: var(--text-color);
-  }
-
-
+/* Seção admin */
+.admin-card {
+  border: 2px solid var(--primary-color);
+  margin-top: 2rem;
+  padding: 1rem;
+}
+.report-list {
+  list-style: none;
+  padding: 0;
+}
+.report-list li {
+  margin-bottom: 0.5rem;
+}
+.report-list a {
+  color: var(--primary-color);
+  text-decoration: none;
+  font-weight: 500;
+}
+.report-list a:hover {
+  text-decoration: underline;
+}
 </style>
-
-
-

@@ -7,60 +7,67 @@ const router = createRouter({
     {
       path: '/',
       name: 'dashboard',
-      // MODIFICADO: Importação dinâmica
       component: () => import('../views/DashboardView.vue'),
       meta: { requiresAuth: true }
     },
     {
       path: '/contacts',
       name: 'contacts',
-      // MODIFICADO: Importação dinâmica
       component: () => import('../views/ContactsView.vue'),
       meta: { requiresAuth: true }
     },
     {
       path: '/login',
       name: 'login',
-      // MODIFICADO: Importação dinâmica
       component: () => import('../views/LoginView.vue')
     },
     {
       path: '/register',
       name: 'register',
-      // MODIFICADO: Importação dinâmica
       component: () => import('../views/RegisterView.vue')
     },
     {
       path: '/contact/:id',
       name: 'contact-detail',
-      // MODIFICADO: Importação dinâmica
       component: () => import('../views/ContactDetailView.vue'),
       meta: { requiresAuth: true }
     },
     {
       path: '/funil',
       name: 'funil',
-      // MODIFICADO: Importação dinâmica
       component: () => import('../views/FunilView.vue'),
       meta: { requiresAuth: true }
     },
     {
       path: '/network',
       name: 'network',
-      // MANTIDO: Já estava com importação dinâmica
       component: () => import('../views/NetworkView.vue'),
       meta: { requiresAuth: true }
     },
     {
       path: '/relatorios',
       name: 'Reports',
-      component: () => import('@/views/ReportsView.vue')
-    }
+      component: () => import('@/views/ReportsView.vue'),
+      meta: { requiresAuth: true }
+    },
 
+    // 👇 Rotas exclusivas para Admin
+    {
+      path: '/admin/users',
+      name: 'admin-users',
+      component: () => import('../views/AdminUsersView.vue'),
+      meta: { requiresAuth: true, requiresAdmin: true }
+    },
+    {
+      path: '/admin/reports',
+      name: 'admin-reports',
+      component: () => import('../views/AdminReportsView.vue'),
+      meta: { requiresAuth: true, requiresAdmin: true }
+    }
   ]
 })
 
-// Nosso "Segurança" - Nenhuma alteração necessária aqui
+// Guard de segurança
 router.beforeEach((to, from, next) => {
   const authStore = useAuthStore()
 
@@ -69,12 +76,17 @@ router.beforeEach((to, from, next) => {
   }
 
   const isAuthenticated = authStore.isAuthenticated
+  const isAdmin = authStore.isAdmin
 
   if (to.meta.requiresAuth && !isAuthenticated) {
     next({ name: 'login' })
   }
   else if ((to.name === 'login' || to.name === 'register') && isAuthenticated) {
     next({ name: 'contacts' })
+  }
+  else if (to.meta.requiresAdmin && !isAdmin) {
+    // Se não for admin, redireciona para dashboard
+    next({ name: 'dashboard' })
   }
   else {
     next()

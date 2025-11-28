@@ -4,6 +4,7 @@ namespace Lead2Buy.API.Models
 {
     public class User
     {
+        [Key]
         public Guid Id { get; set; }
 
         [Required]
@@ -22,5 +23,15 @@ namespace Lead2Buy.API.Models
 
         public List<CrmTask> Tasks { get; set; } = new();
         public List<ChatJob> ChatJobs { get; set; } = new();
+
+        /// <summary>
+        /// Indica se o usuário é administrador.
+        /// </summary>
+        public bool IsAdmin { get; set; } = false;
+
+        /// <summary>
+        /// Papel derivado para facilitar uso em JWT e controllers.
+        /// </summary>
+        public string Role => IsAdmin ? "Admin" : "User";
     }
 }

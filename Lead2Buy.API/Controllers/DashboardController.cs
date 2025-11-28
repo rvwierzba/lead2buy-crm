@@ -1,145 +1,82 @@
-using Lead2Buy.API.Data;
+using Lead2Buy.API.Services;
 using Lead2Buy.API.Dtos.Dashboard;
-using Lead2Buy.API.DTOs.Dashboard;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using System.Globalization;
+using System.Collections.Generic;
 
 namespace Lead2Buy.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize]
+    [Authorize] // todos os endpoints exigem autenticação
     public class DashboardController : ControllerBase
     {
-        private readonly AppDbContext _context;
+        private readonly IDashboardService _service;
 
-        public DashboardController(AppDbContext context)
+        public DashboardController(IDashboardService service)
         {
-            _context = context;
+            _service = service;
         }
 
+        /// <summary>
+        /// Estatísticas gerais do dashboard (total de leads, oportunidades, tarefas etc.)
+        /// </summary>
         [HttpGet("statistics")]
-        public async Task<IActionResult> GetStatistics()
+        public async Task<ActionResult<DashboardStatsDto>> GetStatistics()
         {
-            var totalLeads = await _context.Contacts.CountAsync();
-
-            // Buscar etapas relevantes
-            var propostaStage = await _context.FunnelStages.FirstOrDefaultAsync(s => s.Name == "Proposta Apresentada");
-            var negociacaoStage = await _context.FunnelStages.FirstOrDefaultAsync(s => s.Name == "Negociação");
-            var convertidoStage = await _context.FunnelStages.FirstOrDefaultAsync(s => s.Name == "Convertido");
-
-            var opportunities = 0;
-            if (propostaStage != null || negociacaoStage != null)
-            {
-                opportunities = await _context.Contacts
-                    .Where(c =>
-                        (propostaStage != null && c.FunnelStageId == propostaStage.Id) ||
-                        (negociacaoStage != null && c.FunnelStageId == negociacaoStage.Id))
-                    .CountAsync();
-            }
-
-            var convertedLeads = 0;
-            if (convertidoStage != null)
-            {
-                convertedLeads = await _context.Contacts
-                    .Where(c => c.FunnelStageId == convertidoStage.Id)
-                    .CountAsync();
-            }
-
-            var newContactsThisMonth = await _context.Contacts
-                .Where(c => c.CreatedAt.Month == DateTime.UtcNow.Month && c.CreatedAt.Year == DateTime.UtcNow.Year)
-                .CountAsync();
-
-            var pendingTasks = await _context.CrmTasks
-                .Where(t => !t.IsCompleted && t.DueDate.Date <= DateTime.UtcNow.Date)
-                .CountAsync();
-
-            double conversionRate = opportunities > 0 ? (double)convertedLeads / opportunities * 100 : 0;
-
-            var stats = new DashboardStatsDto
-            {
-                TotalLeads = totalLeads,
-                Opportunities = opportunities,
-                ConvertedLeads = convertedLeads,
-                ConversionRate = Math.Round(conversionRate, 2),
-                PendingTasks = pendingTasks,
-                NewContactsThisMonth = newContactsThisMonth
-            };
-
+            var stats = await _service.GetStatisticsAsync();
             return Ok(stats);
         }
 
+        /// <summary>
+        /// Evolução de leads ao longo do tempo
+        /// </summary>
         [HttpGet("leads-over-time")]
-        public async Task<IActionResult> GetLeadsOverTime()
+        public async Task<ActionResult<List<LeadsOverTimeDto>>> GetLeadsOverTime()
         {
-            var sixMonthsAgo = DateTime.UtcNow.AddMonths(-6);
-            var leads = await _context.Contacts
-                .Where(c => c.CreatedAt >= sixMonthsAgo)
-                .GroupBy(c => new { c.CreatedAt.Year, c.CreatedAt.Month })
-                .Select(g => new { Month = g.Key.Month, Year = g.Key.Year, Count = g.Count() })
-                .OrderBy(g => g.Year).ThenBy(g => g.Month)
-                .ToListAsync();
-
-            var result = leads.Select(l => new LeadsOverTimeDto
-            {
-                Date = new DateTime(l.Year, l.Month, 1).ToString("MMM/yy", CultureInfo.InvariantCulture),
-                Count = l.Count
-            }).ToList();
-
+            var result = await _service.GetLeadsOverTimeAsync();
             return Ok(result);
         }
 
+        /// <summary>
+        /// Performance por fonte de origem (Instagram, Google Ads, etc.)
+        /// </summary>
         [HttpGet("performance-by-source")]
-        public async Task<IActionResult> GetPerformanceBySource()
+        public async Task<ActionResult<List<PerformanceBySourceDto>>> GetPerformanceBySource()
         {
-            var performance = await _context.Contacts
-                .Where(c => !string.IsNullOrEmpty(c.Source))
-                .GroupBy(c => c.Source)
-                .Select(g => new PerformanceBySourceDto { Source = g.Key ?? "Desconhecida", Count = g.Count() })
-                .OrderByDescending(p => p.Count)
-                .ToListAsync();
-
+            var performance = await _service.GetPerformanceBySourceAsync();
             return Ok(performance);
         }
 
+        /// <summary>
+        /// Contatos recentes
+        /// </summary>
         [HttpGet("recent-contacts")]
-        public async Task<IActionResult> GetRecentContacts()
+        public async Task<ActionResult<List<RecentContactDto>>> GetRecentContacts()
         {
-            var recentContacts = await _context.Contacts
-                .OrderByDescending(c => c.CreatedAt)
-                .Take(5)
-                .Select(c => new RecentContactDto
-                {
-                    Id = c.Id,
-                    Name = c.Name,
-                    Email = c.Email ?? "",
-                    CreatedAt = c.CreatedAt
-                })
-                .ToListAsync();
-
+            var recentContacts = await _service.GetRecentContactsAsync();
             return Ok(recentContacts);
         }
 
+        /// <summary>
+        /// Tarefas futuras
+        /// </summary>
         [HttpGet("upcoming-tasks")]
-        public async Task<IActionResult> GetUpcomingTasks()
+        public async Task<ActionResult<List<UpcomingTaskDto>>> GetUpcomingTasks()
         {
-            var upcomingTasks = await _context.CrmTasks
-                .Include(t => t.Contact)
-                .Where(t => !t.IsCompleted)
-                .OrderBy(t => t.DueDate)
-                .Take(5)
-                .Select(t => new UpcomingTaskDto
-                {
-                    Id = t.Id,
-                    Title = t.Title,
-                    DueDate = t.DueDate,
-                    ContactName = t.Contact.Name
-                })
-                .ToListAsync();
-
+            var upcomingTasks = await _service.GetUpcomingTasksAsync();
             return Ok(upcomingTasks);
+        }
+
+        /// <summary>
+        /// Estatísticas administrativas (somente Admin)
+        /// </summary>
+        [HttpGet("admin-statistics")]
+        [Authorize(Roles = "Admin")]
+        public async Task<ActionResult<object>> GetAdminStatistics()
+        {
+            var adminStats = await _service.GetAdminStatisticsAsync();
+            return Ok(adminStats);
         }
     }
 }
