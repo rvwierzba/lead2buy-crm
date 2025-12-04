@@ -75,7 +75,6 @@ const router = createRouter({
             {
               path: 'system',
               name: 'admin-reports-system',
-              // ⚠️ Ajuste aqui: se o arquivo não existir, crie ou renomeie
               component: () => import('../views/AdminReportsSystemView.vue')
             },
             {
