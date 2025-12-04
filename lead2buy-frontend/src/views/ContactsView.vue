@@ -58,8 +58,8 @@ import { ref, onMounted } from 'vue';
 import { useToast } from 'vue-toastification';
 import { useAuthStore } from '@/stores/authStore';
 import apiService from '@/services/apiService';
-import ContactList from '@/components/contacts/ContactList.vue'
-import EditContactModal from '@/components/EditContactModal.vue';
+import ContactList from '@/components/Contacts/ContactList.vue'
+import EditContactModal from '@/components/Contacts/EditContactModal.vue';
 
 const toast = useToast();
 const authStore = useAuthStore();
