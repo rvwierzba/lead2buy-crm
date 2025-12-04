@@ -1,4 +1,4 @@
-using Lead2Buy.API.Dtos.Chatbot;
+using Lead2Buy.API.DTOs.Chatbot;
 using Microsoft.AspNetCore.Http;
 
 namespace Lead2Buy.API.Services

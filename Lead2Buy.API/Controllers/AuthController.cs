@@ -1,7 +1,8 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-using Lead2Buy.API.Dtos.User;
+using Lead2Buy.API.DTOs.User;
+using Lead2Buy.API.Models;
 using Lead2Buy.API.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
@@ -34,22 +35,26 @@ namespace Lead2Buy.API.Controllers
         [HttpPost("login")]
         public async Task<IActionResult> Login(LoginUserDto dto)
         {
-            // Valida credenciais via serviço
             var user = await _service.ValidateCredentialsAsync(dto);
             if (user == null)
                 return Unauthorized(new { message = "E-mail ou senha inválidos." });
 
-            // Gera token JWT com claims
             var token = GenerateJwtToken(user);
 
             return Ok(new
             {
                 token,
-                user = new { user.Id, user.Name, user.Email, user.Role }
+                user = new
+                {
+                    user.Id,
+                    user.Name,
+                    user.Email,
+                    Role = user.IsAdmin ? "Admin" : "User"
+                }
             });
         }
 
-        private string GenerateJwtToken(UserAuthDto user)
+        private string GenerateJwtToken(User user)
         {
             var issuer = Environment.GetEnvironmentVariable("JWT_ISSUER") ?? _config["Jwt:Issuer"];
             var audience = Environment.GetEnvironmentVariable("JWT_AUDIENCE") ?? _config["Jwt:Audience"];
@@ -62,7 +67,7 @@ namespace Lead2Buy.API.Controllers
             {
                 new(JwtRegisteredClaimNames.Sub, user.Email),
                 new("name", user.Name ?? user.Email),
-                new(ClaimTypes.Role, user.Role ?? "User"),
+                new(ClaimTypes.Role, user.IsAdmin ? "Admin" : "User"),
                 new("uid", user.Id.ToString())
             };
 

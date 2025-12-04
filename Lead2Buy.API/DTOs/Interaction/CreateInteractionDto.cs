@@ -1,6 +1,8 @@
 using System.ComponentModel.DataAnnotations;
+using System;
 
-namespace Lead2Buy.API.Dtos.Interaction
+
+namespace Lead2Buy.API.DTOs.Interaction
 {
     public class CreateInteractionDto
     {

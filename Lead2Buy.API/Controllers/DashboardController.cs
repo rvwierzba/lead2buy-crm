@@ -1,5 +1,5 @@
 using Lead2Buy.API.Services;
-using Lead2Buy.API.Dtos.Dashboard;
+using Lead2Buy.API.DTOs.Dashboard;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Collections.Generic;

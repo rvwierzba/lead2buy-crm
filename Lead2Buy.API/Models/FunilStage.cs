@@ -1,4 +1,6 @@
 using System.ComponentModel.DataAnnotations;
+using System;
+
 
 namespace Lead2Buy.API.Models
 {
@@ -11,7 +13,9 @@ namespace Lead2Buy.API.Models
 
     public Guid Order { get; set; } // posição no funil
 
-    public bool IsFinal { get; set; } = false; // Convertido/Remarketing podem ser finais
+    public bool IsFinal { get; set; }
+
+    
 }
 
 }

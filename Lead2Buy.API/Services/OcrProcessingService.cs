@@ -2,7 +2,7 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using Lead2Buy.API.Data;
-using Lead2Buy.API.Dtos.Chatbot;
+using Lead2Buy.API.DTOs.Chatbot;
 using Lead2Buy.API.Hubs;
 using Lead2Buy.API.Models;
 using Microsoft.AspNetCore.SignalR;

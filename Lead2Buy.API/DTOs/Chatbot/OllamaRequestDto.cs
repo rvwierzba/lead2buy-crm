@@ -1,6 +1,8 @@
 using System.Text.Json.Serialization;
+using System;
 
-namespace Lead2Buy.API.Dtos.Chatbot
+
+namespace Lead2Buy.API.DTOs.Chatbot
 {
     public class OllamaRequestDto
     {

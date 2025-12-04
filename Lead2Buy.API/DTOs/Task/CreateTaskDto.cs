@@ -1,6 +1,7 @@
+using System;
 using System.ComponentModel.DataAnnotations;
 
-namespace Lead2Buy.API.Dtos.Task
+namespace Lead2Buy.API.DTOs.Task
 {
     public class CreateTaskDto
     {

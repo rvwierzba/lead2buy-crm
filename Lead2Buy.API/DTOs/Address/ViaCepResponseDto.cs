@@ -1,6 +1,8 @@
 using System.Text.Json.Serialization;
+using System;
 
-namespace Lead2Buy.API.Dtos.Address
+
+namespace Lead2Buy.API.DTOs.Address
 {
     public class ViaCepResponseDto
     {

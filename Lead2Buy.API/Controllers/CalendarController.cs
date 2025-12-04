@@ -1,7 +1,9 @@
-using Lead2Buy.API.Models;
+using Lead2Buy.API.DTOs.Task;
 using Lead2Buy.API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Lead2Buy.API.Models;
+
 
 namespace Lead2Buy.API.Controllers
 {

@@ -1,4 +1,4 @@
-using Lead2Buy.API.Dtos.Chatbot;
+using Lead2Buy.API.DTOs.Chatbot;
 using Lead2Buy.API.Hubs;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.SignalR;

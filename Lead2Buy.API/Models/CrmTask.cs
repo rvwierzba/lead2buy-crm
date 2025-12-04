@@ -1,10 +1,12 @@
 using System.ComponentModel.DataAnnotations;
+using System;
+
 
 namespace Lead2Buy.API.Models
 {
     public class CrmTask
     {
-        public Guid Id { get; set; }  
+        public Guid Id { get; set; } = new Guid();
 
         [Required]
         [MaxLength(200)]

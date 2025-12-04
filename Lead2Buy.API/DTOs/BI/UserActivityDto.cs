@@ -1,3 +1,5 @@
+using System;
+
 namespace Lead2Buy.API.DTOs.BI
 {
     /// <summary>
@@ -8,5 +10,7 @@ namespace Lead2Buy.API.DTOs.BI
         public Guid UserId { get; set; }
         public string ActionType { get; set; } = string.Empty;
         public int Count { get; set; }
+        public int TasksCreated { get; set; }
+        public int TasksCompleted { get; set; }
     }
 }

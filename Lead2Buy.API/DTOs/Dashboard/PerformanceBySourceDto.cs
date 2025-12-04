@@ -1,4 +1,7 @@
-namespace Lead2Buy.API.Dtos.Dashboard
+using System;
+
+
+namespace Lead2Buy.API.DTOs.Dashboard
 {
     /// <summary>
     /// Representa a performance de geração de leads por fonte de origem.

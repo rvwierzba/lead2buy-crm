@@ -1,4 +1,7 @@
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.SignalR;
+using System;
+
 
 namespace Lead2Buy.API.Hubs
 {

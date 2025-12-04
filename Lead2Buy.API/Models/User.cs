@@ -1,11 +1,13 @@
 using System.ComponentModel.DataAnnotations;
+using System;
+
 
 namespace Lead2Buy.API.Models
 {
     public class User
     {
         [Key]
-        public Guid Id { get; set; }
+        public Guid Id { get; set; } = new Guid();
 
         [Required]
         [MaxLength(100)]

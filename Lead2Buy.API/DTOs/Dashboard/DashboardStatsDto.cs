@@ -1,4 +1,5 @@
-namespace Lead2Buy.API.Dtos.Dashboard
+using System;
+namespace Lead2Buy.API.DTOs.Dashboard
 {
     /// <summary>
     /// Estatísticas gerais do dashboard.

@@ -127,14 +127,6 @@ C:\DEV\Lead2Buy\Lead2Buy.API\obj\Debug\net8.0\refint\Lead2Buy.API.dll
 C:\DEV\Lead2Buy\Lead2Buy.API\obj\Debug\net8.0\Lead2Buy.API.pdb
 C:\DEV\Lead2Buy\Lead2Buy.API\obj\Debug\net8.0\Lead2Buy.API.genruntimeconfig.cache
 C:\DEV\Lead2Buy\Lead2Buy.API\obj\Debug\net8.0\ref\Lead2Buy.API.dll
-C:\Dev\lead2buy-crm\Lead2Buy.API\obj\Debug\net8.0\Lead2Buy.API.csproj.AssemblyReference.cache
-C:\Dev\lead2buy-crm\Lead2Buy.API\obj\Debug\net8.0\Lead2Buy.API.GeneratedMSBuildEditorConfig.editorconfig
-C:\Dev\lead2buy-crm\Lead2Buy.API\obj\Debug\net8.0\Lead2Buy.API.AssemblyInfoInputs.cache
-C:\Dev\lead2buy-crm\Lead2Buy.API\obj\Debug\net8.0\Lead2Buy.API.AssemblyInfo.cs
-C:\Dev\lead2buy-crm\Lead2Buy.API\obj\Debug\net8.0\Lead2Buy.API.csproj.CoreCompileInputs.cache
-C:\Dev\lead2buy-crm\Lead2Buy.API\obj\Debug\net8.0\Lead2Buy.API.MvcApplicationPartsAssemblyInfo.cs
-C:\Dev\lead2buy-crm\Lead2Buy.API\obj\Debug\net8.0\Lead2Buy.API.MvcApplicationPartsAssemblyInfo.cache
-C:\Dev\lead2buy-crm\Lead2Buy.API\obj\Debug\net8.0\Lead2Buy.API.sourcelink.json
 C:\Dev\lead2buy-crm\Lead2Buy.API\bin\Debug\net8.0\appsettings.Development.json
 C:\Dev\lead2buy-crm\Lead2Buy.API\bin\Debug\net8.0\appsettings.json
 C:\Dev\lead2buy-crm\Lead2Buy.API\bin\Debug\net8.0\Lead2Buy.API.exe
@@ -144,6 +136,7 @@ C:\Dev\lead2buy-crm\Lead2Buy.API\bin\Debug\net8.0\Lead2Buy.API.dll
 C:\Dev\lead2buy-crm\Lead2Buy.API\bin\Debug\net8.0\Lead2Buy.API.pdb
 C:\Dev\lead2buy-crm\Lead2Buy.API\bin\Debug\net8.0\BCrypt.Net-Next.dll
 C:\Dev\lead2buy-crm\Lead2Buy.API\bin\Debug\net8.0\CsvHelper.dll
+C:\Dev\lead2buy-crm\Lead2Buy.API\bin\Debug\net8.0\DotNetEnv.dll
 C:\Dev\lead2buy-crm\Lead2Buy.API\bin\Debug\net8.0\Humanizer.dll
 C:\Dev\lead2buy-crm\Lead2Buy.API\bin\Debug\net8.0\Mailjet.Client.dll
 C:\Dev\lead2buy-crm\Lead2Buy.API\bin\Debug\net8.0\Microsoft.AspNetCore.Authentication.JwtBearer.dll
@@ -176,6 +169,7 @@ C:\Dev\lead2buy-crm\Lead2Buy.API\bin\Debug\net8.0\Newtonsoft.Json.dll
 C:\Dev\lead2buy-crm\Lead2Buy.API\bin\Debug\net8.0\Npgsql.dll
 C:\Dev\lead2buy-crm\Lead2Buy.API\bin\Debug\net8.0\Npgsql.EntityFrameworkCore.PostgreSQL.dll
 C:\Dev\lead2buy-crm\Lead2Buy.API\bin\Debug\net8.0\Pipelines.Sockets.Unofficial.dll
+C:\Dev\lead2buy-crm\Lead2Buy.API\bin\Debug\net8.0\Sprache.dll
 C:\Dev\lead2buy-crm\Lead2Buy.API\bin\Debug\net8.0\StackExchange.Redis.dll
 C:\Dev\lead2buy-crm\Lead2Buy.API\bin\Debug\net8.0\Swashbuckle.AspNetCore.Swagger.dll
 C:\Dev\lead2buy-crm\Lead2Buy.API\bin\Debug\net8.0\Swashbuckle.AspNetCore.SwaggerGen.dll
@@ -239,6 +233,14 @@ C:\Dev\lead2buy-crm\Lead2Buy.API\bin\Debug\net8.0\ru\Microsoft.CodeAnalysis.Work
 C:\Dev\lead2buy-crm\Lead2Buy.API\bin\Debug\net8.0\tr\Microsoft.CodeAnalysis.Workspaces.resources.dll
 C:\Dev\lead2buy-crm\Lead2Buy.API\bin\Debug\net8.0\zh-Hans\Microsoft.CodeAnalysis.Workspaces.resources.dll
 C:\Dev\lead2buy-crm\Lead2Buy.API\bin\Debug\net8.0\zh-Hant\Microsoft.CodeAnalysis.Workspaces.resources.dll
+C:\Dev\lead2buy-crm\Lead2Buy.API\obj\Debug\net8.0\Lead2Buy.API.csproj.AssemblyReference.cache
+C:\Dev\lead2buy-crm\Lead2Buy.API\obj\Debug\net8.0\Lead2Buy.API.GeneratedMSBuildEditorConfig.editorconfig
+C:\Dev\lead2buy-crm\Lead2Buy.API\obj\Debug\net8.0\Lead2Buy.API.AssemblyInfoInputs.cache
+C:\Dev\lead2buy-crm\Lead2Buy.API\obj\Debug\net8.0\Lead2Buy.API.AssemblyInfo.cs
+C:\Dev\lead2buy-crm\Lead2Buy.API\obj\Debug\net8.0\Lead2Buy.API.csproj.CoreCompileInputs.cache
+C:\Dev\lead2buy-crm\Lead2Buy.API\obj\Debug\net8.0\Lead2Buy.API.MvcApplicationPartsAssemblyInfo.cs
+C:\Dev\lead2buy-crm\Lead2Buy.API\obj\Debug\net8.0\Lead2Buy.API.MvcApplicationPartsAssemblyInfo.cache
+C:\Dev\lead2buy-crm\Lead2Buy.API\obj\Debug\net8.0\Lead2Buy.API.sourcelink.json
 C:\Dev\lead2buy-crm\Lead2Buy.API\obj\Debug\net8.0\staticwebassets.build.json
 C:\Dev\lead2buy-crm\Lead2Buy.API\obj\Debug\net8.0\staticwebassets.development.json
 C:\Dev\lead2buy-crm\Lead2Buy.API\obj\Debug\net8.0\staticwebassets\msbuild.Lead2Buy.API.Microsoft.AspNetCore.StaticWebAssets.props
@@ -253,5 +255,3 @@ C:\Dev\lead2buy-crm\Lead2Buy.API\obj\Debug\net8.0\refint\Lead2Buy.API.dll
 C:\Dev\lead2buy-crm\Lead2Buy.API\obj\Debug\net8.0\Lead2Buy.API.pdb
 C:\Dev\lead2buy-crm\Lead2Buy.API\obj\Debug\net8.0\Lead2Buy.API.genruntimeconfig.cache
 C:\Dev\lead2buy-crm\Lead2Buy.API\obj\Debug\net8.0\ref\Lead2Buy.API.dll
-C:\Dev\lead2buy-crm\Lead2Buy.API\bin\Debug\net8.0\DotNetEnv.dll
-C:\Dev\lead2buy-crm\Lead2Buy.API\bin\Debug\net8.0\Sprache.dll

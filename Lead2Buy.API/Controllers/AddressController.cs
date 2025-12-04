@@ -1,4 +1,4 @@
-using Lead2Buy.API.Dtos.Address;
+using Lead2Buy.API.DTOs.Address;
 using Lead2Buy.API.Services;
 using Microsoft.AspNetCore.Mvc;
 

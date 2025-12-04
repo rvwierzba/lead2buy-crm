@@ -45,7 +45,7 @@ builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<IContactsService, ContactsService>();
 
 // Tasks service
-builder.Services.AddScoped<ITasksService, TasksService>();
+builder.Services.AddScoped<ITaskService, TaskService>();
 
 // Leads service
 builder.Services.AddScoped<ILeadsService, LeadsService>();
@@ -79,6 +79,9 @@ builder.Services.AddScoped<ICalendarService, CalendarService>();
 
 // User service
 builder.Services.AddScoped<IUserService, UserService>();
+
+// Campaign service
+builder.Services.AddScoped<ICampaignService, CampaignService>();
 
 // Controllers e JSON
 builder.Services.AddControllers();

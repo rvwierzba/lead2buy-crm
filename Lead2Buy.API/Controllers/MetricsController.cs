@@ -69,16 +69,6 @@ namespace Lead2Buy.API.Controllers
         }
 
         /// <summary>
-        /// Performance por campanha.
-        /// </summary>
-        [HttpGet("campaign-performance")]
-        public async Task<ActionResult<IEnumerable<CampaignPerformanceDto>>> GetCampaignPerformance()
-        {
-            var performance = await _service.GetCampaignPerformanceAsync();
-            return Ok(performance);
-        }
-
-        /// <summary>
         /// Indicadores de conversão.
         /// </summary>
         [HttpGet("conversion-indicators")]

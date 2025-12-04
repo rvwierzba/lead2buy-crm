@@ -3,13 +3,15 @@ using System.Globalization;
 using CsvHelper;
 using CsvHelper.Configuration;
 using Lead2Buy.API.Data;
-using Lead2Buy.API.Dtos.Contact;
+using Lead2Buy.API.DTOs.Contact;
 using Lead2Buy.API.DTOs.Timeline;
+using Lead2Buy.API.DTOs.Interaction;
 using Lead2Buy.API.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Lead2Buy.API.Hubs;
+
 
 namespace Lead2Buy.API.Services;
 
@@ -122,7 +124,7 @@ public class ContactsService : IContactsService
         return true;
     }
 
-    public async Task<Interaction?> AddInteractionAsync(Guid contactId, Lead2Buy.API.Dtos.Interaction.CreateInteractionDto request)
+    public async Task<Interaction?> AddInteractionAsync(Guid contactId, CreateInteractionDto request)
     {
         var contact = await _db.Contacts.FindAsync(contactId);
         if (contact is null) return null;

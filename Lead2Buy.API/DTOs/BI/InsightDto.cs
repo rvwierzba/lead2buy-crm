@@ -1,3 +1,4 @@
+using System;
 namespace Lead2Buy.API.DTOs.BI
 {
     public class InsightDto

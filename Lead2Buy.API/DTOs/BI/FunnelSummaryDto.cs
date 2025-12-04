@@ -1,3 +1,5 @@
+using System;
+
 namespace Lead2Buy.API.DTOs.BI
 {
     /// <summary>

@@ -1,4 +1,6 @@
-namespace Lead2Buy.API.Dtos.Task
+using System;
+
+namespace Lead2Buy.API.DTOs.Task
 {
     /// <summary>
     /// Representa uma tarefa retornada pela API.

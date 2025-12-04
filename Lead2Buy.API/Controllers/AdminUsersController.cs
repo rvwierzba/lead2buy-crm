@@ -1,5 +1,5 @@
 using Lead2Buy.API.Services;
-using Lead2Buy.API.DTOs.Users;
+using Lead2Buy.API.DTOs.User;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -21,11 +21,11 @@ namespace Lead2Buy.API.Controllers
         /// Lista todos os usuários do sistema (somente Admin).
         /// </summary>
         [HttpGet]
-        public async Task<ActionResult<List<UserAdminDto>>> GetUsers()
+        public async Task<ActionResult<List<UserDto>>> GetUsers()
         {
             var users = await _service.GetAllUsersAsync();
 
-            var result = users.Select(u => new UserAdminDto
+            var result = users.Select(u => new UserDto
             {
                 Id = u.Id,
                 Name = u.Name,

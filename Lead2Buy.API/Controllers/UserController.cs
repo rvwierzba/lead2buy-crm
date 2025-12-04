@@ -1,5 +1,5 @@
 using Lead2Buy.API.Services;
-using Lead2Buy.API.Dtos.User;
+using Lead2Buy.API.DTOs.User;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;

@@ -1,3 +1,5 @@
+using System;
+
 namespace Lead2Buy.API.Models
 {
     public class UserPreferences

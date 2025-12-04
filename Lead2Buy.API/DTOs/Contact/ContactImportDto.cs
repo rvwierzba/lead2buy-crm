@@ -1,4 +1,7 @@
-namespace Lead2Buy.API.Dtos.Contact
+using System;
+
+
+namespace Lead2Buy.API.DTOs.Contact
 {
     // DTO flexível que espelha o modelo Contact, mas com todos os campos como opcionais
     public class ContactImportDto

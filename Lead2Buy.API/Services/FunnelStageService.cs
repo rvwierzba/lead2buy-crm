@@ -1,7 +1,8 @@
 using Lead2Buy.API.Data;
-using Lead2Buy.API.Dtos.Funnel;
+using Lead2Buy.API.DTOs.Funnel;
 using Lead2Buy.API.Models;
 using Microsoft.EntityFrameworkCore;
+using System; // necessário para Guid
 
 namespace Lead2Buy.API.Services
 {
@@ -17,12 +18,12 @@ namespace Lead2Buy.API.Services
         public async Task<List<FunnelStageDto>> GetAllAsync()
         {
             return await _db.FunnelStages
-                .OrderBy(f => f.Order)
-                .Select(f => new FunnelStageDto
+                .OrderBy(fs => fs.Order)
+                .Select(fs => new FunnelStageDto
                 {
-                    Id = f.Id,
-                    Name = f.Name,
-                    Order = f.Order
+                    Id = fs.Id,   // Guid
+                    Name = fs.Name,
+                    Order = fs.Order
                 })
                 .ToListAsync();
         }

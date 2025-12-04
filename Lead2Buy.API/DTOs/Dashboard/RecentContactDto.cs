@@ -1,4 +1,6 @@
-namespace Lead2Buy.API.Dtos.Dashboard
+using System;
+
+namespace Lead2Buy.API.DTOs.Dashboard
 {
     /// <summary>
     /// Representa um contato recente exibido no dashboard.

@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
+using System;
 
-namespace Lead2Buy.API.Dtos.User
+namespace Lead2Buy.API.DTOs.User
 {
     public class LoginUserDto
     {

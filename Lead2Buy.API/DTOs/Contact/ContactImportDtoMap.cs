@@ -1,5 +1,7 @@
 using CsvHelper.Configuration;
-using Lead2Buy.API.Dtos.Contact;
+using Lead2Buy.API.DTOs.Contact;
+using System;
+
 
 public class ContactImportDtoMap : ClassMap<ContactImportDto>
 {

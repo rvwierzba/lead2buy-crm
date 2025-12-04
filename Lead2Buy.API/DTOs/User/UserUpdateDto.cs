@@ -1,4 +1,7 @@
-namespace Lead2Buy.API.Dtos.User
+using System;
+
+
+namespace Lead2Buy.API.DTOs.User
 {
     /// <summary>
     /// DTO usado para atualização de dados de usuário.

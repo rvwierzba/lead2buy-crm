@@ -1,6 +1,8 @@
 using System.ComponentModel.DataAnnotations;
+using System;
 
-namespace Lead2Buy.API.Dtos.Contact
+
+namespace Lead2Buy.API.DTOs.Contact
 {
     public class CreateContactDto
     {

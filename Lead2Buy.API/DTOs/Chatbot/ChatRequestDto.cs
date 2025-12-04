@@ -1,6 +1,8 @@
 using System.ComponentModel.DataAnnotations;
+using System;
 
-namespace Lead2Buy.API.Dtos.Chatbot
+
+namespace Lead2Buy.API.DTOs.Chatbot
 {
     public class ChatRequestDto
     {

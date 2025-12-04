@@ -1,5 +1,5 @@
 using Lead2Buy.API.Data;
-using Lead2Buy.API.Dtos.User;
+using Lead2Buy.API.DTOs.User;
 using Lead2Buy.API.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -7,100 +7,91 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 
-namespace Lead2Buy.API.Services;
-
-public class AuthService : IAuthService
+namespace Lead2Buy.API.Services
 {
-    private readonly AppDbContext _db;
-    private readonly IConfiguration _config;
-    private readonly IEmailService _emailService;
-
-    public AuthService(AppDbContext db, IConfiguration config, IEmailService emailService)
+    public class AuthService : IAuthService
     {
-        _db = db;
-        _config = config;
-        _emailService = emailService;
-    }
+        private readonly AppDbContext _db;
+        private readonly IConfiguration _config;
+        private readonly IEmailService _emailService;
 
-    public async Task<(bool success, string? error)> RegisterAsync(RegisterUserDto dto)
-    {
-        if (await _db.Users.AnyAsync(u => u.Email == dto.Email))
-            return (false, "O e-mail já está em uso.");
-
-        var user = new User
+        public AuthService(AppDbContext db, IConfiguration config, IEmailService emailService)
         {
-            Name = dto.Name,
-            Email = dto.Email,
-            PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password),
-            IsAdmin = false // novos usuários começam como comuns
-        };
+            _db = db;
+            _config = config;
+            _emailService = emailService;
+        }
 
-        _db.Users.Add(user);
-        await _db.SaveChangesAsync();
-
-        await _emailService.SendWelcomeEmailAsync(user.Email, user.Name);
-
-        return (true, null);
-    }
-
-    public async Task<string?> LoginAsync(LoginUserDto dto)
-    {
-        var user = await _db.Users.FirstOrDefaultAsync(u => u.Email == dto.Email);
-        if (user == null || !BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash))
-            return null;
-
-        return GenerateJwtToken(user);
-    }
-
-    /// <summary>
-    /// Valida credenciais e retorna o usuário autenticado sem emitir token.
-    /// Útil para o AuthController gerar JWT com claims personalizados.
-    /// </summary>
-    public async Task<UserAuthDto?> ValidateCredentialsAsync(LoginUserDto dto)
-    {
-        var user = await _db.Users.FirstOrDefaultAsync(u => u.Email == dto.Email);
-        if (user == null || !BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash))
-            return null;
-
-        return new UserAuthDto
+        public async Task<(bool success, string? error)> RegisterAsync(RegisterUserDto dto)
         {
-            Id = user.Id,
-            Name = user.Name,
-            Email = user.Email,
-            Role = user.IsAdmin ? "Admin" : "User"
-        };
-    }
+            if (await _db.Users.AnyAsync(u => u.Email == dto.Email))
+                return (false, "O e-mail já está em uso.");
 
-    private string GenerateJwtToken(User user)
-    {
-        var tokenHandler = new JwtSecurityTokenHandler();
-        var secret = _config["JWT_KEY"];
-        if (string.IsNullOrEmpty(secret))
-            throw new InvalidOperationException("JWT_KEY não configurada.");
-
-        var key = Encoding.UTF8.GetBytes(secret);
-        var issuer = _config["JWT_ISSUER"];
-        var audience = _config["JWT_AUDIENCE"];
-
-        var tokenDescriptor = new SecurityTokenDescriptor
-        {
-            Subject = new ClaimsIdentity(new[]
+            var user = new User
             {
-                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                new Claim(ClaimTypes.Name, user.Name),
-                new Claim(ClaimTypes.Email, user.Email),
-                new Claim(ClaimTypes.Role, user.IsAdmin ? "Admin" : "User")
-            }),
-            Expires = DateTime.UtcNow.AddDays(7),
-            Issuer = issuer,
-            Audience = audience,
-            SigningCredentials = new SigningCredentials(
-                new SymmetricSecurityKey(key),
-                SecurityAlgorithms.HmacSha256Signature
-            )
-        };
+                Name = dto.Name,
+                Email = dto.Email,
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password),
+                IsAdmin = false
+            };
 
-        var token = tokenHandler.CreateToken(tokenDescriptor);
-        return tokenHandler.WriteToken(token);
+            _db.Users.Add(user);
+            await _db.SaveChangesAsync();
+
+            await _emailService.SendWelcomeEmailAsync(user.Email, user.Name);
+
+            return (true, null);
+        }
+
+        public async Task<string> LoginAsync(LoginUserDto dto)
+        {
+            var user = await _db.Users.FirstOrDefaultAsync(u => u.Email == dto.Email);
+            if (user == null || !BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash))
+                return string.Empty;
+
+            return GenerateJwtToken(user);
+        }
+
+        public async Task<User?> ValidateCredentialsAsync(LoginUserDto dto)
+        {
+            var user = await _db.Users.FirstOrDefaultAsync(u => u.Email == dto.Email);
+            if (user == null || !BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash))
+                return null;
+
+            return user;
+        }
+
+        private string GenerateJwtToken(User user)
+        {
+            var tokenHandler = new JwtSecurityTokenHandler();
+            var secret = _config["JWT_KEY"];
+            if (string.IsNullOrEmpty(secret))
+                throw new InvalidOperationException("JWT_KEY não configurada.");
+
+            var key = Encoding.UTF8.GetBytes(secret);
+            var issuer = _config["JWT_ISSUER"];
+            var audience = _config["JWT_AUDIENCE"];
+
+            var tokenDescriptor = new SecurityTokenDescriptor
+            {
+                Subject = new ClaimsIdentity(new[]
+                {
+                    new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                    new Claim(ClaimTypes.Name, user.Name),
+                    new Claim(ClaimTypes.Email, user.Email),
+                    new Claim(ClaimTypes.Role, user.IsAdmin ? "Admin" : "User")
+                }),
+                Expires = DateTime.UtcNow.AddDays(7),
+                Issuer = issuer,
+                Audience = audience,
+                SigningCredentials = new SigningCredentials(
+                    new SymmetricSecurityKey(key),
+                    SecurityAlgorithms.HmacSha256Signature
+                )
+            };
+
+            var token = tokenHandler.CreateToken(tokenDescriptor);
+            return tokenHandler.WriteToken(token);
+        }
     }
 }

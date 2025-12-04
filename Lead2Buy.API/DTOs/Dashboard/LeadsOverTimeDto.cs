@@ -1,5 +1,8 @@
-// Dtos/Dashboard/LeadsOverTimeDto.cs
-namespace Lead2Buy.API.Dtos.Dashboard
+using System;
+// DTOs/Dashboard/LeadsOverTimeDto.cs
+
+
+namespace Lead2Buy.API.DTOs.Dashboard
 {
     /// <summary>
     /// Representa a quantidade de leads criados em um período (mês/ano).

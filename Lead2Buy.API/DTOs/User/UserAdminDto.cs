@@ -1,4 +1,6 @@
-namespace Lead2Buy.API.DTOs.Users
+using System;
+
+namespace Lead2Buy.API.DTOs.User
 {
     /// <summary>
     /// Representa um usuário listado ou gerenciado pelo administrador.

@@ -1,4 +1,4 @@
-using Lead2Buy.API.Dtos.Chatbot;
+using Lead2Buy.API.DTOs.Chatbot;
 using Lead2Buy.API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

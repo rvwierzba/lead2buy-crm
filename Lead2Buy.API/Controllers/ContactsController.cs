@@ -1,12 +1,13 @@
 using System.Globalization;
 using System.IO;
 using CsvHelper;
-using Lead2Buy.API.Dtos.Contact;
-using Lead2Buy.API.Models;
+using Lead2Buy.API.DTOs.Contact;
 using Lead2Buy.API.DTOs.Timeline;
+using Lead2Buy.API.DTOs.Interaction;
 using Lead2Buy.API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+
 
 namespace Lead2Buy.API.Controllers
 {
@@ -64,7 +65,7 @@ namespace Lead2Buy.API.Controllers
 
         // POST /api/contacts/{contactId}/interactions
         [HttpPost("{contactId}/interactions")]
-        public async Task<IActionResult> AddInteraction(Guid contactId, Lead2Buy.API.Dtos.Interaction.CreateInteractionDto request)
+        public async Task<IActionResult> AddInteraction(Guid contactId, CreateInteractionDto request)
         {
             var interaction = await _service.AddInteractionAsync(contactId, request);
             return interaction is null

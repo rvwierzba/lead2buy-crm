@@ -1,5 +1,5 @@
 using Lead2Buy.API.Services;
-using Lead2Buy.API.Dtos.Funnel;
+using Lead2Buy.API.DTOs.Funnel;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
