@@ -36,12 +36,14 @@ namespace Lead2Buy.API.Services
         {
             var task = new CrmTask
             {
+                Id = Guid.NewGuid(),
                 Title = dto.Title,
-                Description = dto.Description ?? "", // evita null
-                Status = dto.Status ?? "Pendente",   // valor padrão
+                Description = dto.Description ?? string.Empty,
+                Status = dto.Status ?? "Pending",
                 DueDate = dto.DueDate,
                 ContactId = dto.ContactId,
-                CreatedAt = DateTime.UtcNow
+                CreatedAt = DateTime.UtcNow,
+                IsCompleted = false
             };
 
             _db.CrmTasks.Add(task);
@@ -59,6 +61,7 @@ namespace Lead2Buy.API.Services
             task.Description = dto.Description ?? task.Description;
             task.Status = dto.Status ?? task.Status;
             task.DueDate = dto.DueDate;
+            task.IsCompleted = dto.IsCompleted;
 
             await _db.SaveChangesAsync();
             return task;

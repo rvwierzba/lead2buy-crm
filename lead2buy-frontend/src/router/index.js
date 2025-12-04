@@ -51,28 +51,51 @@ const router = createRouter({
       meta: { requiresAuth: true }
     },
 
-    // 👇 Rotas exclusivas para Admin
+    // 👇 Área Administrativa agrupada
     {
-      path: '/admin/users',
-      name: 'admin-users',
-      component: () => import('../views/AdminUsersView.vue'),
-      meta: { requiresAuth: true, requiresAdmin: true }
-    },
-    {
-      path: '/admin/reports',
-      name: 'admin-reports',
-      component: () => import('../views/AdminReportsView.vue'),
-      meta: { requiresAuth: true, requiresAdmin: true }
+      path: '/admin',
+      component: () => import('../views/AdminLayout.vue'),
+      meta: { requiresAuth: true, requiresAdmin: true },
+      children: [
+        {
+          path: 'users',
+          name: 'admin-users',
+          component: () => import('../views/AdminUsersView.vue')
+        },
+        {
+          path: 'reports',
+          name: 'admin-reports',
+          component: () => import('../views/AdminReportsView.vue'),
+          children: [
+            {
+              path: 'users',
+              name: 'admin-reports-users',
+              component: () => import('../views/AdminReportsUsersView.vue')
+            },
+            {
+              path: 'system',
+              name: 'admin-reports-system',
+              component: () => import('../views/AdminReportsSystemView.vue')
+            },
+            {
+              path: 'performance',
+              name: 'admin-reports-performance',
+              component: () => import('../views/AdminReportsPerformanceView.vue')
+            }
+          ]
+        }
+      ]
     }
   ]
 })
 
 // Guard de segurança
-router.beforeEach((to, from, next) => {
+router.beforeEach(async (to, from, next) => {
   const authStore = useAuthStore()
 
+  // Se não houver token, tenta recuperar sessão
   if (!authStore.token) {
-    authStore.checkAuth()
+    await authStore.checkAuth()
   }
 
   const isAuthenticated = authStore.isAuthenticated
@@ -85,7 +108,6 @@ router.beforeEach((to, from, next) => {
     next({ name: 'contacts' })
   }
   else if (to.meta.requiresAdmin && !isAdmin) {
-    // Se não for admin, redireciona para dashboard
     next({ name: 'dashboard' })
   }
   else {

@@ -35,7 +35,8 @@ namespace Lead2Buy.API.Services
             // Inscrição no canal Redis com RedisChannel.Literal
             await subscriber.SubscribeAsync(RedisChannel.Literal("ocr_jobs_channel"), async (channel, jobIdValue) =>
             {
-                if (int.TryParse(jobIdValue, out int jobId))
+                // Corrigido: conversão explícita para string
+                if (int.TryParse(jobIdValue.ToString(), out int jobId))
                 {
                     _logger.LogInformation("Job {JobId} recebido da fila Redis. Iniciando processamento.", jobId);
                     await ProcessJob(jobId);

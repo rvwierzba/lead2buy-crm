@@ -1,188 +1,218 @@
-# Lead2Buy CRM  
-## by [RVWtech](https://www.rvwtech.com.br)
+# 📘 CRM com Vue.js + ASP.NET Core
 
-Lead2Buy CRM é uma plataforma completa de **Gestão de Relacionamento com o Cliente (CRM)** projetada para otimizar o processo de vendas, engajamento com contatos e automação de processos.  
-A aplicação integra um **frontend moderno em Vue.js** com um **backend robusto em .NET**, utilizando **Clean Architecture** e uma **arquitetura de microsserviços conteinerizada com Docker**.
-
----
-
-## ✨ Funcionalidades Existentes
-
-- **Gestão de Contatos:** Criação, edição, visualização e exclusão de contatos.  
-- **Funil de Vendas (Kanban):** Acompanhamento visual do progresso de cada lead.  
-- **Dashboard Analítico:** Métricas como total de leads, novos contatos no mês e performance por origem.  
-- **Gestão de Tarefas:** Criação e acompanhamento de tarefas vinculadas a contatos.  
-- **Interações:** Registro de ligações, e-mails, reuniões e observações.  
-- **Chatbot com IA:** Integração com **Ollama** para insights inteligentes.  
-- **Importação e Exportação:** Exportação de contatos para CSV e importação a partir de planilhas.  
-- **Autenticação Segura:** Registro e login com **JWT (JSON Web Tokens)**.  
-- **Notificações em Tempo Real:** Atualizações via **SignalR**.  
-- **OCR e Processos Assíncronos:** Processamento em background com feedback em tempo real.  
+## 🚀 Visão Geral
+Este projeto é um **CRM moderno** que integra:
+- **Back‑end:** ASP.NET Core 10, Entity Framework Core 9, SignalR, JWT para autenticação, OCR para leitura de PDFs.
+- **Front‑end:** Vue.js (JavaScript), Pinia para gerenciamento de estado, Axios para chamadas à API, Vue Router para navegação.
+- **Infraestrutura:** GitHub Actions para CI/CD, deploy em VPS com Nginx e certificado SSL.
 
 ---
 
-## 🔥 Novas Funcionalidades em Desenvolvimento
+## 🖥️ Front‑end (Vue.js)
 
-- **Múltiplos Usuários e Perfis:** Cada etapa do funil pode ter um responsável (Comercial, Agendamento, Follow-up, Confirmação, Compareceu, Convertido, Remarketing).  
-- **Histórico de Eficiência:** Registro de logins e ações para medir produtividade individual e da equipe.  
-- **Calendário por Usuário:** Agenda integrada com compromissos vinculados a leads, incluindo origem e interesse.  
-- **Timeline do Lead:** Linha do tempo detalhada com todas as interações e movimentações do lead.  
-- **Módulo de BI com IA:** Inteligência artificial observando métricas em tempo real e gerando análises automáticas em uma seção exclusiva.  
-- **Integração com n8n:** Entrada automática de leads (nome, telefone, origem) via automações conectadas ao **Evolution**.  
+### Estrutura
+src/ components/ # Componentes reutilizáveis views/ # Páginas principais (Dashboard, Contacts, Admin, etc.) services/ # apiService.js, signalRService.js stores/ # Pinia stores (authStore, etc.) router/ # index.js com rotas e guards App.vue main.js
 
----
+Código
 
-## 🏗️ Arquitetura do Sistema
+### Principais funcionalidades
+- **Autenticação:** login e registro via JWT, guard de rotas com `requiresAuth` e `requiresAdmin`.
+- **Dashboard:** métricas, gráficos (LineChart, PieChart), insights automáticos, contatos recentes e tarefas.
+- **Contatos:** CRUD completo, importação/exportação via CSV, template de importação.
+- **Tarefas:** criação, atualização, exclusão e listagem por contato.
+- **Chatbot:** interação com IA, suporte a upload de arquivos (OCR + análise).
+- **Network:** gerenciamento de contatos de rede.
+- **Admin:** gerenciamento de usuários e relatórios globais.
+- **SignalR:** notificações em tempo real (ex.: respostas do chatbot).
 
-O Lead2Buy segue **Clean Architecture** e boas práticas de design:
+### Serviços
+- **`apiService.js`:** centraliza chamadas à API (`/api/auth`, `/api/contacts`, `/api/tasks`, `/api/chatbot`, etc.).
+- **`signalRService.js`:** gerencia múltiplas conexões com hubs SignalR, reconexão automática, listeners e invocações.
 
-- **Frontend (Vue.js 3 + Tailwind CSS):**
-  - Padrão de design consistente (cores, dark/light mode, tipografia).
-  - Componentização reutilizável.
-  - Pinia para gerenciamento de estado.
-  - Axios para comunicação com a API.
-
-- **Backend (.NET 8 + ASP.NET Core Web API):**
-  - **Camada de Domínio:** Entidades (`User`, `Contact`, `CrmTask`, `Interaction`, etc.).
-  - **Camada de Aplicação:** Serviços e regras de negócio.
-  - **Camada de Infraestrutura:** Persistência com Entity Framework Core (PostgreSQL), Redis, EmailService.
-  - **Camada de Apresentação:** Controllers REST, SignalR Hubs, Swagger.
-
-- **Banco de Dados:** PostgreSQL (persistência principal).  
-- **Cache e Filas:** Redis (tarefas assíncronas, notificações).  
-- **IA:** Ollama (modelo `phi4-mini:q`) para chatbot e análises.  
-- **Comunicação em Tempo Real:** SignalR.  
-- **Containerização:** Docker e Docker Compose para orquestração.  
-- **Servidor Web:** Nginx como proxy reverso.  
+### Rotas
+- Protegidas com `meta.requiresAuth`.
+- Rotas admin com `meta.requiresAdmin`.
+- `router/index.js` possui guard assíncrono que verifica autenticação e permissões antes de cada navegação.
 
 ---
 
-## 📂 Estrutura do Projeto
-```
-lead2buy-crm/
-│
-├── backend/
-│   └── Lead2Buy.API/
-│       ├── Controllers/        # Endpoints REST
-│       ├── Data/               # DbContext e Migrations
-│       ├── Hubs/               # SignalR Hubs
-│       ├── Models/             # Entidades de Domínio
-│       ├── Services/           # Serviços de aplicação
-│       ├── Program.cs          # Configuração principal da API
-│       └── ...
-│
-├── frontend/
-│   ├── src/
-│   │   ├── components/         # Componentes Vue
-│   │   ├── store/              # Pinia stores (estado global)
-│   │   ├── views/              # Páginas principais
-│   │   └── App.vue             # Raiz da aplicação Vue
-│   └── ...
-│
-├── docker-compose.yml          # Orquestração dos containers
-├── nginx.conf                  # Configuração do proxy reverso
-└── README.md                   # Documentação do projeto
-```
+## ⚙️ Back‑end (ASP.NET Core)
 
-## 🏁 Como Começar (Ambiente de Desenvolvimento)
+### Estrutura
+- **Autenticação:** JWT com refresh tokens.
+- **Banco:** EF Core 9, migrations automáticas.
+- **OCR:** upload de PDFs, processamento assíncrono, resposta via SignalR.
+- **SignalR:** hub `/notificationHub` para notificações em tempo real.
+- **Controllers:** `AuthController`, `ContactsController`, `TasksController`, `ChatbotController`, `AdminController`.
 
-### Pré-requisitos
-
-- [Docker](https://www.docker.com/products/docker-desktop/) e Docker Compose  
-- [.NET SDK 8.0](https://dotnet.microsoft.com/download/dotnet/8.0)  
-- [Node.js 20+](https://nodejs.org/)  
-
-### Instalação
-
-1. **Clone o repositório:**
-   ```bash
-   git clone https://github.com/rvwierzba/lead2buy-crm.git
-   cd lead2buy-crm
-
-
-# Banco de Dados
-POSTGRES_USER=postgres
-POSTGRES_PASSWORD=sua-senha-super-secreta
-POSTGRES_DB=lead2buy_db
-
-# JWT
-JWT_KEY=uma-chave-secreta-muito-longa-e-dificil-de-adivinhar-com-pelo-menos-32-caracteres
-JWT_ISSUER=Lead2BuyAPI
-JWT_AUDIENCE=Lead2BuyApp
-
-# Mailjet
-MAILJET_API_KEY=sua-api-key-do-mailjet
-MAILJET_SECRET_KEY=sua-secret-key-do-mailjet
-MAILJET_FROM_EMAIL=seu-email-verificado-no-mailjet
-
-# Redis
-REDIS_CONNECTION_STRING=localhost:6379
-
-# CORS
-CORS_ORIGIN=https://crm.rvwtech.com.br
-
-```
-docker-compose up -d --build
-```
-
-## 🌐 URLs de Acesso em Produção
-
-- **Frontend:** [https://crm.rvwtech.com.br](https://crm.rvwtech.com.br)  
-- **API:** [https://crm.rvwtech.com.br/api](https://crm.rvwtech.com.br/api)  
-- **Swagger (documentação):** [https://crm.rvwtech.com.br/swagger](https://crm.rvwtech.com.br/swagger)  
-- **SignalR Hub:** [https://crm.rvwtech.com.br/notificationHub](https://crm.rvwtech.com.br/notificationHub)  
+### Principais endpoints
+- `/api/auth/register`, `/api/auth/login`
+- `/api/contacts` (CRUD, import/export)
+- `/api/tasks` (CRUD, por contato)
+- `/api/chatbot/converse`, `/api/chatbot/converse-with-attachment`
+- `/api/ocr/jobs` (enqueue OCR job)
+- `/api/dashboard/*` (estatísticas)
+- `/api/admin/*` (usuários, relatórios)
 
 ---
 
-## 📚 Documentação da API
+## 🔄 Pipeline de Testes (GitHub Actions)
 
-A documentação completa da API está disponível via **Swagger** em:  
-[https://crm.rvwtech.com.br/swagger](https://crm.rvwtech.com.br/swagger)
+Arquivo `.github/workflows/ci.yml`:
 
----
+```yaml
+name: CI
 
-## 🌐 Deploy em Produção
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
 
-- **Servidor:** VPS Debian 13 (LocalWeb)  
-- **Domínio:** [crm.rvwtech.com.br](https://crm.rvwtech.com.br)  
-- **Proxy reverso:** Nginx configurado para redirecionar tráfego HTTPS para os containers.  
-- **Certificado SSL:** Gerenciado via **Let's Encrypt (Certbot)** com renovação automática.  
-- **Deploy:**  
-  ```bash
-  git pull origin main
-  docker-compose up -d --build
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet restore
+      - run: dotnet build --configuration Release --no-restore
+      - run: dotnet test --configuration Release --no-build
 
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: ./frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint --if-present
+      - run: npm run test --if-present
+      - run: npm run build
+🌐 Deploy na VPS com SSL
+Back‑end
+Publicar:
 
-## 📈 Roadmap
+bash
+dotnet publish -c Release -o /var/www/api
+Criar serviço systemd (/etc/systemd/system/crm-api.service):
 
-    [x] Gestão de contatos, funil e tarefas
+ini
+[Unit]
+Description=CRM API
+After=network.target
 
-    [x] Autenticação JWT e notificações em tempo real
+[Service]
+WorkingDirectory=/var/www/api
+ExecStart=/usr/bin/dotnet /var/www/api/CrmApi.dll
+Restart=always
+User=www-data
+Environment=ASPNETCORE_ENVIRONMENT=Production
 
-    [ ] Multiusuário com papéis e histórico de eficiência
+[Install]
+WantedBy=multi-user.target
+Ativar:
 
-    [ ] Calendário por usuário
+bash
+systemctl enable crm-api
+systemctl start crm-api
+Front‑end
+Build:
 
-    [ ] Timeline do lead
+bash
+npm run build
+Copiar dist/ para /var/www/html.
 
-    [ ] Integração com n8n (Evolution)
+Nginx com SSL
+Exemplo de configuração (/etc/nginx/sites-available/crm):
 
-    [ ] Módulo de BI com IA
+nginx
+server {
+    listen 80;
+    server_name seudominio.com;
+    return 301 https://$host$request_uri;
+}
 
+server {
+    listen 443 ssl http2;
+    server_name seudominio.com;
 
+    ssl_certificate /etc/letsencrypt/live/seudominio.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/seudominio.com/privkey.pem;
 
-   ## 📌 Padrões de Arquitetura e Design
+    # Front-end
+    root /var/www/html;
+    index index.html;
+    location / {
+        try_files $uri /index.html;
+    }
 
-    Backend: Seguir Clean Architecture (separação clara entre Domínio, Aplicação, Infraestrutura e Apresentação).
+    # API
+    location /api {
+        proxy_pass http://localhost:5000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection keep-alive;
+        proxy_set_header Host $host;
+        proxy_cache_bypass $http_upgrade;
+    }
 
-    Frontend: Manter identidade visual já definida (cores, dark/light mode, tipografia).
+    # SignalR Hub
+    location /notificationHub {
+        proxy_pass http://localhost:5000/notificationHub;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "Upgrade";
+        proxy_set_header Host $host;
+    }
+}
+📊 Organização do Sistema
+Front: Vue.js com Pinia, Axios, Router, componentes modulares.
 
-    Código: Seguir boas práticas de SOLID, DRY e reutilização de componentes.
+Back: ASP.NET Core com EF Core, JWT, SignalR, OCR.
 
-    Banco: PostgreSQL como persistência principal, sempre versionado via migrations.
+CI/CD: GitHub Actions para testes automáticos.
 
-    Infraestrutura: Todos os serviços devem ser conteinerizados (Docker).
+Infra: VPS com Nginx, SSL via Let’s Encrypt, systemd para API.
 
-    Segurança: JWT com chave de no mínimo 32 caracteres, HTTPS obrigatório em produção.
+👨‍💻 Instruções para Desenvolvedores
+Rodar localmente
+Back‑end
 
+bash
+dotnet restore
+dotnet run
+API disponível em http://localhost:5000.
 
+Front‑end
+
+bash
+npm install
+npm run dev
+Front disponível em http://localhost:5173.
+
+Testes
+Back‑end: dotnet test
+
+Front‑end: npm run test
+
+✅ Conclusão
+Este README cobre:
+
+Estrutura e funcionalidades do front e back.
+
+Pipeline de testes no GitHub.
+
+Deploy na VPS com SSL.
+
+Organização geral do sistema.
+
+Instruções para rodar localmente e testar.
