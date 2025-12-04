@@ -23,4 +23,14 @@ export default defineConfig([
   js.configs.recommended,
   ...pluginVue.configs['flat/essential'],
   skipFormatting,
+
+  {
+    rules: {
+      // Permite nomes de componente com uma palavra só (ex.: Navbar.vue)
+      'vue/multi-word-component-names': 'off',
+
+      // Variáveis não usadas viram aviso em vez de erro
+      'no-unused-vars': 'warn'
+    }
+  }
 ])
