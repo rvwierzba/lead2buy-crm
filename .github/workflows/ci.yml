@@ -31,7 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ./lead2buy-frentend
+        working-directory: ./lead2buy-frontend
     steps:
       - name: Checkout código
         uses: actions/checkout@v4
