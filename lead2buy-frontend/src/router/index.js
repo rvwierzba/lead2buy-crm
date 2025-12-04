@@ -46,8 +46,8 @@ const router = createRouter({
     },
     {
       path: '/relatorios',
-      name: 'Reports',
-      component: () => import('@/views/ReportsView.vue'),
+      name: 'reports',
+      component: () => import('../views/ReportsView.vue'),
       meta: { requiresAuth: true }
     },
 
@@ -75,6 +75,7 @@ const router = createRouter({
             {
               path: 'system',
               name: 'admin-reports-system',
+              // ⚠️ Ajuste aqui: se o arquivo não existir, crie ou renomeie
               component: () => import('../views/AdminReportsSystemView.vue')
             },
             {
@@ -103,14 +104,11 @@ router.beforeEach(async (to, from, next) => {
 
   if (to.meta.requiresAuth && !isAuthenticated) {
     next({ name: 'login' })
-  }
-  else if ((to.name === 'login' || to.name === 'register') && isAuthenticated) {
+  } else if ((to.name === 'login' || to.name === 'register') && isAuthenticated) {
     next({ name: 'contacts' })
-  }
-  else if (to.meta.requiresAdmin && !isAdmin) {
+  } else if (to.meta.requiresAdmin && !isAdmin) {
     next({ name: 'dashboard' })
-  }
-  else {
+  } else {
     next()
   }
 })
