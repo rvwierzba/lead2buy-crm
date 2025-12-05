@@ -132,6 +132,7 @@
   </div>
 </template>
 
+
 <script setup>
 import { ref, onMounted } from 'vue';
 import { useToast } from 'vue-toastification';
@@ -141,11 +142,11 @@ import apiService from '@/services/apiService';
 
 import LineChart from '@/components/Dashboard/LineChart.vue';
 import PieChart from '@/components/Dashboard/PieChart.vue';
-import FunilChart from '@/components/Dashboard/Funil/FunilChart.vue';
+import FunilChart from '@/components/Funil/FunilChart.vue';
 import ComparativoEquipeChart from '@/components/Dashboard/ComparativoEquipeChart.vue';
 import ComparativoCampanhaChart from '@/components/Dashboard/ComparativoCampanhaChart.vue';
 import IndicadoresConversao from '@/components/Dashboard/IndicadoresConversao.vue';
-import RelatorioPDF from '@/components/Dashboard/Funil/RelatorioPDF.vue';
+import RelatorioPDF from '@/components/Funil/RelatorioPDF.vue';
 import AgendamentoRelatorio from '@/components/Dashboard/AgendamentoRelatorio.vue';
 
 const toast = useToast();
