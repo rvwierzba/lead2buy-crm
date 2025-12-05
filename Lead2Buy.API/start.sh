@@ -1,13 +1,6 @@
 #!/bin/bash
 set -e
 
-# Inicia o servidor Ollama em background
-ollama serve &
-sleep 10
-
-echo "Tentando baixar o modelo phi4-mini em background..."
-ollama pull phi4-mini:q4_0 &
-
 # Aguarda o Postgres ficar disponível
 echo "Aguardando Postgres ficar pronto..."
 until pg_isready -h db -U postgres; do
