@@ -24,11 +24,18 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 // SignalR
 builder.Services.AddSignalR();
 
-// Redis multiplexer
+// Redis multiplexer (corrigido)
 builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
 {
-    var config = builder.Configuration.GetConnectionString("Redis") ?? "localhost:6379";
-    return ConnectionMultiplexer.Connect(config);
+    // Primeiro tenta pegar da variável de ambiente
+    var redisEnv = Environment.GetEnvironmentVariable("REDIS_CONNECTION");
+
+    // Se não tiver, tenta pegar do appsettings
+    var redisConfig = !string.IsNullOrEmpty(redisEnv)
+        ? redisEnv
+        : builder.Configuration.GetConnectionString("Redis") ?? "lead2buy-redis:6379";
+
+    return ConnectionMultiplexer.Connect(redisConfig);
 });
 
 // HttpClient (para OCR e IA)
