@@ -1,0 +1,1 @@
+import{_ as r,c as o,o as n,a as t}from"./index-VpQMfhsy.js";const s={name:"AdminReportsPerformanceView"};function a(c,e,m,p,i,d){return n(),o("div",null,[...e[0]||(e[0]=[t("h1",null,"Admin Reports - Performance",-1)])])}const l=r(s,[["render",a]]);export{l as default};

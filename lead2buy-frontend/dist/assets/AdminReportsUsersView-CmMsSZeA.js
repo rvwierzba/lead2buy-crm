@@ -1,0 +1,1 @@
+import{_ as s,c as r,o,a as t}from"./index-VpQMfhsy.js";const n={name:"AdminReportsUsersView"};function a(p,e,c,i,d,l){return o(),r("div",null,[...e[0]||(e[0]=[t("h1",null,"Admin Reports - Users",-1)])])}const _=s(n,[["render",a]]);export{_ as default};
