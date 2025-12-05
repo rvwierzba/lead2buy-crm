@@ -35,18 +35,19 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      # Usa a mesma connection string em produção (o app já escolhe DockerConnection se existir)
+      # Connection strings
       ConnectionStrings__DockerConnection: Host=db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
-      # Fallback para quem ainda lê DefaultConnection
       ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
       # JWT
       JWT_KEY: ${JWT_KEY}
       JWT_ISSUER: ${JWT_ISSUER}
       JWT_AUDIENCE: ${JWT_AUDIENCE}
-      # Redis via hostname do serviço
+      # Redis
       REDIS_CONNECTION: lead2buy-redis:6379
     ports:
       - "5000:8080"
+    # Healthcheck só funciona se existir /health na API
+    # Se não tiver, remova este bloco
     healthcheck:
       test: [ "CMD-SHELL", "wget -qO- http://localhost:8080/health || exit 1" ]
       interval: 10s
@@ -79,8 +80,7 @@ services:
       # Certificados SSL
       - /etc/letsencrypt:/etc/letsencrypt:ro
     depends_on:
-      api:
-        condition: service_healthy
+      - api # sobe junto com a API, sem travar no healthcheck
     networks:
       - lead2buy-network
 
