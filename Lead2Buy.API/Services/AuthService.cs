@@ -100,9 +100,9 @@ namespace Lead2Buy.API.Services
 
             var claims = new List<Claim>
             {
-                new("sub", user.Id.ToString()),
-                new("email", user.Email),
-                new("role", user.IsAdmin ? "Admin" : "User")
+                new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
+                new Claim(JwtRegisteredClaimNames.Email, user.Email),
+                new Claim(ClaimTypes.Role, user.IsAdmin ? "Admin" : "User") // ✅ claim padrão de role
             };
 
             var token = new JwtSecurityToken(
