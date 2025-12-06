@@ -40,32 +40,48 @@
 <script setup>
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { useAuthStore } from '../stores/authStore';
 import { useToast } from 'vue-toastification';
 
 const email = ref('');
 const password = ref('');
 const loading = ref(false);
 
-const authStore = useAuthStore();
 const router = useRouter();
 const toast = useToast();
 
 const handleLogin = async () => {
   loading.value = true;
 
-  const credentials = {
-    email: email.value,
-    password: password.value
-  };
+  try {
+    const res = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: email.value,
+        password: password.value
+      })
+    });
 
-  const success = await authStore.login(credentials);
+    const data = await res.json();
 
-  if (success) {
-    toast.success("Login realizado com sucesso");
-    router.push('/');
-  } else {
-    toast.error("Email ou senha inválidos. Tente novamente.");
+    if (res.ok) {
+      // Salva token no localStorage
+      localStorage.setItem("token", data.token);
+
+      toast.success("Login realizado com sucesso");
+      router.push("/dashboard"); // redireciona para dashboard
+    } else {
+      // Mostra mensagem vinda da API
+      toast.error(data.message || "Erro ao fazer login");
+
+      // Opcional: log para dev
+      if (data.developerHint) {
+        console.warn("Developer hint:", data.developerHint);
+      }
+    }
+  } catch (err) {
+    toast.error("Erro inesperado. Tente novamente.");
+    console.error("Login error:", err);
   }
 
   loading.value = false;
