@@ -67,7 +67,7 @@ services:
       - "80:80"
       - "443:443"
     volumes:
-      # Frontend build (SPA)
+      # Frontend build (SPA) → monta dist completo
       - ./lead2buy-frontend/dist:/usr/share/nginx/html:ro
       # Configuração customizada do Nginx
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
