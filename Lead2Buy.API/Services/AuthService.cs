@@ -43,27 +43,17 @@ namespace Lead2Buy.API.Services
             return (true, null);
         }
 
-        public async Task<string> LoginAsync(LoginUserDto dto)
-        {
-            var user = await _db.Users.FirstOrDefaultAsync(u => u.Email == dto.Email);
-            if (user == null || !BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash))
-                return string.Empty;
-
-            return GenerateJwtToken(user);
-        }
-
-        public async Task<User?> ValidateCredentialsAsync(LoginUserDto dto)
+        public async Task<string?> LoginAsync(LoginUserDto dto)
         {
             var user = await _db.Users.FirstOrDefaultAsync(u => u.Email == dto.Email);
             if (user == null || !BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash))
                 return null;
 
-            return user;
+            return GenerateJwtToken(user);
         }
 
         private string GenerateJwtToken(User user)
         {
-            var tokenHandler = new JwtSecurityTokenHandler();
             var secret = _config["JWT_KEY"];
             if (string.IsNullOrEmpty(secret))
                 throw new InvalidOperationException("JWT_KEY não configurada.");
@@ -90,6 +80,7 @@ namespace Lead2Buy.API.Services
                 )
             };
 
+            var tokenHandler = new JwtSecurityTokenHandler();
             var token = tokenHandler.CreateToken(tokenDescriptor);
             return tokenHandler.WriteToken(token);
         }
