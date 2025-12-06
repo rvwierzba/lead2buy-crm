@@ -30,7 +30,8 @@ namespace Lead2Buy.API.Controllers
                 Id = u.Id,
                 Name = u.Name,
                 Email = u.Email,
-                Role = u.IsAdmin ? "Admin" : "User"
+                IsAdmin = u.IsAdmin
+                // ✅ Role é calculado automaticamente
             }).ToList();
 
             return Ok(result);
@@ -63,8 +64,8 @@ namespace Lead2Buy.API.Controllers
             {
                 Id = user.Id,
                 Name = user.Name,
-                Email = user.Email,
-                Role = user.IsAdmin ? "Admin" : "User"
+                Email = user.Email
+                // ✅ Role é calculado automaticamente
             };
 
             return Ok(result);

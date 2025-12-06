@@ -74,8 +74,10 @@ namespace Lead2Buy.API.Services
                 User = new UserDto
                 {
                     Id = user.Id,
+                    Name = user.Name,
                     Email = user.Email,
-                    Role = user.IsAdmin ? "Admin" : "User"
+                    IsAdmin = user.IsAdmin
+                    // ✅ Role é calculado automaticamente
                 }
             };
         }
