@@ -24,13 +24,16 @@ namespace Lead2Buy.API.Services
 
         public async Task<(bool success, string? error)> RegisterAsync(RegisterUserDto dto)
         {
-            if (await _db.Users.AnyAsync(u => u.Email == dto.Email))
+            // Normaliza email (opcional)
+            var email = dto.Email.Trim().ToLower();
+
+            if (await _db.Users.AnyAsync(u => u.Email == email))
                 return (false, "O e-mail já está em uso.");
 
             var user = new User
             {
-                Name = dto.Name,
-                Email = dto.Email,
+                Name = dto.Name?.Trim(),
+                Email = email,
                 PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password),
                 IsAdmin = false
             };
@@ -38,15 +41,29 @@ namespace Lead2Buy.API.Services
             _db.Users.Add(user);
             await _db.SaveChangesAsync();
 
-            await _emailService.SendWelcomeEmailAsync(user.Email, user.Name);
+            // E-mail de boas-vindas (não bloqueia login)
+            try
+            {
+                await _emailService.SendWelcomeEmailAsync(user.Email, user.Name ?? user.Email);
+            }
+            catch
+            {
+                // Silencia falha de e-mail para não quebrar o fluxo de registro
+            }
 
             return (true, null);
         }
 
         public async Task<string?> LoginAsync(LoginUserDto dto)
         {
-            var user = await _db.Users.FirstOrDefaultAsync(u => u.Email == dto.Email);
-            if (user == null || !BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash))
+            var email = dto.Email.Trim().ToLower();
+
+            var user = await _db.Users.FirstOrDefaultAsync(u => u.Email == email);
+            if (user == null)
+                return null;
+
+            var valid = BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash);
+            if (!valid)
                 return null;
 
             return GenerateJwtToken(user);
@@ -54,35 +71,38 @@ namespace Lead2Buy.API.Services
 
         private string GenerateJwtToken(User user)
         {
-            var secret = _config["JWT_KEY"];
-            if (string.IsNullOrEmpty(secret))
+            // Sempre pega das variáveis de ambiente primeiro (compose), depois fallback para IConfiguration
+            var secret = Environment.GetEnvironmentVariable("JWT_KEY") ?? _config["JWT_KEY"];
+            var issuer = Environment.GetEnvironmentVariable("JWT_ISSUER") ?? _config["JWT_ISSUER"];
+            var audience = Environment.GetEnvironmentVariable("JWT_AUDIENCE") ?? _config["JWT_AUDIENCE"];
+
+            if (string.IsNullOrWhiteSpace(secret))
                 throw new InvalidOperationException("JWT_KEY não configurada.");
+            if (string.IsNullOrWhiteSpace(issuer))
+                throw new InvalidOperationException("JWT_ISSUER não configurada.");
+            if (string.IsNullOrWhiteSpace(audience))
+                throw new InvalidOperationException("JWT_AUDIENCE não configurada.");
 
-            var key = Encoding.UTF8.GetBytes(secret);
-            var issuer = _config["JWT_ISSUER"];
-            var audience = _config["JWT_AUDIENCE"];
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret));
+            var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
-            var tokenDescriptor = new SecurityTokenDescriptor
+            var claims = new List<Claim>
             {
-                Subject = new ClaimsIdentity(new[]
-                {
-                    new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                    new Claim(ClaimTypes.Name, user.Name),
-                    new Claim(ClaimTypes.Email, user.Email),
-                    new Claim(ClaimTypes.Role, user.IsAdmin ? "Admin" : "User")
-                }),
-                Expires = DateTime.UtcNow.AddDays(7),
-                Issuer = issuer,
-                Audience = audience,
-                SigningCredentials = new SigningCredentials(
-                    new SymmetricSecurityKey(key),
-                    SecurityAlgorithms.HmacSha256Signature
-                )
+                new(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new(ClaimTypes.Name, user.Name ?? user.Email),
+                new(ClaimTypes.Email, user.Email),
+                new(ClaimTypes.Role, user.IsAdmin ? "Admin" : "User")
             };
 
-            var tokenHandler = new JwtSecurityTokenHandler();
-            var token = tokenHandler.CreateToken(tokenDescriptor);
-            return tokenHandler.WriteToken(token);
+            var token = new JwtSecurityToken(
+                issuer: issuer,
+                audience: audience,
+                claims: claims,
+                expires: DateTime.UtcNow.AddDays(7),
+                signingCredentials: creds
+            );
+
+            return new JwtSecurityTokenHandler().WriteToken(token);
         }
     }
 }
