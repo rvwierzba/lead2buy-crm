@@ -1,13 +1,13 @@
 <template>
   <nav class="navbar">
     <div class="navbar-container">
-      <router-link to="/" class="navbar-logo">
-        <img src="@/assets/l2b_logo.png" alt="Lead2Buy Logo" class="logo-img">
+      <router-link to="/dashboard" class="navbar-logo">
+        <img src="@/assets/l2b_logo.png" alt="Lead2Buy Logo" class="logo-img" />
       </router-link>
 
       <ul class="nav-menu">
         <li class="nav-item">
-          <router-link to="/" class="nav-link" exact-active-class="active">
+          <router-link to="/dashboard" class="nav-link" exact-active-class="active">
             <i class="fas fa-tachometer-alt"></i>
             <span>Dashboard</span>
           </router-link>
@@ -72,7 +72,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { useTheme } from '@/composables/useTheme';
 import BasicToggleSwitch from './toggle-switch.vue';
 
-const { isDark, toggleTheme } = useTheme();
+const { isDark } = useTheme();
 const authStore = useAuthStore();
 const router = useRouter();
 

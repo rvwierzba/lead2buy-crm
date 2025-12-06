@@ -14,17 +14,18 @@ namespace Lead2Buy.API.Services
         private readonly AppDbContext _db;
         private readonly IConfiguration _config;
         private readonly IEmailService _emailService;
+        private readonly ILogger<AuthService> _logger;
 
-        public AuthService(AppDbContext db, IConfiguration config, IEmailService emailService)
+        public AuthService(AppDbContext db, IConfiguration config, IEmailService emailService, ILogger<AuthService> logger)
         {
             _db = db;
             _config = config;
             _emailService = emailService;
+            _logger = logger;
         }
 
         public async Task<(bool success, string? error)> RegisterAsync(RegisterUserDto dto)
         {
-            // Normaliza email (opcional)
             var email = dto.Email.Trim().ToLower();
 
             if (await _db.Users.AnyAsync(u => u.Email == email))
@@ -41,20 +42,19 @@ namespace Lead2Buy.API.Services
             _db.Users.Add(user);
             await _db.SaveChangesAsync();
 
-            // E-mail de boas-vindas (não bloqueia login)
             try
             {
                 await _emailService.SendWelcomeEmailAsync(user.Email, user.Name ?? user.Email);
             }
-            catch
+            catch (Exception ex)
             {
-                // Silencia falha de e-mail para não quebrar o fluxo de registro
+                _logger.LogError(ex, "Falha ao enviar e-mail de boas-vindas para {Email}", user.Email);
             }
 
             return (true, null);
         }
 
-        public async Task<string?> LoginAsync(LoginUserDto dto)
+        public async Task<LoginResponseDto?> LoginAsync(LoginUserDto dto)
         {
             var email = dto.Email.Trim().ToLower();
 
@@ -66,12 +66,22 @@ namespace Lead2Buy.API.Services
             if (!valid)
                 return null;
 
-            return GenerateJwtToken(user);
+            var token = GenerateJwtToken(user);
+
+            return new LoginResponseDto
+            {
+                Token = token,
+                User = new UserDto
+                {
+                    Id = user.Id,
+                    Email = user.Email,
+                    Role = user.IsAdmin ? "Admin" : "User"
+                }
+            };
         }
 
         private string GenerateJwtToken(User user)
         {
-            // Sempre pega das variáveis de ambiente primeiro (compose), depois fallback para IConfiguration
             var secret = Environment.GetEnvironmentVariable("JWT_KEY") ?? _config["JWT_KEY"];
             var issuer = Environment.GetEnvironmentVariable("JWT_ISSUER") ?? _config["JWT_ISSUER"];
             var audience = Environment.GetEnvironmentVariable("JWT_AUDIENCE") ?? _config["JWT_AUDIENCE"];
@@ -88,10 +98,9 @@ namespace Lead2Buy.API.Services
 
             var claims = new List<Claim>
             {
-                new(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                new(ClaimTypes.Name, user.Name ?? user.Email),
-                new(ClaimTypes.Email, user.Email),
-                new(ClaimTypes.Role, user.IsAdmin ? "Admin" : "User")
+                new("sub", user.Id.ToString()),
+                new("email", user.Email),
+                new("role", user.IsAdmin ? "Admin" : "User")
             };
 
             var token = new JwtSecurityToken(

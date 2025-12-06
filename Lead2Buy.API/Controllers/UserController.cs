@@ -36,6 +36,7 @@ namespace Lead2Buy.API.Controllers
             return Ok(result);
         }
 
+        // 👇 Buscar usuário por ID (acessível a qualquer autenticado)
         [HttpGet("{id}")]
         public async Task<ActionResult<UserDto>> GetUserById(Guid id)
         {
@@ -53,17 +54,11 @@ namespace Lead2Buy.API.Controllers
             return Ok(dto);
         }
 
+        // 👇 Atualizar dados de usuário
         [HttpPut("{id}")]
         public async Task<ActionResult<UserDto>> UpdateUser(Guid id, [FromBody] UserUpdateDto updateDto)
         {
-            var userModel = new Models.User
-            {
-                Id = id,
-                Name = updateDto.Name,
-                Email = updateDto.Email
-            };
-
-            var updated = await _service.UpdateUserAsync(id, userModel);
+            var updated = await _service.UpdateUserAsync(id, updateDto);
             if (updated == null) return NotFound();
 
             var dto = new UserDto
@@ -77,8 +72,9 @@ namespace Lead2Buy.API.Controllers
             return Ok(dto);
         }
 
+        // 👇 Apenas Admin pode deletar usuários
         [HttpDelete("{id}")]
-        [Authorize(Roles = "Admin")] // 👈 apenas admin pode deletar
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteUser(Guid id)
         {
             var deleted = await _service.DeleteUserAsync(id);

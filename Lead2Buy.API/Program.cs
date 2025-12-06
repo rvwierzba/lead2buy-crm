@@ -24,13 +24,10 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 // SignalR
 builder.Services.AddSignalR();
 
-// Redis multiplexer (corrigido)
+// Redis multiplexer
 builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
 {
-    // Primeiro tenta pegar da variável de ambiente
     var redisEnv = Environment.GetEnvironmentVariable("REDIS_CONNECTION");
-
-    // Se não tiver, tenta pegar do appsettings
     var redisConfig = !string.IsNullOrEmpty(redisEnv)
         ? redisEnv
         : builder.Configuration.GetConnectionString("Redis") ?? "lead2buy-redis:6379";
@@ -38,59 +35,31 @@ builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
     return ConnectionMultiplexer.Connect(redisConfig);
 });
 
-// HttpClient (para OCR e IA)
+// HttpClient
 builder.Services.AddHttpClient();
 builder.Services.AddHttpClient("OllamaClient");
 
-// Background service de OCR
+// Background services
 builder.Services.AddHostedService<OcrProcessingService>();
 
-// Email service
+// Services
 builder.Services.AddScoped<IEmailService, EmailService>();
-
-// Contacts service
 builder.Services.AddScoped<IContactsService, ContactsService>();
-
-// Tasks service
 builder.Services.AddScoped<ITaskService, TaskService>();
-
-// Leads service
 builder.Services.AddScoped<ILeadsService, LeadsService>();
-
-// Network service
 builder.Services.AddScoped<INetworkService, NetworkService>();
-
-// Auth service
 builder.Services.AddScoped<IAuthService, AuthService>();
-
-// Dashboard service
 builder.Services.AddScoped<IDashboardService, DashboardService>();
-
-// Insights service
 builder.Services.AddScoped<IInsightsService, InsightsService>();
-
-// Metrics service
 builder.Services.AddScoped<IMetricsService, MetricsService>();
-
-// Integrations service
 builder.Services.AddScoped<IIntegrationsService, IntegrationsService>();
-
-// Chatbot service
 builder.Services.AddScoped<IChatbotService, ChatbotService>();
-
-// Address service
 builder.Services.AddScoped<IAddressService, AddressService>();
-
-// Calendar service
 builder.Services.AddScoped<ICalendarService, CalendarService>();
-
-// User service
 builder.Services.AddScoped<IUserService, UserService>();
-
-// Campaign service
 builder.Services.AddScoped<ICampaignService, CampaignService>();
 
-// Controllers e JSON
+// Controllers
 builder.Services.AddControllers();
 
 // CORS
@@ -99,13 +68,13 @@ builder.Services.AddCors(opts =>
     opts.AddPolicy("Default", policy =>
     {
         policy
-            .AllowAnyOrigin()    // ajuste se precisar restringir
+            .AllowAnyOrigin() // em produção, restrinja para o domínio do frontend
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
 });
 
-// JWT via .env
+// JWT
 var secret = Environment.GetEnvironmentVariable("JWT_KEY");
 if (string.IsNullOrEmpty(secret))
     throw new InvalidOperationException("JWT_KEY não configurada.");
@@ -114,7 +83,6 @@ var issuer = Environment.GetEnvironmentVariable("JWT_ISSUER");
 var audience = Environment.GetEnvironmentVariable("JWT_AUDIENCE");
 var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret));
 
-// Autenticação + autorização (inclui mapeamento de role)
 builder.Services
     .AddAuthentication(options =>
     {
@@ -123,7 +91,7 @@ builder.Services
     })
     .AddJwtBearer(options =>
     {
-        options.RequireHttpsMetadata = false; // ajuste para produção se necessário
+        options.RequireHttpsMetadata = false;
         options.SaveToken = true;
         options.TokenValidationParameters = new TokenValidationParameters
         {
@@ -136,19 +104,21 @@ builder.Services
             ValidateLifetime = true,
             ClockSkew = TimeSpan.FromMinutes(2),
 
-            // Garantir que o claim de role seja reconhecido
-            RoleClaimType = "role",
+            // Ajuste para reconhecer role corretamente
+            RoleClaimType = "role",   // certifique-se que o JWT realmente envia "role"
             NameClaimType = "name"
         };
     });
 
 builder.Services.AddAuthorization(options =>
 {
-    // Política explícita para Admin (opcional, além de [Authorize(Roles="Admin")])
-    options.AddPolicy("AdminOnly", policy => policy.RequireRole("Admin"));
+    // Aceita tanto "Admin" quanto "admin"
+    options.AddPolicy("AdminOnly", policy =>
+        policy.RequireAssertion(ctx =>
+            ctx.User.IsInRole("Admin") || ctx.User.IsInRole("admin")));
 });
 
-// Swagger + JWT auth
+// Swagger
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {

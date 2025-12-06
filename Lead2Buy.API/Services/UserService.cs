@@ -1,60 +1,66 @@
 using Lead2Buy.API.Data;
 using Lead2Buy.API.Models;
+using Lead2Buy.API.DTOs.User;
 using Microsoft.EntityFrameworkCore;
 
-namespace Lead2Buy.API.Services;
-
-public class UserService : IUserService
+namespace Lead2Buy.API.Services
 {
-    private readonly AppDbContext _db;
-
-    public UserService(AppDbContext db)
+    public class UserService : IUserService
     {
-        _db = db;
-    }
+        private readonly AppDbContext _db;
 
-    public async Task<List<User>> GetAllUsersAsync()
-    {
-        return await _db.Users.ToListAsync();
-    }
+        public UserService(AppDbContext db)
+        {
+            _db = db;
+        }
 
-    public async Task<User?> GetUserByIdAsync(Guid id)
-    {
-        return await _db.Users.FindAsync(id);
-    }
+        public async Task<List<User>> GetAllUsersAsync()
+        {
+            return await _db.Users.ToListAsync();
+        }
 
-    public async Task<User?> UpdateUserAsync(Guid id, User updated)
-    {
-        var user = await _db.Users.FindAsync(id);
-        if (user == null) return null;
+        public async Task<User?> GetUserByIdAsync(Guid id)
+        {
+            return await _db.Users.FindAsync(id);
+        }
 
-        user.Name = updated.Name;
-        user.Email = updated.Email;
+        public async Task<User?> UpdateUserAsync(Guid id, UserUpdateDto updateDto)
+        {
+            var user = await _db.Users.FindAsync(id);
+            if (user == null) return null;
 
-        if (!string.IsNullOrWhiteSpace(updated.PasswordHash))
-            user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(updated.PasswordHash);
+            // Atualiza apenas os campos permitidos
+            if (!string.IsNullOrWhiteSpace(updateDto.Name))
+                user.Name = updateDto.Name;
 
-        await _db.SaveChangesAsync();
-        return user;
-    }
+            if (!string.IsNullOrWhiteSpace(updateDto.Email))
+                user.Email = updateDto.Email;
 
-    public async Task<bool> DeleteUserAsync(Guid id)
-    {
-        var user = await _db.Users.FindAsync(id);
-        if (user == null) return false;
+            if (!string.IsNullOrWhiteSpace(updateDto.Password))
+                user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(updateDto.Password);
 
-        _db.Users.Remove(user);
-        await _db.SaveChangesAsync();
-        return true;
-    }
+            await _db.SaveChangesAsync();
+            return user;
+        }
 
-    public async Task<User?> SetAdminAsync(Guid id, bool isAdmin)
-    {
-        var user = await _db.Users.FindAsync(id);
-        if (user == null) return null;
+        public async Task<bool> DeleteUserAsync(Guid id)
+        {
+            var user = await _db.Users.FindAsync(id);
+            if (user == null) return false;
 
-        user.IsAdmin = isAdmin;
-        await _db.SaveChangesAsync();
-        return user;
+            _db.Users.Remove(user);
+            await _db.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<User?> SetAdminAsync(Guid id, bool isAdmin)
+        {
+            var user = await _db.Users.FindAsync(id);
+            if (user == null) return null;
+
+            user.IsAdmin = isAdmin;
+            await _db.SaveChangesAsync();
+            return user;
+        }
     }
 }

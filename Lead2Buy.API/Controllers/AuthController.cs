@@ -52,8 +52,9 @@ namespace Lead2Buy.API.Controllers
                 });
             }
 
-            var token = await _service.LoginAsync(dto);
-            if (string.IsNullOrEmpty(token))
+            var result = await _service.LoginAsync(dto);
+
+            if (result == null || string.IsNullOrEmpty(result.Token))
             {
                 return Unauthorized(new
                 {
@@ -62,7 +63,8 @@ namespace Lead2Buy.API.Controllers
                 });
             }
 
-            return Ok(new { token });
+            // Retorna token + dados básicos do usuário
+            return Ok(result);
         }
     }
 }
