@@ -1,5 +1,3 @@
-version: "3.9"
-
 services:
   db:
     image: postgres:17
@@ -35,7 +33,6 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      # Connection strings
       ConnectionStrings__DockerConnection: Host=db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
       ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
       # JWT
@@ -44,15 +41,12 @@ services:
       JWT_AUDIENCE: ${JWT_AUDIENCE}
       # Redis
       REDIS_CONNECTION: lead2buy-redis:6379
+      # Mailjet
+      MAILJET_API_KEY: ${MAILJET_API_KEY}
+      MAILJET_SECRET_KEY: ${MAILJET_SECRET_KEY}
+      MAILJET_FROM_EMAIL: ${MAILJET_FROM_EMAIL}
     ports:
       - "5000:8080"
-    # Healthcheck só funciona se existir /health na API
-    # Se não tiver, remova este bloco
-    healthcheck:
-      test: [ "CMD-SHELL", "wget -qO- http://localhost:8080/health || exit 1" ]
-      interval: 10s
-      timeout: 5s
-      retries: 10
     networks:
       - lead2buy-network
 
@@ -80,7 +74,7 @@ services:
       # Certificados SSL
       - /etc/letsencrypt:/etc/letsencrypt:ro
     depends_on:
-      - api # sobe junto com a API, sem travar no healthcheck
+      - api
     networks:
       - lead2buy-network
 
