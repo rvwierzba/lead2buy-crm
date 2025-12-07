@@ -75,7 +75,7 @@ services:
       - lead2buy-network
 
   ollama:
-    image: ollama/ollama:latest
+    build: ./ollama # usa a pasta local com Dockerfile + entrypoint.sh
     container_name: ollama
     restart: always
     ports:
