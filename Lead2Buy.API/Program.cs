@@ -1,24 +1,34 @@
+using System.Text;
+using System.Security.Claims;
+using DotNetEnv;
 using Lead2Buy.API.Data;
 using Lead2Buy.API.Hubs;
 using Lead2Buy.API.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using StackExchange.Redis;
-using System.Text;
-using System.Security.Claims;
-using DotNetEnv;
 using Microsoft.OpenApi.Models;
+using StackExchange.Redis;
 
-Env.Load();
+Env.Load(); // Carrega variáveis de ambiente do .env se existir
 
 var builder = WebApplication.CreateBuilder(args);
 
-// DbContext
+// ---------------------------
+// Configurações de conexão
+// ---------------------------
 var connectionString = builder.Environment.IsDevelopment()
     ? builder.Configuration.GetConnectionString("DefaultConnection")
     : builder.Configuration.GetConnectionString("DockerConnection");
 
+if (string.IsNullOrWhiteSpace(connectionString))
+    throw new InvalidOperationException("String de conexão não configurada. Verifique DefaultConnection/DockerConnection.");
+
+// ---------------------------
+// Serviços
+// ---------------------------
+
+// DbContext
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(connectionString));
 
@@ -26,7 +36,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddSignalR();
 
 // Redis multiplexer
-builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
+builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
 {
     var redisEnv = Environment.GetEnvironmentVariable("REDIS_CONNECTION");
     var redisConfig = !string.IsNullOrEmpty(redisEnv)
@@ -36,18 +46,17 @@ builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
     return ConnectionMultiplexer.Connect(redisConfig);
 });
 
-// HttpClient
+// HttpClient(s)
 builder.Services.AddHttpClient();
 builder.Services.AddHttpClient("OllamaClient", client =>
 {
-    // Ajuste conforme sua rede Docker (nome do serviço do container Ollama)
     client.BaseAddress = new Uri("http://ollama:11434");
 });
 
-// Background services
+// Hosted services (background jobs)
 builder.Services.AddHostedService<OcrProcessingService>();
 
-// Services
+// Application services
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<IContactsService, ContactsService>();
 builder.Services.AddScoped<ITaskService, TaskService>();
@@ -65,28 +74,35 @@ builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ICampaignService, CampaignService>();
 
 // Controllers
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(opts =>
+    {
+        // Ajustes de JSON se necessário (camelCase já é padrão no System.Text.Json)
+        // opts.JsonSerializerOptions.PropertyNamingPolicy = null;
+    });
 
-// CORS
+// CORS (liberal por enquanto; em produção, restrinja ao domínio do frontend)
 builder.Services.AddCors(opts =>
 {
     opts.AddPolicy("Default", policy =>
     {
         policy
-            .AllowAnyOrigin() // Em produção, restrinja ao domínio do frontend
+            .AllowAnyOrigin()
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
 });
 
-// JWT
-var secret = Environment.GetEnvironmentVariable("JWT_KEY");
-if (string.IsNullOrEmpty(secret))
+// ---------------------------
+// Autenticação e Autorização (JWT)
+// ---------------------------
+var jwtSecret = Environment.GetEnvironmentVariable("JWT_KEY");
+if (string.IsNullOrEmpty(jwtSecret))
     throw new InvalidOperationException("JWT_KEY não configurada.");
 
-var issuer = Environment.GetEnvironmentVariable("JWT_ISSUER");
-var audience = Environment.GetEnvironmentVariable("JWT_AUDIENCE");
-var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret));
+var jwtIssuer = Environment.GetEnvironmentVariable("JWT_ISSUER");
+var jwtAudience = Environment.GetEnvironmentVariable("JWT_AUDIENCE");
+var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret));
 
 builder.Services
     .AddAuthentication(options =>
@@ -96,25 +112,27 @@ builder.Services
     })
     .AddJwtBearer(options =>
     {
-        options.RequireHttpsMetadata = false;
+        options.RequireHttpsMetadata = false; // atrás de TLS no Nginx
         options.SaveToken = true;
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuerSigningKey = true,
-            IssuerSigningKey = key,
-            ValidateIssuer = !string.IsNullOrEmpty(issuer),
-            ValidIssuer = issuer,
-            ValidateAudience = !string.IsNullOrEmpty(audience),
-            ValidAudience = audience,
+            IssuerSigningKey = signingKey,
+
+            ValidateIssuer = !string.IsNullOrEmpty(jwtIssuer),
+            ValidIssuer = jwtIssuer,
+
+            ValidateAudience = !string.IsNullOrEmpty(jwtAudience),
+            ValidAudience = jwtAudience,
+
             ValidateLifetime = true,
             ClockSkew = TimeSpan.FromMinutes(2),
 
-            // Reconhece corretamente o claim de role e name
             RoleClaimType = ClaimTypes.Role,
             NameClaimType = ClaimTypes.Name
         };
 
-        // Permitir JWT via query para WebSockets/SignalR (access_token)
+        // Permitir JWT via query (access_token) para WebSockets/SignalR
         options.Events = new JwtBearerEvents
         {
             OnMessageReceived = context =>
@@ -135,20 +153,22 @@ builder.Services
 
 builder.Services.AddAuthorization(options =>
 {
-    // Política extra caso algum lugar use "AdminOnly"
     options.AddPolicy("AdminOnly", policy =>
         policy.RequireAssertion(ctx =>
             ctx.User.IsInRole("Admin") || ctx.User.IsInRole("admin")));
 });
 
-// Swagger
+// ---------------------------
+// Swagger (API docs)
+// ---------------------------
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
     c.SwaggerDoc("v1", new OpenApiInfo
     {
         Title = "Lead2Buy API",
-        Version = "v1"
+        Version = "v1",
+        Description = "API do Lead2Buy (Auth, Dashboard, Hubs, Serviços)."
     });
 
     var securityScheme = new OpenApiSecurityScheme
@@ -173,21 +193,51 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
+// ---------------------------
+// Build app
+// ---------------------------
 var app = builder.Build();
 
+// ---------------------------
+// Pipeline HTTP
+// ---------------------------
+
+// Erros detalhados em dev
+if (app.Environment.IsDevelopment())
+{
+    app.UseDeveloperExceptionPage();
+}
+
+// CORS
 app.UseCors("Default");
 
-// Swagger
+// Swagger sempre disponível (opcionalmente condicionar por ambiente)
 app.UseSwagger();
 app.UseSwaggerUI();
 
-// Pipeline
+// HTTPS redirection (a API está atrás de Nginx com TLS; manter para coerência)
 app.UseHttpsRedirection();
+
+// AuthN/AuthZ
 app.UseAuthentication();
 app.UseAuthorization();
 
+// ---------------------------
 // Endpoints
+// ---------------------------
 app.MapControllers();
+
+// Hubs SignalR
 app.MapHub<NotificationHub>("/hubs/notifications");
 
+// Health check simples (opcional)
+app.MapGet("/api/health", () => Results.Ok(new
+{
+    status = "ok",
+    time = DateTime.UtcNow
+}));
+
+// ---------------------------
+// Run
+// ---------------------------
 app.Run();
