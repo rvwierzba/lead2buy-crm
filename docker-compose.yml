@@ -28,6 +28,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_started
+      ollama:
+        condition: service_started
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       POSTGRES_DB: ${POSTGRES_DB}
@@ -48,7 +50,7 @@ services:
       - lead2buy-network
 
   redis:
-    image: redis:alpine
+    image: redis:7-alpine
     container_name: lead2buy-redis
     restart: always
     ports:
@@ -57,7 +59,7 @@ services:
       - lead2buy-network
 
   nginx:
-    image: nginx:alpine
+    image: nginx:1.29-alpine
     container_name: lead2buy-nginx
     restart: always
     ports:
@@ -72,8 +74,20 @@ services:
     networks:
       - lead2buy-network
 
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    restart: always
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    networks:
+      - lead2buy-network
+
 volumes:
   postgres_data:
+  ollama-data:
 
 
 networks:

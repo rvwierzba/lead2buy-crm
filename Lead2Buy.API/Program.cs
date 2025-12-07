@@ -38,7 +38,11 @@ builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
 
 // HttpClient
 builder.Services.AddHttpClient();
-builder.Services.AddHttpClient("OllamaClient");
+builder.Services.AddHttpClient("OllamaClient", client =>
+{
+    // Ajuste conforme sua rede Docker (nome do serviço do container Ollama)
+    client.BaseAddress = new Uri("http://ollama:11434");
+});
 
 // Background services
 builder.Services.AddHostedService<OcrProcessingService>();
@@ -69,7 +73,7 @@ builder.Services.AddCors(opts =>
     opts.AddPolicy("Default", policy =>
     {
         policy
-            .AllowAnyOrigin() // em produção, restrinja para o domínio do frontend
+            .AllowAnyOrigin() // Em produção, restrinja ao domínio do frontend
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
@@ -108,6 +112,24 @@ builder.Services
             // Reconhece corretamente o claim de role e name
             RoleClaimType = ClaimTypes.Role,
             NameClaimType = ClaimTypes.Name
+        };
+
+        // Permitir JWT via query para WebSockets/SignalR (access_token)
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                var accessToken = context.Request.Query["access_token"];
+                var path = context.HttpContext.Request.Path;
+
+                if (!string.IsNullOrEmpty(accessToken) &&
+                    path.StartsWithSegments("/hubs/notifications"))
+                {
+                    context.Token = accessToken;
+                }
+
+                return Task.CompletedTask;
+            }
         };
     });
 

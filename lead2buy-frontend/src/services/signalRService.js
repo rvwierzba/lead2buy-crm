@@ -3,11 +3,12 @@ import { useAuthStore } from '@/stores/authStore';
 
 class SignalRService {
     constructor() {
-        this.connections = {}; // permite múltiplos hubs
+        this.connections = {}; // Permite múltiplos hubs
         this.startPromises = {};
     }
 
-    startConnection(hubUrl = "/notificationHub") {
+    // Inicia conexão com o hub
+    startConnection(hubUrl = "/hubs/notifications") {
         const authStore = useAuthStore();
         const token = authStore.token;
 
@@ -31,9 +32,9 @@ class SignalRService {
         this.connections[hubUrl] = connection;
 
         this.startPromises[hubUrl] = connection.start()
-            .then(() => console.log(`SignalR conectado em ${hubUrl}`))
+            .then(() => console.log(`✅ SignalR conectado em ${hubUrl}`))
             .catch(err => {
-                console.error(`Erro ao conectar no hub ${hubUrl}:`, err);
+                console.error(`❌ Erro ao conectar no hub ${hubUrl}:`, err);
                 this.connections[hubUrl] = null;
                 this.startPromises[hubUrl] = null;
                 return Promise.reject(err);
@@ -55,7 +56,7 @@ class SignalRService {
         }
     }
 
-    // Enviar mensagem para o hub (se precisar no futuro)
+    // Enviar mensagem para o hub
     async invoke(hubUrl, methodName, ...args) {
         if (!this.startPromises[hubUrl]) {
             await this.startConnection(hubUrl);
@@ -69,12 +70,12 @@ class SignalRService {
     }
 
     // Encerrar conexão de um hub específico
-    stopConnection(hubUrl = "/notificationHub") {
+    stopConnection(hubUrl = "/hubs/notifications") {
         if (this.connections[hubUrl]) {
             this.connections[hubUrl].stop();
             this.connections[hubUrl] = null;
             this.startPromises[hubUrl] = null;
-            console.log(`SignalR desconectado de ${hubUrl}`);
+            console.log(`🔌 SignalR desconectado de ${hubUrl}`);
         }
     }
 

@@ -77,7 +77,7 @@ namespace Lead2Buy.API.Services
                     Name = user.Name,
                     Email = user.Email,
                     IsAdmin = user.IsAdmin
-                    // ✅ Role é calculado automaticamente
+                    // ⚡ Role não precisa ser setado manualmente, é derivado do IsAdmin
                 }
             };
         }
@@ -102,7 +102,8 @@ namespace Lead2Buy.API.Services
             {
                 new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
                 new Claim(JwtRegisteredClaimNames.Email, user.Email),
-                new Claim(ClaimTypes.Role, user.IsAdmin ? "Admin" : "User") // ✅ claim padrão de role
+                // ✅ ClaimTypes.Role é o formato que o ASP.NET reconhece
+                new Claim(ClaimTypes.Role, user.IsAdmin ? "Admin" : "User")
             };
 
             var token = new JwtSecurityToken(

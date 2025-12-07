@@ -7,7 +7,7 @@ namespace Lead2Buy.API.Controllers
 {
     [ApiController]
     [Route("api/admin/users")]
-    [Authorize(Roles = "Admin")] // só administradores podem acessar
+    [Authorize(Roles = "Admin")] // Somente administradores podem acessar
     public class AdminUsersController : ControllerBase
     {
         private readonly IUserService _service;
@@ -31,7 +31,7 @@ namespace Lead2Buy.API.Controllers
                 Name = u.Name,
                 Email = u.Email,
                 IsAdmin = u.IsAdmin
-                // ✅ Role é calculado automaticamente
+                // ⚡ Role não precisa ser setado manualmente, é derivado do IsAdmin
             }).ToList();
 
             return Ok(result);
@@ -65,7 +65,7 @@ namespace Lead2Buy.API.Controllers
                 Id = user.Id,
                 Name = user.Name,
                 Email = user.Email
-                // ✅ Role é calculado automaticamente
+                // ⚡ Role não precisa ser setado manualmente
             };
 
             return Ok(result);
