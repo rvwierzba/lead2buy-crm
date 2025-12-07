@@ -21,12 +21,19 @@ export const useAuthStore = defineStore('auth', () => {
       localStorage.setItem('token', newToken);
       token.value = newToken;
 
-      // Decodifica o JWT para extrair role e outros dados
+      // Decodifica o JWT para extrair dados
       const decoded = jwtDecode(newToken);
+
+      // Corrige a leitura do claim de role
+      const roleClaim =
+        decoded.role ||
+        decoded["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"] ||
+        null;
+
       user.value = {
         id: decoded.sub,
         email: decoded.email,
-        role: decoded.role
+        role: roleClaim
       };
 
       localStorage.setItem('user', JSON.stringify(user.value));
@@ -46,7 +53,6 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.removeItem('user');
     token.value = null;
     user.value = null;
-    // usa o router em vez de forçar reload
     window.location.assign('/login');
   }
 
@@ -57,14 +63,19 @@ export const useAuthStore = defineStore('auth', () => {
     if (savedToken) {
       try {
         const decoded = jwtDecode(savedToken);
+
+        const roleClaim =
+          decoded.role ||
+          decoded["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"] ||
+          null;
+
         user.value = {
           id: decoded.sub,
           email: decoded.email,
-          role: decoded.role
+          role: roleClaim
         };
         localStorage.setItem('user', JSON.stringify(user.value));
       } catch {
-        // token inválido
         token.value = null;
         user.value = null;
         localStorage.removeItem('token');

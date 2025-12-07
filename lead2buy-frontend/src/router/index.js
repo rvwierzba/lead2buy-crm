@@ -89,7 +89,7 @@ const router = createRouter({
   ]
 })
 
-// Guard de segurança
+// ✅ Guard de segurança corrigido
 router.beforeEach(async (to, from, next) => {
   const authStore = useAuthStore()
 
@@ -102,10 +102,13 @@ router.beforeEach(async (to, from, next) => {
   const isAdmin = authStore.isAdmin
 
   if (to.meta.requiresAuth && !isAuthenticated) {
+    // rota protegida sem login → vai para login
     next({ name: 'login' })
   } else if ((to.name === 'login' || to.name === 'register') && isAuthenticated) {
-    next({ name: 'contacts' })
+    // já logado → não deixa ir para login/register
+    next({ name: 'dashboard' }) // ✅ melhor mandar para dashboard
   } else if (to.meta.requiresAdmin && !isAdmin) {
+    // rota admin sem permissão → volta para dashboard
     next({ name: 'dashboard' })
   } else {
     next()
