@@ -1,7 +1,7 @@
 <template>
   <div class="chart-container">
-    <Pie v-if="chartData?.labels?.length" :data="chartData" :options="chartOptions" />
-    <div v-else class="loading-text">Carregando dados do gráfico...</div>
+    <Pie :data="safeChartData" :options="chartOptions" />
+    <p v-if="!safeChartData.labels.length" class="empty-message">Sem dados disponíveis</p>
   </div>
 </template>
 
@@ -18,8 +18,14 @@ import { useTheme } from '@/composables/useTheme';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
- defineProps({
-  chartData: Object
+const props = defineProps({
+  chartData: { type: Object, required: true }
+});
+
+const safeChartData = computed(() => {
+  return props.chartData && props.chartData.labels
+    ? props.chartData
+    : { labels: [], datasets: [{ label: 'Leads por Fonte', data: [] }] };
 });
 
 const { theme } = useTheme();
@@ -41,5 +47,5 @@ const chartOptions = computed(() => ({
   position: relative; height: 300px;
   display: flex; justify-content: center; align-items: center;
 }
-.loading-text { color: var(--color-text-mute); }
+.empty-message { color: #888; margin-top: 10px; }
 </style>

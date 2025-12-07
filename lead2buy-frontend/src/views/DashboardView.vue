@@ -26,10 +26,16 @@
       <div class="lg:col-span-3 card">
         <h3 class="card-header">Aquisição de Leads (Últimos 6 meses)</h3>
         <LineChart :chartData="leadsChartData" />
+        <p v-if="!leadsChartData || !leadsChartData.datasets[0].data.length" class="empty-message">
+          Sem dados disponíveis
+        </p>
       </div>
       <div class="lg:col-span-2 card">
         <h3 class="card-header">Origem dos Leads</h3>
         <PieChart :chartData="sourceChartData" />
+        <p v-if="!sourceChartData || !sourceChartData.datasets[0].data.length" class="empty-message">
+          Sem dados disponíveis
+        </p>
       </div>
     </div>
 
@@ -71,8 +77,17 @@ const adminStats = ref({
   activeUsers: 0,
   reportsGenerated: 0
 });
-const leadsChartData = ref(null);
-const sourceChartData = ref(null);
+
+// ✅ Inicializar com datasets vazios
+const leadsChartData = ref({
+  labels: [],
+  datasets: [{ label: 'Leads', data: [] }]
+});
+const sourceChartData = ref({
+  labels: [],
+  datasets: [{ label: 'Leads por Fonte', data: [] }]
+});
+
 const loadingStats = ref(true);
 const statsError = ref(null);
 
@@ -114,7 +129,7 @@ const fetchDashboardStats = async () => {
 const fetchAdminStats = async () => {
   if (authStore.isAdmin) {
     try {
-      const res = await apiService.getAdminDashboardStats(); // precisa existir no back
+      const res = await apiService.getAdminDashboardStats();
       adminStats.value = res.data;
     } catch {
       console.error("Erro ao buscar dados de admin");
@@ -165,5 +180,10 @@ onMounted(() => {
   font-weight: 600;
   color: var(--color-heading);
   margin-bottom: 1rem;
+}
+.empty-message {
+  text-align: center;
+  color: #888;
+  margin-top: 10px;
 }
 </style>

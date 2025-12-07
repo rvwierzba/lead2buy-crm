@@ -3,28 +3,26 @@ import { useAuthStore } from '@/stores/authStore';
 
 class SignalRService {
     constructor() {
-        this.connections = {}; // Permite múltiplos hubs
+        this.connections = {};
         this.startPromises = {};
     }
 
-    // Inicia conexão com o hub
     startConnection(hubUrl = "/hubs/notifications") {
         const authStore = useAuthStore();
-        const token = authStore.token;
+        const token = authStore.token?.value; // ✅ garantir que pega o valor
 
         if (!token) {
             console.log(`SignalR: Token não encontrado. Conexão para ${hubUrl} não iniciada.`);
             return Promise.reject("Token não encontrado.");
         }
 
-        // Evita recriar conexão se já existir
         if (this.connections[hubUrl]) {
             return this.startPromises[hubUrl];
         }
 
         const connection = new signalR.HubConnectionBuilder()
             .withUrl(hubUrl, {
-                accessTokenFactory: () => token
+                accessTokenFactory: () => token // ✅ token string
             })
             .withAutomaticReconnect()
             .build();
@@ -43,7 +41,6 @@ class SignalRService {
         return this.startPromises[hubUrl];
     }
 
-    // Registrar listener em um hub específico
     async on(hubUrl, methodName, newMethod) {
         if (!this.startPromises[hubUrl]) {
             await this.startConnection(hubUrl);
@@ -56,7 +53,6 @@ class SignalRService {
         }
     }
 
-    // Enviar mensagem para o hub
     async invoke(hubUrl, methodName, ...args) {
         if (!this.startPromises[hubUrl]) {
             await this.startConnection(hubUrl);
@@ -69,7 +65,6 @@ class SignalRService {
         }
     }
 
-    // Encerrar conexão de um hub específico
     stopConnection(hubUrl = "/hubs/notifications") {
         if (this.connections[hubUrl]) {
             this.connections[hubUrl].stop();
@@ -79,7 +74,6 @@ class SignalRService {
         }
     }
 
-    // Encerrar todas as conexões
     stopAllConnections() {
         Object.keys(this.connections).forEach(hubUrl => {
             this.stopConnection(hubUrl);

@@ -2,7 +2,7 @@ import axios from 'axios';
 import { useAuthStore } from '../stores/authStore';
 
 const apiClient = axios.create({
-  baseURL: '/',
+  baseURL: '/api', // ✅ usar /api como base
   headers: {
     'Content-Type': 'application/json'
   }
@@ -11,9 +11,9 @@ const apiClient = axios.create({
 // Request interceptor: adiciona token se existir
 apiClient.interceptors.request.use(config => {
   const authStore = useAuthStore();
-  const token = authStore.token;
-  if (token?.value) {
-    config.headers.Authorization = `Bearer ${token.value}`;
+  const token = authStore.token?.value; // ✅ garantir que pega o valor
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
 }, error => Promise.reject(error));
@@ -33,134 +33,134 @@ apiClient.interceptors.response.use(
 export default {
   // 🔐 Auth
   register(userData) {
-    return apiClient.post('/api/auth/register', userData);
+    return apiClient.post('/auth/register', userData);
   },
   login(credentials) {
-    return apiClient.post('/api/auth/login', credentials);
+    return apiClient.post('/auth/login', credentials);
   },
 
   // 👥 Contacts
   getContacts(search = '', status = '') {
-    return apiClient.get('/api/contacts', { params: { search, status } });
+    return apiClient.get('/contacts', { params: { search, status } });
   },
   getContactById(id) {
-    return apiClient.get(`/api/contacts/${id}`);
+    return apiClient.get(`/contacts/${id}`);
   },
   createContact(contactData) {
-    return apiClient.post('/api/contacts', contactData);
+    return apiClient.post('/contacts', contactData);
   },
   updateContact(id, contactData) {
-    return apiClient.put(`/api/contacts/${id}`, contactData);
+    return apiClient.put(`/contacts/${id}`, contactData);
   },
   deleteContact(id) {
-    return apiClient.delete(`/api/contacts/${id}`);
+    return apiClient.delete(`/contacts/${id}`);
   },
   exportContacts() {
-    return apiClient.get('/api/contacts/export', { responseType: 'blob' });
+    return apiClient.get('/contacts/export', { responseType: 'blob' });
   },
   importContacts(file) {
     const formData = new FormData();
     formData.append('file', file);
-    return apiClient.post('/api/contacts/import', formData, {
+    return apiClient.post('/contacts/import', formData, {
       headers: { 'Content-Type': 'multipart/form-data' }
     });
   },
   downloadImportTemplate() {
-    return apiClient.get('/api/contacts/import-template', { responseType: 'blob' });
+    return apiClient.get('/contacts/import-template', { responseType: 'blob' });
   },
 
   // ✅ Tasks
   getTasksForContact(contactId) {
-    return apiClient.get(`/api/tasks/contact/${contactId}`);
+    return apiClient.get(`/tasks/contact/${contactId}`);
   },
   createTask(taskData) {
-    return apiClient.post('/api/tasks', taskData);
+    return apiClient.post('/tasks', taskData);
   },
   updateTask(id, taskData) {
-    return apiClient.put(`/api/tasks/${id}`, taskData);
+    return apiClient.put(`/tasks/${id}`, taskData);
   },
   deleteTask(id) {
-    return apiClient.delete(`/api/tasks/${id}`);
+    return apiClient.delete(`/tasks/${id}`);
   },
 
   // 📊 Dashboard
   getDashboardStats() {
-    return apiClient.get('/api/dashboard/statistics');
+    return apiClient.get('/dashboard/statistics');
   },
   getLeadsOverTime() {
-    return apiClient.get('/api/dashboard/leads-over-time');
+    return apiClient.get('/dashboard/leads-over-time');
   },
   getPerformanceBySource() {
-    return apiClient.get('/api/dashboard/performance-by-source');
+    return apiClient.get('/dashboard/performance-by-source');
   },
   getRecentContacts() {
-    return apiClient.get('/api/dashboard/recent-contacts');
+    return apiClient.get('/dashboard/recent-contacts');
   },
   getUpcomingTasks() {
-    return apiClient.get('/api/dashboard/upcoming-tasks');
+    return apiClient.get('/dashboard/upcoming-tasks');
   },
 
   // 🤖 Chatbot
   converseWithChatbot(prompt) {
-    return apiClient.post('/api/chatbot/converse', { prompt });
+    return apiClient.post('/chatbot/converse', { prompt });
   },
   converseWithAttachment(prompt, file, userId) {
     const formData = new FormData();
     formData.append('prompt', prompt);
     formData.append('file', file);
     formData.append('userId', userId);
-    return apiClient.post('/api/chatbot/converse-with-attachment', formData, {
+    return apiClient.post('/chatbot/converse-with-attachment', formData, {
       headers: { 'Content-Type': 'multipart/form-data' }
     });
   },
 
   // 🌐 Network
   getNetworkContacts() {
-    return apiClient.get('/api/network');
+    return apiClient.get('/network');
   },
   createNetworkContact(contactData) {
-    return apiClient.post('/api/network', contactData);
+    return apiClient.post('/network', contactData);
   },
   updateNetworkContact(id, contactData) {
-    return apiClient.put(`/api/network/${id}`, contactData);
+    return apiClient.put(`/network/${id}`, contactData);
   },
   deleteNetworkContact(id) {
-    return apiClient.delete(`/api/network/${id}`);
+    return apiClient.delete(`/network/${id}`);
   },
 
   // 💡 Insights
   getInsightsOverview(days = 30) {
-    return apiClient.get(`/api/insights/overview?days=${days}`);
+    return apiClient.get(`/insights/overview?days=${days}`);
   },
 
   // ⚙️ User Preferences
   getUserPreferences(userId) {
-    return apiClient.get(`/api/userpreferences/${userId}`);
+    return apiClient.get(`/userpreferences/${userId}`);
   },
   saveUserPreferences(preferences) {
-    return apiClient.post('/api/userpreferences', preferences);
+    return apiClient.post('/userpreferences', preferences);
   },
 
-  // 🔥 Admin Endpoints (novos)
+  // 🔥 Admin Endpoints
   getAdminDashboardStats() {
-    return apiClient.get('/api/dashboard/admin-statistics');
+    return apiClient.get('/dashboard/admin-statistics');
   },
   getAdminReports() {
-    return apiClient.get('/api/reports/admin');
+    return apiClient.get('/reports/admin');
   },
   getTeamPerformance(team) {
-    return apiClient.get(`/api/reports/team-performance?team=${team}`);
+    return apiClient.get(`/reports/team-performance?team=${team}`);
   },
   getCampaignPerformance() {
-    return apiClient.get('/api/reports/campaign-performance');
+    return apiClient.get('/reports/campaign-performance');
   },
   getConversionIndicators() {
-    return apiClient.get('/api/reports/conversion-indicators');
+    return apiClient.get('/reports/conversion-indicators');
   },
   getAdminUsers() {
-    return apiClient.get('/api/admin/users');
+    return apiClient.get('/admin/users');
   },
   deleteAdminUser(id) {
-    return apiClient.delete(`/api/admin/users/${id}`);
+    return apiClient.delete(`/admin/users/${id}`);
   }
 };
