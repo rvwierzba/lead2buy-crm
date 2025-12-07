@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using StackExchange.Redis;
 using System.Text;
+using System.Security.Claims;
 using DotNetEnv;
 using Microsoft.OpenApi.Models;
 
@@ -104,15 +105,15 @@ builder.Services
             ValidateLifetime = true,
             ClockSkew = TimeSpan.FromMinutes(2),
 
-            // Ajuste para reconhecer role corretamente
-            RoleClaimType = "role",   // certifique-se que o JWT realmente envia "role"
-            NameClaimType = "name"
+            // Reconhece corretamente o claim de role e name
+            RoleClaimType = ClaimTypes.Role,
+            NameClaimType = ClaimTypes.Name
         };
     });
 
 builder.Services.AddAuthorization(options =>
 {
-    // Aceita tanto "Admin" quanto "admin"
+    // Política extra caso algum lugar use "AdminOnly"
     options.AddPolicy("AdminOnly", policy =>
         policy.RequireAssertion(ctx =>
             ctx.User.IsInRole("Admin") || ctx.User.IsInRole("admin")));
