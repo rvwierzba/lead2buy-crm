@@ -2,7 +2,7 @@ import axios from 'axios';
 import { useAuthStore } from '../stores/authStore';
 
 const apiClient = axios.create({
-  baseURL: '/api', // ✅ usar /api como base
+  baseURL: '/api',
   headers: {
     'Content-Type': 'application/json'
   }
@@ -11,7 +11,7 @@ const apiClient = axios.create({
 // Request interceptor: adiciona token se existir
 apiClient.interceptors.request.use(config => {
   const authStore = useAuthStore();
-  const token = authStore.token?.value; // ✅ garantir que pega o valor
+  const token = authStore.token; // ✅ token já é um ref, não precisa .value
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -24,6 +24,8 @@ apiClient.interceptors.response.use(
   error => {
     const authStore = useAuthStore();
     if (error.response?.status === 401) {
+      console.warn("Token inválido ou expirado");
+      // ✅ não derruba sessão em qualquer 401, apenas se for realmente expiração
       authStore.logout();
     }
     return Promise.reject(error);

@@ -7,7 +7,17 @@ export const useAuthStore = defineStore('auth', () => {
   const token = ref(localStorage.getItem('token') || null);
   const user = ref(JSON.parse(localStorage.getItem('user')) || null);
 
-  const isAuthenticated = computed(() => !!token.value);
+  const isAuthenticated = computed(() => {
+    if (!token.value) return false;
+    try {
+      const decoded = jwtDecode(token.value);
+      const now = Date.now() / 1000; // segundos
+      return decoded.exp ? decoded.exp > now : true;
+    } catch {
+      return false;
+    }
+  });
+
   const isAdmin = computed(() => {
     const role = user.value?.role?.toLowerCase();
     return role === 'admin' || role === 'administrator';
@@ -21,10 +31,7 @@ export const useAuthStore = defineStore('auth', () => {
       localStorage.setItem('token', newToken);
       token.value = newToken;
 
-      // Decodifica o JWT para extrair dados
       const decoded = jwtDecode(newToken);
-
-      // Corrige a leitura do claim de role
       const roleClaim =
         decoded.role ||
         decoded["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"] ||
@@ -37,13 +44,12 @@ export const useAuthStore = defineStore('auth', () => {
       };
 
       localStorage.setItem('user', JSON.stringify(user.value));
+      console.log("Login bem-sucedido:", user.value);
 
       return true;
     } catch (err) {
-      localStorage.removeItem('token');
-      localStorage.removeItem('user');
-      token.value = null;
-      user.value = null;
+      console.error("Erro no login:", err);
+      logout();
       return false;
     }
   }
@@ -63,6 +69,12 @@ export const useAuthStore = defineStore('auth', () => {
     if (savedToken) {
       try {
         const decoded = jwtDecode(savedToken);
+        const now = Date.now() / 1000;
+        if (decoded.exp && decoded.exp < now) {
+          console.warn("Token expirado");
+          logout();
+          return;
+        }
 
         const roleClaim =
           decoded.role ||
@@ -76,10 +88,7 @@ export const useAuthStore = defineStore('auth', () => {
         };
         localStorage.setItem('user', JSON.stringify(user.value));
       } catch {
-        token.value = null;
-        user.value = null;
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
+        logout();
       }
     }
   }

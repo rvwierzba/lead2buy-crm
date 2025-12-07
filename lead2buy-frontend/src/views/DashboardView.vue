@@ -137,7 +137,9 @@ const fetchAdminStats = async () => {
   }
 };
 
+// ✅ Log para confirmar montagem
 onMounted(() => {
+  console.log("Dashboard montado");
   fetchDashboardStats();
   fetchAdminStats();
 });

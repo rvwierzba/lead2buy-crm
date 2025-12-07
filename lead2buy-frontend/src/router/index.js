@@ -94,21 +94,18 @@ router.beforeEach(async (to, from, next) => {
   const authStore = useAuthStore()
 
   // Se não houver token, tenta recuperar sessão
-  if (!authStore.token) {
+  if (!authStore.token.value) {
     await authStore.checkAuth()
   }
 
-  const isAuthenticated = authStore.isAuthenticated
-  const isAdmin = authStore.isAdmin
+  const isAuthenticated = authStore.isAuthenticated.value
+  const isAdmin = authStore.isAdmin.value
 
   if (to.meta.requiresAuth && !isAuthenticated) {
-    // rota protegida sem login → vai para login
     next({ name: 'login' })
   } else if ((to.name === 'login' || to.name === 'register') && isAuthenticated) {
-    // já logado → não deixa ir para login/register
-    next({ name: 'dashboard' }) // ✅ melhor mandar para dashboard
+    next({ name: 'dashboard' })
   } else if (to.meta.requiresAdmin && !isAdmin) {
-    // rota admin sem permissão → volta para dashboard
     next({ name: 'dashboard' })
   } else {
     next()
