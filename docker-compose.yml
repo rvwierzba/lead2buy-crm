@@ -21,7 +21,7 @@ services:
 
   lead2buy-api:
     build:
-      context: ./lead2buy-api
+      context: ./Lead2Buy.API
     container_name: lead2buy-api
     restart: always
     environment:
