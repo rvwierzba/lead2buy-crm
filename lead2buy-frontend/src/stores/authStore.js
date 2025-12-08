@@ -4,7 +4,7 @@ import apiService from '../services/apiService';
 import jwtDecode from 'jwt-decode';
 
 export const useAuthStore = defineStore('auth', () => {
-  // Token e usuário inicializados a partir do localStorage
+  // Estado inicial a partir do localStorage
   const token = ref(localStorage.getItem('token') || null);
   const user = ref(JSON.parse(localStorage.getItem('user')) || null);
 
@@ -30,25 +30,32 @@ export const useAuthStore = defineStore('auth', () => {
   async function login(credentials) {
     try {
       const response = await apiService.login(credentials);
-      const newToken = response.data.token;
 
-      // Salva token
+      // Token retornado pela API
+      const newToken = response.data.token;
+      if (!newToken) {
+        throw new Error("Token não retornado pela API");
+      }
+
+      // Salva token no localStorage
       localStorage.setItem('token', newToken);
       token.value = newToken;
 
-      // Decodifica JWT
+      // Decodifica JWT para extrair claims
       const decoded = jwtDecode(newToken);
       const roleClaim =
         decoded.role ||
         decoded["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"] ||
         null;
 
+      // Monta objeto de usuário
       user.value = {
         id: decoded.sub,
         email: decoded.email,
         role: roleClaim
       };
 
+      // Persiste usuário
       localStorage.setItem('user', JSON.stringify(user.value));
       console.log("Login bem-sucedido:", user.value);
 
