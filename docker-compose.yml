@@ -14,7 +14,7 @@ services:
     networks:
       - lead2buy-net
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U postgres" ]
+      test: [ "CMD-SHELL", "pg_isready -U postgres -d lead2buy" ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -27,24 +27,31 @@ services:
       - "6379:6379"
     networks:
       - lead2buy-net
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   lead2buy-api:
     build:
-      context: ./Lead2Buy.API # ✅ corrigido para o nome real da pasta
+      context: ./Lead2Buy.API
     container_name: lead2buy-api
     restart: always
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       REDIS_CONNECTION: lead2buy-redis:6379
-      DB_CONNECTION: Host=lead2buy-db;Port=5432;Database=lead2buy;Username=postgres;Password=postgres
+      DB_CONNECTION: Host=lead2buy-db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
       JWT_KEY: ${JWT_KEY}
       JWT_ISSUER: ${JWT_ISSUER}
       JWT_AUDIENCE: ${JWT_AUDIENCE}
     ports:
       - "5000:8080"
     depends_on:
-      - lead2buy-db
-      - lead2buy-redis
+      lead2buy-db:
+        condition: service_healthy
+      lead2buy-redis:
+        condition: service_healthy
     networks:
       - lead2buy-net
 
@@ -70,7 +77,8 @@ services:
       - ./lead2buy-frontend/dist:/usr/share/nginx/html:ro
       - /etc/letsencrypt:/etc/letsencrypt:ro
     depends_on:
-      - lead2buy-api
+      lead2buy-api:
+        condition: service_started
     networks:
       - lead2buy-net
 
