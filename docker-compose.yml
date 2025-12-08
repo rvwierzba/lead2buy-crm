@@ -11,6 +11,13 @@ services:
       - "5433:5432"
     volumes:
       - db_data:/var/lib/postgresql/data
+    networks:
+      - lead2buy-net
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   lead2buy-redis:
     image: redis:7-alpine
@@ -18,10 +25,12 @@ services:
     restart: always
     ports:
       - "6379:6379"
+    networks:
+      - lead2buy-net
 
   lead2buy-api:
     build:
-      context: ./Lead2Buy.API
+      context: ./Lead2Buy.API # ✅ corrigido para o nome real da pasta
     container_name: lead2buy-api
     restart: always
     environment:
@@ -36,6 +45,8 @@ services:
     depends_on:
       - lead2buy-db
       - lead2buy-redis
+    networks:
+      - lead2buy-net
 
   ollama:
     image: ollama/ollama:latest
@@ -43,6 +54,8 @@ services:
     restart: always
     ports:
       - "11434:11434"
+    networks:
+      - lead2buy-net
 
   lead2buy-nginx:
     image: nginx:1.29-alpine
@@ -58,6 +71,13 @@ services:
       - /etc/letsencrypt:/etc/letsencrypt:ro
     depends_on:
       - lead2buy-api
+    networks:
+      - lead2buy-net
 
 volumes:
   db_data:
+
+
+networks:
+  lead2buy-net:
+    driver: bridge
