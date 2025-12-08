@@ -4,9 +4,11 @@ import apiService from '../services/apiService';
 import jwtDecode from 'jwt-decode';
 
 export const useAuthStore = defineStore('auth', () => {
+  // Token e usuário inicializados a partir do localStorage
   const token = ref(localStorage.getItem('token') || null);
   const user = ref(JSON.parse(localStorage.getItem('user')) || null);
 
+  // Verifica se está autenticado e se o token não expirou
   const isAuthenticated = computed(() => {
     if (!token.value) return false;
     try {
@@ -18,19 +20,23 @@ export const useAuthStore = defineStore('auth', () => {
     }
   });
 
+  // Verifica se é admin
   const isAdmin = computed(() => {
     const role = user.value?.role?.toLowerCase();
     return role === 'admin' || role === 'administrator';
   });
 
+  // Login
   async function login(credentials) {
     try {
       const response = await apiService.login(credentials);
       const newToken = response.data.token;
 
+      // Salva token
       localStorage.setItem('token', newToken);
       token.value = newToken;
 
+      // Decodifica JWT
       const decoded = jwtDecode(newToken);
       const roleClaim =
         decoded.role ||
@@ -54,14 +60,17 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  // Logout
   function logout() {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     token.value = null;
     user.value = null;
+    // Redireciona para login
     window.location.assign('/login');
   }
 
+  // Recupera sessão
   function checkAuth() {
     const savedToken = localStorage.getItem('token');
     token.value = savedToken || null;
@@ -70,6 +79,8 @@ export const useAuthStore = defineStore('auth', () => {
       try {
         const decoded = jwtDecode(savedToken);
         const now = Date.now() / 1000;
+
+        // Se expirado → logout
         if (decoded.exp && decoded.exp < now) {
           console.warn("Token expirado");
           logout();
@@ -90,6 +101,10 @@ export const useAuthStore = defineStore('auth', () => {
       } catch {
         logout();
       }
+    } else {
+      // Nenhum token salvo → limpa sessão
+      token.value = null;
+      user.value = null;
     }
   }
 

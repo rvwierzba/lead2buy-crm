@@ -94,12 +94,12 @@ router.beforeEach(async (to, from, next) => {
   const authStore = useAuthStore()
 
   // Se não houver token, tenta recuperar sessão
-  if (!authStore.token.value) {
+  if (!authStore.token || !authStore.token.value) {
     await authStore.checkAuth()
   }
 
-  const isAuthenticated = authStore.isAuthenticated.value
-  const isAdmin = authStore.isAdmin.value
+  const isAuthenticated = !!authStore.isAuthenticated?.value
+  const isAdmin = !!authStore.isAdmin?.value
 
   if (to.meta.requiresAuth && !isAuthenticated) {
     next({ name: 'login' })

@@ -77,7 +77,6 @@ namespace Lead2Buy.API.Services
                     Name = user.Name,
                     Email = user.Email,
                     IsAdmin = user.IsAdmin
-                    // ⚡ Role não precisa ser setado manualmente, é derivado do IsAdmin
                 }
             };
         }
@@ -90,10 +89,6 @@ namespace Lead2Buy.API.Services
 
             if (string.IsNullOrWhiteSpace(secret))
                 throw new InvalidOperationException("JWT_KEY não configurada.");
-            if (string.IsNullOrWhiteSpace(issuer))
-                throw new InvalidOperationException("JWT_ISSUER não configurada.");
-            if (string.IsNullOrWhiteSpace(audience))
-                throw new InvalidOperationException("JWT_AUDIENCE não configurada.");
 
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret));
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
@@ -102,19 +97,19 @@ namespace Lead2Buy.API.Services
             {
                 new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
                 new Claim(JwtRegisteredClaimNames.Email, user.Email),
-                // ✅ ClaimTypes.Role é o formato que o ASP.NET reconhece
-                new Claim(ClaimTypes.Role, user.IsAdmin ? "Admin" : "User")
+                new Claim(ClaimTypes.Role, user.IsAdmin ? "Admin" : "User"),
+                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()) // ID único do token
             };
 
-            var token = new JwtSecurityToken(
-                issuer: issuer,
-                audience: audience,
+            var tokenDescriptor = new JwtSecurityToken(
+                issuer: string.IsNullOrWhiteSpace(issuer) ? null : issuer,
+                audience: string.IsNullOrWhiteSpace(audience) ? null : audience,
                 claims: claims,
-                expires: DateTime.UtcNow.AddDays(7),
+                expires: DateTime.UtcNow.AddHours(8), // expiração clara
                 signingCredentials: creds
             );
 
-            return new JwtSecurityTokenHandler().WriteToken(token);
+            return new JwtSecurityTokenHandler().WriteToken(tokenDescriptor);
         }
     }
 }
