@@ -10,32 +10,35 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using StackExchange.Redis;
 
-Env.Load(); // Carrega variáveis de ambiente do .env se existir
+// Carrega variáveis de ambiente do .env se existir (não quebra se não existir)
+Env.Load();
 
+// Builder
 var builder = WebApplication.CreateBuilder(args);
 
 // ---------------------------
-// Configurações de conexão
+// Configurações de conexão (DB e Redis)
 // ---------------------------
-var connectionString = builder.Environment.IsDevelopment()
-    ? builder.Configuration.GetConnectionString("DefaultConnection")
-    : builder.Configuration.GetConnectionString("DockerConnection");
+
+// Tenta primeiro ler a connection string de ambiente (DB_CONNECTION)
+// Se não existir, cai para as connection strings do appsettings (DefaultConnection / DockerConnection)
+var envDbConnection = Environment.GetEnvironmentVariable("DB_CONNECTION");
+
+var connectionString =
+    !string.IsNullOrWhiteSpace(envDbConnection)
+        ? envDbConnection
+        : (builder.Environment.IsDevelopment()
+            ? builder.Configuration.GetConnectionString("DefaultConnection")
+            : builder.Configuration.GetConnectionString("DockerConnection"));
 
 if (string.IsNullOrWhiteSpace(connectionString))
-    throw new InvalidOperationException("String de conexão não configurada. Verifique DefaultConnection/DockerConnection.");
+    throw new InvalidOperationException("String de conexão não configurada. Verifique DB_CONNECTION ou DefaultConnection/DockerConnection.");
 
-// ---------------------------
-// Serviços
-// ---------------------------
-
-// DbContext
+// DbContext (Postgres)
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(connectionString));
 
-// SignalR
-builder.Services.AddSignalR();
-
-// Redis multiplexer
+// Redis multiplexer: usa REDIS_CONNECTION se existir; senão, cai no appsettings ou padrão lead2buy-redis:6379
 builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
 {
     var redisEnv = Environment.GetEnvironmentVariable("REDIS_CONNECTION");
@@ -46,10 +49,16 @@ builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
     return ConnectionMultiplexer.Connect(redisConfig);
 });
 
-// HttpClient(s)
+// ---------------------------
+// Serviços
+// ---------------------------
+
+builder.Services.AddSignalR();
+
 builder.Services.AddHttpClient();
 builder.Services.AddHttpClient("OllamaClient", client =>
 {
+    // Nome do serviço no Docker Compose
     client.BaseAddress = new Uri("http://ollama:11434");
 });
 
@@ -77,11 +86,11 @@ builder.Services.AddScoped<ICampaignService, CampaignService>();
 builder.Services.AddControllers()
     .AddJsonOptions(opts =>
     {
-        // Ajustes de JSON se necessário (camelCase já é padrão no System.Text.Json)
+        // Ajustes de JSON se necessário
         // opts.JsonSerializerOptions.PropertyNamingPolicy = null;
     });
 
-// CORS (liberal por enquanto; em produção, restrinja ao domínio do frontend)
+// CORS (liberal; em produção, restrinja ao domínio do frontend)
 builder.Services.AddCors(opts =>
 {
     opts.AddPolicy("Default", policy =>
@@ -94,8 +103,9 @@ builder.Services.AddCors(opts =>
 });
 
 // ---------------------------
-// Autenticação e Autorização (JWT)
+/* Autenticação e Autorização (JWT) */
 // ---------------------------
+
 var jwtSecret = Environment.GetEnvironmentVariable("JWT_KEY");
 if (string.IsNullOrEmpty(jwtSecret))
     throw new InvalidOperationException("JWT_KEY não configurada.");
@@ -112,7 +122,8 @@ builder.Services
     })
     .AddJwtBearer(options =>
     {
-        options.RequireHttpsMetadata = false; // atrás de TLS no Nginx
+        // A API está atrás de TLS no Nginx; aqui pode ser HTTP interno
+        options.RequireHttpsMetadata = false;
         options.SaveToken = true;
         options.TokenValidationParameters = new TokenValidationParameters
         {
@@ -132,7 +143,7 @@ builder.Services
             NameClaimType = ClaimTypes.Name
         };
 
-        // Permitir JWT via query (access_token) para WebSockets/SignalR
+        // JWT via query (access_token) para WebSockets/SignalR
         options.Events = new JwtBearerEvents
         {
             OnMessageReceived = context =>
@@ -161,6 +172,7 @@ builder.Services.AddAuthorization(options =>
 // ---------------------------
 // Swagger (API docs)
 // ---------------------------
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
@@ -196,48 +208,46 @@ builder.Services.AddSwaggerGen(c =>
 // ---------------------------
 // Build app
 // ---------------------------
+
 var app = builder.Build();
+
+// Faz o Kestrel escutar em 0.0.0.0:8080 (compatível com Docker Compose e Nginx)
+app.Urls.Clear();
+app.Urls.Add("http://0.0.0.0:8080");
 
 // ---------------------------
 // Pipeline HTTP
 // ---------------------------
 
-// Erros detalhados em dev
 if (app.Environment.IsDevelopment())
 {
     app.UseDeveloperExceptionPage();
 }
 
-// CORS
 app.UseCors("Default");
 
-// Swagger sempre disponível (opcionalmente condicionar por ambiente)
+// Swagger sempre disponível
 app.UseSwagger();
 app.UseSwaggerUI();
 
-// HTTPS redirection (a API está atrás de Nginx com TLS; manter para coerência)
-app.UseHttpsRedirection();
+// Não redireciona para HTTPS aqui (TLS está no Nginx)
+/// app.UseHttpsRedirection();
 
-// AuthN/AuthZ
 app.UseAuthentication();
 app.UseAuthorization();
 
-// ---------------------------
 // Endpoints
-// ---------------------------
 app.MapControllers();
 
 // Hubs SignalR
 app.MapHub<NotificationHub>("/hubs/notifications");
 
-// Health check simples (opcional)
+// Health check simples
 app.MapGet("/api/health", () => Results.Ok(new
 {
-    status = "ok",
+    status = "Healthy",
     time = DateTime.UtcNow
 }));
 
-// ---------------------------
 // Run
-// ---------------------------
 app.Run();
