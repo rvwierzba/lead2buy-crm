@@ -1,64 +1,50 @@
 services:
-  db:
+  lead2buy-db:
     image: postgres:17
     container_name: lead2buy-db
     restart: always
     environment:
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: lead2buy
     ports:
       - "5433:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}" ]
-      interval: 10s
-      timeout: 5s
-      retries: 10
-    networks:
-      - lead2buy-network
+      - db_data:/var/lib/postgresql/data
 
-  api:
-    build: ./Lead2Buy.API
-    container_name: lead2buy-api
-    restart: always
-    depends_on:
-      db:
-        condition: service_healthy
-      redis:
-        condition: service_started
-      ollama:
-        condition: service_started
-    environment:
-      ASPNETCORE_ENVIRONMENT: Production
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      ConnectionStrings__DockerConnection: Host=db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
-      ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
-      JWT_KEY: ${JWT_KEY}
-      JWT_ISSUER: ${JWT_ISSUER}
-      JWT_AUDIENCE: ${JWT_AUDIENCE}
-      REDIS_CONNECTION: lead2buy-redis:6379
-      MAILJET_API_KEY: ${MAILJET_API_KEY}
-      MAILJET_SECRET_KEY: ${MAILJET_SECRET_KEY}
-      MAILJET_FROM_EMAIL: ${MAILJET_FROM_EMAIL}
-    ports:
-      - "5000:8080"
-    networks:
-      - lead2buy-network
-
-  redis:
+  lead2buy-redis:
     image: redis:7-alpine
     container_name: lead2buy-redis
     restart: always
     ports:
       - "6379:6379"
-    networks:
-      - lead2buy-network
 
-  nginx:
+  lead2buy-api:
+    build:
+      context: ./lead2buy-api
+    container_name: lead2buy-api
+    restart: always
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      REDIS_CONNECTION: lead2buy-redis:6379
+      DB_CONNECTION: Host=lead2buy-db;Port=5432;Database=lead2buy;Username=postgres;Password=postgres
+      JWT_KEY: ${JWT_KEY}
+      JWT_ISSUER: ${JWT_ISSUER}
+      JWT_AUDIENCE: ${JWT_AUDIENCE}
+    ports:
+      - "5000:8080"
+    depends_on:
+      - lead2buy-db
+      - lead2buy-redis
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    restart: always
+    ports:
+      - "11434:11434"
+
+  lead2buy-nginx:
     image: nginx:1.29-alpine
     container_name: lead2buy-nginx
     restart: always
@@ -66,30 +52,12 @@ services:
       - "80:80"
       - "443:443"
     volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx-conf.d-empty:/etc/nginx/conf.d:ro
       - ./lead2buy-frontend/dist:/usr/share/nginx/html:ro
-      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - /etc/letsencrypt:/etc/letsencrypt:ro
     depends_on:
-      - api
-    networks:
-      - lead2buy-network
-
-  ollama:
-    build: ./ollama # usa a pasta local com Dockerfile + entrypoint.sh
-    container_name: ollama
-    restart: always
-    ports:
-      - "11434:11434"
-    volumes:
-      - ollama-data:/root/.ollama
-    networks:
-      - lead2buy-network
+      - lead2buy-api
 
 volumes:
-  postgres_data:
-  ollama-data:
-
-
-networks:
-  lead2buy-network:
-    driver: bridge
+  db_data:
