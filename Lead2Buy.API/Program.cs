@@ -13,15 +13,13 @@ using StackExchange.Redis;
 // Carrega variáveis de ambiente do .env se existir (não quebra se não existir)
 Env.Load();
 
-// Builder
 var builder = WebApplication.CreateBuilder(args);
 
 // ---------------------------
 // Configurações de conexão (DB e Redis)
 // ---------------------------
 
-// Tenta primeiro ler a connection string de ambiente (DB_CONNECTION)
-// Se não existir, cai para as connection strings do appsettings (DefaultConnection / DockerConnection)
+// Prioriza DB_CONNECTION do ambiente; se não houver, usa appsettings (Default/Docker)
 var envDbConnection = Environment.GetEnvironmentVariable("DB_CONNECTION");
 
 var connectionString =
@@ -103,7 +101,7 @@ builder.Services.AddCors(opts =>
 });
 
 // ---------------------------
-/* Autenticação e Autorização (JWT) */
+// Autenticação e Autorização (JWT)
 // ---------------------------
 
 var jwtSecret = Environment.GetEnvironmentVariable("JWT_KEY");
@@ -231,7 +229,7 @@ app.UseSwagger();
 app.UseSwaggerUI();
 
 // Não redireciona para HTTPS aqui (TLS está no Nginx)
-/// app.UseHttpsRedirection();
+// app.UseHttpsRedirection();
 
 app.UseAuthentication();
 app.UseAuthorization();
@@ -249,5 +247,8 @@ app.MapGet("/api/health", () => Results.Ok(new
     time = DateTime.UtcNow
 }));
 
+// ---------------------------
 // Run
+// ---------------------------
+
 app.Run();
