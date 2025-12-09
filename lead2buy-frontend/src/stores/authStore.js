@@ -115,6 +115,11 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  // ✅ Getter simples para retornar o token como string
+  function getToken() {
+    return token.value;
+  }
+
   return {
     token,
     user,
@@ -122,6 +127,7 @@ export const useAuthStore = defineStore('auth', () => {
     isAdmin,
     login,
     logout,
-    checkAuth
+    checkAuth,
+    getToken
   };
 });

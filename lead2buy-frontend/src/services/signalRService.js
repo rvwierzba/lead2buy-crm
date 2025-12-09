@@ -1,5 +1,5 @@
 import * as signalR from "@microsoft/signalr";
-import { useAuthStore } from '@/stores/authStore';
+import { useAuthStore } from "@/stores/authStore";
 
 class SignalRService {
     constructor() {
@@ -9,7 +9,7 @@ class SignalRService {
 
     startConnection(hubUrl = "/hubs/notifications") {
         const authStore = useAuthStore();
-        const token = authStore.token?.value; // ✅ garantir que pega o valor
+        const token = authStore.getToken(); // ✅ usa sempre o getter
 
         if (!token) {
             console.log(`SignalR: Token não encontrado. Conexão para ${hubUrl} não iniciada.`);
@@ -20,9 +20,14 @@ class SignalRService {
             return this.startPromises[hubUrl];
         }
 
+        // ✅ usar URL absoluta para evitar problemas de baseURL
+        const fullHubUrl = hubUrl.startsWith("http")
+            ? hubUrl
+            : `${window.location.origin}${hubUrl}`;
+
         const connection = new signalR.HubConnectionBuilder()
-            .withUrl(hubUrl, {
-                accessTokenFactory: () => token // ✅ token string
+            .withUrl(fullHubUrl, {
+                accessTokenFactory: () => token.trim()
             })
             .withAutomaticReconnect()
             .build();
@@ -30,9 +35,9 @@ class SignalRService {
         this.connections[hubUrl] = connection;
 
         this.startPromises[hubUrl] = connection.start()
-            .then(() => console.log(`✅ SignalR conectado em ${hubUrl}`))
+            .then(() => console.log(`✅ SignalR conectado em ${fullHubUrl}`))
             .catch(err => {
-                console.error(`❌ Erro ao conectar no hub ${hubUrl}:`, err);
+                console.error(`❌ Erro ao conectar no hub ${fullHubUrl}:`, err);
                 this.connections[hubUrl] = null;
                 this.startPromises[hubUrl] = null;
                 return Promise.reject(err);
