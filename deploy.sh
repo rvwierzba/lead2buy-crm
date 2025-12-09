@@ -30,12 +30,12 @@ docker ps
 
 # 6. Aplicar migrations no banco
 echo "📦 Aplicando migrations no banco..."
-docker run --rm -it --network lead2buy-net \
+docker run --rm -it --network lead2buy-crm_lead2buy-net \
   -v $(pwd):/src \
   -w /src/Lead2Buy.API \
   -e DB_CONNECTION="Host=lead2buy-db;Port=5432;Database=lead2buy_db;Username=postgres;Password=@RVWSecretLeadsData" \
   mcr.microsoft.com/dotnet/sdk:10.0 \
-  dotnet ef database update
+  bash -c "dotnet tool install --global dotnet-ef && export PATH=\"\$PATH:/root/.dotnet/tools\" && dotnet ef database update"
 
 # 7. Verificar se o frontend foi montado corretamente
 echo "🖥️ Verificando frontend no Nginx..."
