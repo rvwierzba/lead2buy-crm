@@ -28,14 +28,23 @@ docker-compose up -d --build
 echo "🔍 Containers ativos:"
 docker ps
 
-# 6. Verificar se o frontend foi montado corretamente
+# 6. Aplicar migrations no banco
+echo "📦 Aplicando migrations no banco..."
+docker run --rm -it --network lead2buy-net \
+  -v $(pwd):/src \
+  -w /src/Lead2Buy.API \
+  -e DB_CONNECTION="Host=lead2buy-db;Port=5432;Database=lead2buy_db;Username=postgres;Password=@RVWSecretLeadsData" \
+  mcr.microsoft.com/dotnet/sdk:10.0 \
+  dotnet ef database update
+
+# 7. Verificar se o frontend foi montado corretamente
 echo "🖥️ Verificando frontend no Nginx..."
 docker exec lead2buy-nginx ls -l /usr/share/nginx/html | grep index.html || {
   echo "❌ index.html não encontrado no container Nginx!"
   exit 1
 }
 
-# 7. Testar API health
+# 8. Testar API health
 echo "🌐 Testando API health endpoint..."
 if curl -sk https://crm.rvwtech.com.br/api/health | grep -q "Healthy"; then
   echo "✅ API respondeu corretamente!"
