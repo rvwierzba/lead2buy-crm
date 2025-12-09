@@ -21,9 +21,7 @@ class SignalRService {
         }
 
         // ✅ usar URL absoluta para evitar problemas de baseURL
-        const fullHubUrl = hubUrl.startsWith("http")
-            ? hubUrl
-            : `${window.location.origin}${hubUrl}`;
+        const fullHubUrl = `${window.location.origin}${hubUrl}`;
 
         const connection = new signalR.HubConnectionBuilder()
             .withUrl(fullHubUrl, {
