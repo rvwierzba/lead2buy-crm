@@ -41,7 +41,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       REDIS_CONNECTION: lead2buy-redis:6379
-      DB_CONNECTION: Host=lead2buy-db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+      ConnectionStrings__DefaultConnection: Host=lead2buy-db;Port=5432;Database=lead2buy;Username=postgres;Password=postgres
       JWT_KEY: ${JWT_KEY}
       JWT_ISSUER: ${JWT_ISSUER}
       JWT_AUDIENCE: ${JWT_AUDIENCE}
@@ -73,7 +73,7 @@ services:
       - "443:443"
     volumes:
       - ./nginx.conf:/etc/nginx/nginx.conf:ro
-      - ./nginx-conf.d-empty:/etc/nginx/conf.d:ro
+      - ./nginx-conf-d-empty:/etc/nginx/conf.d:ro
       - ./lead2buy-frontend/dist:/usr/share/nginx/html:ro
       - /etc/letsencrypt:/etc/letsencrypt:ro
     depends_on:
