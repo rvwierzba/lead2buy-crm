@@ -28,6 +28,9 @@ namespace Lead2Buy.API.Data
         {
             modelBuilder.HasPostgresExtension("pgcrypto");
 
+            // 🔑 Força EF a usar "Users" com U maiúsculo
+            modelBuilder.Entity<User>().ToTable("Users");
+
             modelBuilder.Entity<User>().Property(u => u.Id).HasDefaultValueSql("gen_random_uuid()");
             modelBuilder.Entity<Contact>().Property(c => c.Id).HasDefaultValueSql("gen_random_uuid()");
             modelBuilder.Entity<CrmTask>().Property(t => t.Id).HasDefaultValueSql("gen_random_uuid()");

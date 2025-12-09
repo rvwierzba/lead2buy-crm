@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using System;
 
 namespace Lead2Buy.API.Data
 {
@@ -9,11 +10,15 @@ namespace Lead2Buy.API.Data
         {
             var optionsBuilder = new DbContextOptionsBuilder<AppDbContext>();
 
-            // ⚠️ Ajuste a connection string conforme seu ambiente Docker/Postgres
-            // Se você usa docker-compose, provavelmente é algo como:
-            // "Host=postgres;Database=lead2buy;Username=postgres;Password=postgres"
-            optionsBuilder.UseNpgsql("Host=localhost;Port=5433;Database=lead2buy_db;Username=postgres;Password=@RVWSecretLeadsData");
+            // Lê a mesma connection string usada em runtime (docker-compose injeta do .env)
+            var conn = Environment.GetEnvironmentVariable("DB_CONNECTION");
+            if (string.IsNullOrWhiteSpace(conn))
+            {
+                // Fallback alinhado ao .env que você mostrou
+                conn = "Host=lead2buy-db;Port=5432;Database=lead2buy_db;Username=postgres;Password=@RVWSecretLeadsData";
+            }
 
+            optionsBuilder.UseNpgsql(conn);
             return new AppDbContext(optionsBuilder.Options);
         }
     }
