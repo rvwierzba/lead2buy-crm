@@ -4,6 +4,8 @@ import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import Toast from 'vue-toastification' // <-- 1. Importa a biblioteca
 import 'vue-toastification/dist/index.css' // <-- 2. Importa o CSS padrão
+import "@/assets/fontawesome/all.min.css";
+
 
 import App from './App.vue'
 import router from './router'

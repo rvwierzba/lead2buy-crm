@@ -5,17 +5,28 @@
         <h4>Assistente IA Lead2Buy</h4>
         <button @click="toggleChat" class="close-btn">&times;</button>
       </header>
+
       <div class="message-area" ref="messageArea">
-        <div v-for="(message, index) in messages" :key="index" class="message-bubble-container" :class="message.role">
+        <div
+          v-for="(message, index) in messages"
+          :key="index"
+          class="message-bubble-container"
+          :class="message.role"
+        >
           <div class="message-bubble">
             {{ message.content }}
           </div>
         </div>
       </div>
+
       <footer class="chat-footer">
         <form @submit.prevent="sendMessage" class="message-form">
-          <button type="button" @click="triggerFileUpload" class="attach-btn">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M18.97 3.659a2.25 2.25 0 00-3.182 0l-10.5 10.5a.75.75 0 001.06 1.06l10.5-10.5a.75.75 0 011.06 0l3.182 3.182a.75.75 0 010 1.06l-10.5 10.5a4.5 4.5 0 11-6.364-6.364l7.091-7.09a2.25 2.25 0 013.182 3.182l-7.09 7.09a.75.75 0 001.06 1.06l7.09-7.09a.75.75 0 011.06 0l3.182 3.182a.75.75 0 010 1.06l-10.5 10.5a4.5 4.5 0 11-6.364-6.364l10.5-10.5a2.25 2.25 0 000-3.182z" clip-rule="evenodd" /></svg>
+          <button type="button" @click="triggerFileUpload" class="attach-btn" :disabled="isLoading">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+              <path fill-rule="evenodd"
+                d="M18.97 3.659a2.25 2.25 0 00-3.182 0l-10.5 10.5a.75.75 0 001.06 1.06l10.5-10.5a.75.75 0 011.06 0l3.182 3.182a.75.75 0 010 1.06l-10.5 10.5a4.5 4.5 0 11-6.364-6.364l7.091-7.09a2.25 2.25 0 013.182 3.182l-7.09 7.09a.75.75 0 001.06 1.06l7.09-7.09a.75.75 0 011.06 0l3.182 3.182a.75.75 0 010 1.06l-10.5 10.5a4.5 4.5 0 11-6.364-6.364l10.5-10.5a2.25 2.25 0 000-3.182z"
+                clip-rule="evenodd" />
+            </svg>
           </button>
           <input type="file" @change="handleFileSelect" ref="fileInput" style="display: none;" />
 
@@ -32,9 +43,9 @@
 </template>
 
 <script setup>
-import { ref, onMounted, nextTick } from 'vue';
+import { ref, onMounted, nextTick, onBeforeUnmount } from 'vue';
 import apiService from '../../services/apiService';
-import signalRService from '../../services/signalRService'; // Importamos o serviço
+import signalRService from '../../services/signalRService';
 
 const isChatOpen = ref(false);
 const isLoading = ref(false);
@@ -46,31 +57,29 @@ const messageArea = ref(null);
 const fileInput = ref(null);
 const attachedFile = ref(null);
 
-// Conecta ao SignalR quando o componente é montado
+// Conecta ao hub e escuta o método correto
 onMounted(() => {
-    // Escuta por respostas de chat finalizadas
-    signalRService.on("ChatResponseReceived", (data) => {
-        console.log("Notificação de chat recebida:", data);
+  signalRService.on("/hubs/notifications", "ChatResponseReceived", (data) => {
+    const index = messages.value.findIndex(m => m.jobId === data.jobId);
+    if (index !== -1) {
+      messages.value[index] = { role: 'assistant', content: data.response };
+    } else {
+      messages.value.push({ role: 'assistant', content: data.response });
+    }
+    scrollToBottom();
+  });
+});
 
-        // Procura a mensagem de "Processando" com o jobId correspondente
-        const processingMessageIndex = messages.value.findIndex(m => m.jobId === data.jobId);
-
-        if (processingMessageIndex !== -1) {
-            // Substitui a mensagem de "Processando" pela resposta final
-            messages.value[processingMessageIndex] = { role: 'assistant', content: data.response };
-        } else {
-            // Se não encontrar (caso raro), apenas adiciona no final
-            messages.value.push({ role: 'assistant', content: data.response });
-        }
-        scrollToBottom();
-    });
+onBeforeUnmount(() => {
+  // Se preferir, pode encerrar apenas este hub:
+  // signalRService.stopConnection("/hubs/notifications");
 });
 
 const toggleChat = () => { isChatOpen.value = !isChatOpen.value; };
-const triggerFileUpload = () => { fileInput.value.click(); };
+const triggerFileUpload = () => { if (!isLoading.value) fileInput.value?.click(); };
 
 const handleFileSelect = (event) => {
-  const file = event.target.files[0];
+  const file = event.target.files?.[0];
   if (file) {
     attachedFile.value = file;
     messages.value.push({ role: 'user', content: `Arquivo anexado: ${file.name}` });
@@ -97,28 +106,24 @@ const sendMessage = async () => {
 
   try {
     let response;
+
     if (fileToUpload) {
-      // Chama a API, que agora responde rápido
       response = await apiService.converseWithAttachment(prompt, fileToUpload);
 
-      // Adiciona uma mensagem de "Processando" com o ID do Job
       const processingMessage = {
         role: 'assistant',
         content: `Analisando seu arquivo... Recebi seu pedido (Job ID: ${response.data.jobId}). Te aviso quando terminar.`,
-        jobId: response.data.jobId // Guardamos o ID para futura referência
+        jobId: response.data.jobId
       };
       messages.value.push(processingMessage);
 
     } else {
-      // Conversa simples sem anexo continua igual
       response = await apiService.converseWithChatbot(prompt);
-      const assistantMessage = { role: 'assistant', content: response.data.response };
-      messages.value.push(assistantMessage);
+      messages.value.push({ role: 'assistant', content: response.data.response });
     }
 
   } catch (error) {
-    const errorMessage = { role: 'assistant', content: 'Desculpe, ocorreu um erro ao enviar sua solicitação.' };
-    messages.value.push(errorMessage);
+    messages.value.push({ role: 'assistant', content: 'Desculpe, ocorreu um erro ao enviar sua solicitação.' });
     console.error("Erro no chatbot:", error);
   } finally {
     isLoading.value = false;
@@ -135,7 +140,7 @@ const scrollToBottom = () => {
 </script>
 
 <style scoped>
-/* ESTILO DO BOTÃO FLUTUANTE CORRIGIDO PARA USAR TEXTO */
+/* Botão flutuante */
 .fab {
   position: fixed;
   bottom: 2rem;
@@ -153,19 +158,14 @@ const scrollToBottom = () => {
   align-items: center;
   z-index: 1000;
   transition: transform 0.2s ease-in-out;
-  /* Estilos para o texto "IA" */
   font-size: 24px;
   font-weight: bold;
   font-family: sans-serif;
 }
-.fab:hover {
-    transform: scale(1.1);
-}
-.fab span {
-    line-height: 1;
-}
+.fab:hover { transform: scale(1.1); }
+.fab span { line-height: 1; }
 
-/* O RESTO DO CSS CONTINUA IGUAL */
+/* Janela de chat */
 .chat-window {
   position: fixed;
   bottom: 6.5rem;
@@ -180,6 +180,8 @@ const scrollToBottom = () => {
   flex-direction: column;
   z-index: 1000;
 }
+
+/* Cabeçalho */
 .chat-header {
   padding: 1rem;
   background-color: var(--bg-color);
@@ -190,6 +192,8 @@ const scrollToBottom = () => {
 }
 .chat-header h4 { margin: 0; color: var(--text-color); }
 .close-btn { background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-color-muted); }
+
+/* Área de mensagens */
 .message-area {
   flex: 1;
   padding: 1rem;
@@ -197,41 +201,30 @@ const scrollToBottom = () => {
   display: flex;
   flex-direction: column;
 }
-.message-bubble-container {
-  display: flex;
-  margin-bottom: 0.5rem;
-}
+.message-bubble-container { display: flex; margin-bottom: 0.5rem; }
 .message-bubble {
   padding: 0.5rem 1rem;
   border-radius: 18px;
   max-width: 80%;
   line-height: 1.4;
 }
-.message-bubble-container.user {
-  justify-content: flex-end;
-}
+.message-bubble-container.user { justify-content: flex-end; }
 .message-bubble-container.user .message-bubble {
   background-color: var(--primary-color);
   color: white;
   border-bottom-right-radius: 4px;
 }
-.message-bubble-container.assistant {
-  justify-content: flex-start;
-}
+.message-bubble-container.assistant { justify-content: flex-start; }
 .message-bubble-container.assistant .message-bubble {
   background-color: var(--bg-color);
   color: var(--text-color);
   border: 1px solid var(--ui-border);
   border-bottom-left-radius: 4px;
 }
-.chat-footer {
-  padding: 0.5rem;
-  border-top: 1px solid var(--ui-border);
-}
-.message-form {
-  display: flex;
-  gap: 0.5rem;
-}
+
+/* Rodapé */
+.chat-footer { padding: 0.5rem; border-top: 1px solid var(--ui-border); }
+.message-form { display: flex; gap: 0.5rem; }
 .message-form input {
   flex: 1;
   padding: 10px;
@@ -248,11 +241,13 @@ const scrollToBottom = () => {
   border-radius: 8px;
   cursor: pointer;
 }
-.message-form input:disabled, .message-form button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
+.message-form input:disabled,
+.message-form button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
+/* Botão de anexar */
 .attach-btn {
   background: none;
   border: none;
@@ -262,11 +257,6 @@ const scrollToBottom = () => {
   align-items: center;
   color: var(--text-color-muted);
 }
-.attach-btn svg {
-  width: 16px;
-  height: 16px;
-}
-.attach-btn:hover {
-  color: var(--primary-color);
-}
+.attach-btn svg { width: 16px; height: 16px; }
+.attach-btn:hover { color: var(--primary-color); }
 </style>

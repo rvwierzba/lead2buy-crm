@@ -82,14 +82,18 @@ function getIcon(category) {
 
 onMounted(async () => {
   await fetchInsights();
-  await signalRService.startConnection("/insightsHub");
-  signalRService.on("/insightsHub", "NewInsight", (insight) => {
+
+  // conecta ao hub correto
+  await signalRService.startConnection("/hubs/notifications");
+
+  // escuta o método NewInsight dentro desse hub
+  signalRService.on("/hubs/notifications", "NewInsight", (insight) => {
     insights.value.unshift(insight);
   });
 });
 
 onBeforeUnmount(() => {
-  signalRService.stopConnection("/insightsHub");
+  signalRService.stopConnection("/hubs/notifications");
 });
 </script>
 
