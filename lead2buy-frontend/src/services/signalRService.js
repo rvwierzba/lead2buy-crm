@@ -20,8 +20,9 @@ class SignalRService {
             return this.startPromises[hubUrl];
         }
 
-        // ✅ usar URL absoluta para evitar problemas de baseURL
-        const fullHubUrl = `${window.location.origin}${hubUrl}`;
+        // ✅ garantir URL absoluta correta
+        // Em produção, use sempre o domínio completo:
+        const fullHubUrl = `https://crm.rvwtech.com.br${hubUrl.startsWith("/") ? hubUrl : `/${hubUrl}`}`;
 
         const connection = new signalR.HubConnectionBuilder()
             .withUrl(fullHubUrl, {
