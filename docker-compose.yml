@@ -78,7 +78,7 @@ services:
     volumes:
       - ./nginx.conf:/etc/nginx/nginx.conf:ro
       - ./nginx-conf-d-empty:/etc/nginx/conf.d:ro
-      - ./lead2buy-frontend/dist:/usr/share/nginx/html:ro
+      - ./lead2buy-frontend/dist:/usr/share/nginx/html # ✅ sem :ro
       - /etc/letsencrypt:/etc/letsencrypt:ro
     depends_on:
       lead2buy-api:
