@@ -10,13 +10,19 @@ echo "Deploy iniciado em: $(date)" >> $LOGFILE
 cd ~/lead2buy-crm || exit 1
 
 ###############################################
-# 1. Atualizar repositório (rápido e seguro)
+# 1. Atualizar repositório
 ###############################################
 echo "📥 Atualizando repositório..."
 git pull origin main >> $LOGFILE 2>&1
 
 ###############################################
-# 2. Build do frontend (em background)
+# 2. LIMPAR DIST ANTES DO BUILD (CORREÇÃO CRÍTICA)
+###############################################
+echo "🧹 Limpando dist antigo..."
+rm -rf lead2buy-frontend/dist/* >> $LOGFILE 2>&1
+
+###############################################
+# 3. Build do frontend (em background)
 ###############################################
 echo "🛠️ Buildando frontend em background..."
 
@@ -35,32 +41,32 @@ FRONT_PID=$!
 echo "⏳ Build do frontend rodando em background (PID: $FRONT_PID)"
 
 ###############################################
-# 3. Derrubar containers antigos (rápido)
+# 4. Derrubar containers antigos
 ###############################################
 echo "🧹 Derrubando containers antigos..."
 docker-compose down >> $LOGFILE 2>&1 || true
 
 ###############################################
-# 4. Limpeza leve do Docker (sem travar VPS)
+# 5. Limpeza leve do Docker
 ###############################################
 echo "🧽 Limpando Docker (modo seguro)..."
 docker system prune -f >> $LOGFILE 2>&1
 
 ###############################################
-# 5. Esperar o frontend terminar ANTES de subir containers
+# 6. Esperar build do frontend terminar
 ###############################################
 echo "⏳ Aguardando build do frontend terminar..."
 wait $FRONT_PID
 echo "✅ Build do frontend concluído."
 
 ###############################################
-# 6. Subir containers novos
+# 7. Subir containers novos
 ###############################################
 echo "⬆️ Subindo containers..."
 docker-compose up -d --build >> $LOGFILE 2>&1
 
 ###############################################
-# 7. Aplicar migrations (seguro)
+# 8. Aplicar migrations
 ###############################################
 echo "📦 Aplicando migrations..."
 docker-compose exec lead2buy-api dotnet ef database update >> $LOGFILE 2>&1 || {
@@ -68,7 +74,7 @@ docker-compose exec lead2buy-api dotnet ef database update >> $LOGFILE 2>&1 || {
 }
 
 ###############################################
-# 8. Testar API
+# 9. Testar API
 ###############################################
 echo "🌐 Testando API..."
 if curl -sk https://crm.rvwtech.com.br/api/health | grep -q "Healthy"; then
