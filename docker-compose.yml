@@ -1,4 +1,7 @@
 services:
+  # ------------------------------------------------------
+  # ✅ POSTGRES (BANCO DE DADOS)
+  # ------------------------------------------------------
   lead2buy-db:
     image: postgres:17
     container_name: lead2buy-db
@@ -21,6 +24,9 @@ services:
       timeout: 5s
       retries: 5
 
+  # ------------------------------------------------------
+  # ✅ REDIS
+  # ------------------------------------------------------
   lead2buy-redis:
     image: redis:7-alpine
     container_name: lead2buy-redis
@@ -35,6 +41,9 @@ services:
       timeout: 5s
       retries: 5
 
+  # ------------------------------------------------------
+  # ✅ API .NET (COM AUTO-MIGRATE)
+  # ------------------------------------------------------
   lead2buy-api:
     build:
       context: ./Lead2Buy.API
@@ -45,7 +54,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       REDIS_CONNECTION: lead2buy-redis:6379
-      ConnectionStrings__DefaultConnection: ${DB_CONNECTION}
+      DB_CONNECTION: ${DB_CONNECTION}
       JWT_KEY: ${JWT_KEY}
       JWT_ISSUER: ${JWT_ISSUER}
       JWT_AUDIENCE: ${JWT_AUDIENCE}
@@ -59,6 +68,9 @@ services:
     networks:
       - lead2buy-net
 
+  # ------------------------------------------------------
+  # ✅ OLLAMA (IA LOCAL)
+  # ------------------------------------------------------
   ollama:
     image: ollama/ollama:latest
     container_name: ollama
@@ -68,6 +80,9 @@ services:
     networks:
       - lead2buy-net
 
+  # ------------------------------------------------------
+  # ✅ NGINX (SERVE FRONTEND + PROXY PARA API)
+  # ------------------------------------------------------
   lead2buy-nginx:
     image: nginx:1.29-alpine
     container_name: lead2buy-nginx
@@ -77,7 +92,6 @@ services:
       - "443:443"
     volumes:
       - ./nginx.conf:/etc/nginx/nginx.conf:ro
-      # ❌ REMOVIDO: ./nginx-conf-d-empty:/etc/nginx/conf.d:ro
       - ./lead2buy-frontend/dist:/usr/share/nginx/html
       - /etc/letsencrypt:/etc/letsencrypt:ro
     depends_on:
@@ -86,10 +100,15 @@ services:
     networks:
       - lead2buy-net
 
+# ------------------------------------------------------
+# ✅ VOLUMES
+# ------------------------------------------------------
 volumes:
   db_data:
 
-
+    # ------------------------------------------------------
+    # ✅ NETWORK
+    # ------------------------------------------------------
 networks:
   lead2buy-net:
     driver: bridge

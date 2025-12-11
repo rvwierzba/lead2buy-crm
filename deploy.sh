@@ -41,58 +41,26 @@ FRONT_PID=$!
 echo "⏳ Build do frontend rodando em background (PID: $FRONT_PID)"
 
 ###############################################
-# 4. Derrubar containers antigos
+# 4. Derrubar containers antigos (sem apagar volumes!)
 ###############################################
 echo "🧹 Derrubando containers antigos..."
 docker-compose down --remove-orphans >> $LOGFILE 2>&1 || true
 
 ###############################################
-# 5. REMOVER CONTAINERS ANTIGOS (forçado)
-###############################################
-echo "🗑️ Removendo containers antigos..."
-docker rm -f lead2buy-nginx lead2buy-api lead2buy-redis lead2buy-db ollama >> $LOGFILE 2>&1 || true
-
-###############################################
-# 6. REMOVER IMAGEM ANTIGA DO NGINX
-###############################################
-echo "🔥 Removendo imagem antiga do Nginx..."
-docker rmi nginx:1.29-alpine >> $LOGFILE 2>&1 || true
-
-###############################################
-# 7. LIMPAR VOLUMES ÓRFÃOS
-###############################################
-echo "🧽 Limpando volumes órfãos..."
-docker volume prune -f >> $LOGFILE 2>&1
-
-###############################################
-# 8. LIMPAR CAMADAS ANTIGAS DO DOCKER
-###############################################
-echo "🧨 Limpando camadas antigas..."
-docker system prune -af --volumes >> $LOGFILE 2>&1
-
-###############################################
-# 9. Esperar build do frontend terminar
+# 5. Esperar build do frontend terminar
 ###############################################
 echo "⏳ Aguardando build do frontend terminar..."
 wait $FRONT_PID
 echo "✅ Build do frontend concluído."
 
 ###############################################
-# 10. Subir containers novos
+# 6. Subir containers novos
 ###############################################
 echo "⬆️ Subindo containers..."
 docker-compose up -d --build --force-recreate >> $LOGFILE 2>&1
 
 ###############################################
-# 11. Aplicar migrations
-###############################################
-echo "📦 Aplicando migrations..."
-docker-compose exec lead2buy-api dotnet ef database update >> $LOGFILE 2>&1 || {
-  echo "⚠️ Falha ao aplicar migrations. Verifique o log."
-}
-
-###############################################
-# 12. Testar API
+# 7. Testar API
 ###############################################
 echo "🌐 Testando API..."
 if curl -sk https://crm.rvwtech.com.br/api/health | grep -q "Healthy"; then
