@@ -13,10 +13,10 @@ git pull origin main
 echo "🛠️ Buildando frontend Vue..."
 cd lead2buy-frontend
 
-# Opcional: evita reinstalar tudo toda hora, mas garante dependências atualizadas
+# Instalar dependências (com limite de memória aumentado)
 NODE_OPTIONS="--max_old_space_size=4096" npm install
 
-# Build com limite de memória aumentado (usa também swap, se configurado)
+# Build do frontend (usa swap se necessário)
 NODE_OPTIONS="--max_old_space_size=4096" npm run build
 
 cd ..
@@ -24,6 +24,10 @@ cd ..
 # 3. Derrubar containers antigos
 echo "🧹 Derrubando containers antigos..."
 docker-compose down
+
+# 3.1 Limpar Docker para evitar acúmulo de lixo e encher o disco
+echo "🧽 Limpando Docker antes do deploy..."
+docker system prune -a --volumes -f
 
 # 4. Subir containers novos
 echo "⬆️ Subindo containers..."
