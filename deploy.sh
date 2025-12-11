@@ -38,7 +38,7 @@ echo "⏳ Build do frontend rodando em background (PID: $FRONT_PID)"
 # 3. Derrubar containers antigos (rápido)
 ###############################################
 echo "🧹 Derrubando containers antigos..."
-docker compose down >> $LOGFILE 2>&1 || true
+docker-compose down >> $LOGFILE 2>&1 || true
 
 ###############################################
 # 4. Limpeza leve do Docker (sem travar VPS)
@@ -57,13 +57,13 @@ echo "✅ Build do frontend concluído."
 # 6. Subir containers novos
 ###############################################
 echo "⬆️ Subindo containers..."
-docker compose up -d --build >> $LOGFILE 2>&1
+docker-compose up -d --build >> $LOGFILE 2>&1
 
 ###############################################
 # 7. Aplicar migrations (seguro)
 ###############################################
 echo "📦 Aplicando migrations..."
-docker compose exec lead2buy-api dotnet ef database update >> $LOGFILE 2>&1 || {
+docker-compose exec lead2buy-api dotnet ef database update >> $LOGFILE 2>&1 || {
   echo "⚠️ Falha ao aplicar migrations. Verifique o log."
 }
 
