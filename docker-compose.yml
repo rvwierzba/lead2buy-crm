@@ -3,10 +3,12 @@ services:
     image: postgres:17
     container_name: lead2buy-db
     restart: always
+    env_file:
+      - .env
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: lead2buy
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
     ports:
       - "5433:5432"
     volumes:
@@ -14,7 +16,7 @@ services:
     networks:
       - lead2buy-net
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U postgres -d lead2buy" ]
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}" ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -38,10 +40,12 @@ services:
       context: ./Lead2Buy.API
     container_name: lead2buy-api
     restart: always
+    env_file:
+      - .env
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       REDIS_CONNECTION: lead2buy-redis:6379
-      ConnectionStrings__DefaultConnection: Host=lead2buy-db;Port=5432;Database=lead2buy;Username=postgres;Password=postgres
+      ConnectionStrings__DefaultConnection: ${DB_CONNECTION}
       JWT_KEY: ${JWT_KEY}
       JWT_ISSUER: ${JWT_ISSUER}
       JWT_AUDIENCE: ${JWT_AUDIENCE}
