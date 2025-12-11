@@ -10,10 +10,15 @@ echo "📥 Atualizando repositório..."
 git pull origin main
 
 # 2. Build do frontend com memória extra
-echo "🛠️ Buildando frontend Vue com mais memória..."
+echo "🛠️ Buildando frontend Vue..."
 cd lead2buy-frontend
+
+# Opcional: evita reinstalar tudo toda hora, mas garante dependências atualizadas
 NODE_OPTIONS="--max_old_space_size=4096" npm install
+
+# Build com limite de memória aumentado (usa também swap, se configurado)
 NODE_OPTIONS="--max_old_space_size=4096" npm run build
+
 cd ..
 
 # 3. Derrubar containers antigos
@@ -30,8 +35,8 @@ docker ps
 
 # 6. Aplicar migrations no banco
 echo "📦 Aplicando migrations no banco..."
-docker run --rm -it --network lead2buy-crm_lead2buy-net \
-  -v $(pwd):/src \
+docker run --rm --network lead2buy-crm_lead2buy-net \
+  -v "$(pwd)":/src \
   -w /src/Lead2Buy.API \
   -e DB_CONNECTION="Host=lead2buy-db;Port=5432;Database=lead2buy_db;Username=postgres;Password=@RVWSecretLeadsData" \
   mcr.microsoft.com/dotnet/sdk:10.0 \
