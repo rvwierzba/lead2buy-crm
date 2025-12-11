@@ -16,7 +16,7 @@ echo "📥 Atualizando repositório..."
 git pull origin main >> $LOGFILE 2>&1
 
 ###############################################
-# 2. LIMPAR DIST ANTES DO BUILD (CORREÇÃO CRÍTICA)
+# 2. LIMPAR DIST ANTES DO BUILD
 ###############################################
 echo "🧹 Limpando dist antigo..."
 rm -rf lead2buy-frontend/dist/* >> $LOGFILE 2>&1
@@ -44,29 +44,47 @@ echo "⏳ Build do frontend rodando em background (PID: $FRONT_PID)"
 # 4. Derrubar containers antigos
 ###############################################
 echo "🧹 Derrubando containers antigos..."
-docker-compose down >> $LOGFILE 2>&1 || true
+docker-compose down --remove-orphans >> $LOGFILE 2>&1 || true
 
 ###############################################
-# 5. Limpeza leve do Docker
+# 5. REMOVER CONTAINERS ANTIGOS (forçado)
 ###############################################
-echo "🧽 Limpando Docker (modo seguro)..."
-docker system prune -f >> $LOGFILE 2>&1
+echo "🗑️ Removendo containers antigos..."
+docker rm -f lead2buy-nginx lead2buy-api lead2buy-redis lead2buy-db ollama >> $LOGFILE 2>&1 || true
 
 ###############################################
-# 6. Esperar build do frontend terminar
+# 6. REMOVER IMAGEM ANTIGA DO NGINX
+###############################################
+echo "🔥 Removendo imagem antiga do Nginx..."
+docker rmi nginx:1.29-alpine >> $LOGFILE 2>&1 || true
+
+###############################################
+# 7. LIMPAR VOLUMES ÓRFÃOS
+###############################################
+echo "🧽 Limpando volumes órfãos..."
+docker volume prune -f >> $LOGFILE 2>&1
+
+###############################################
+# 8. LIMPAR CAMADAS ANTIGAS DO DOCKER
+###############################################
+echo "🧨 Limpando camadas antigas..."
+docker system prune -af --volumes >> $LOGFILE 2>&1
+
+###############################################
+# 9. Esperar build do frontend terminar
 ###############################################
 echo "⏳ Aguardando build do frontend terminar..."
 wait $FRONT_PID
 echo "✅ Build do frontend concluído."
 
 ###############################################
-# 7. Subir containers novos
+# 10. Subir containers novos
 ###############################################
 echo "⬆️ Subindo containers..."
-docker-compose up -d --build >> $LOGFILE 2>&1
+docker-compose up -d --build --force-recreate >> $LOGFILE 2>&1
 
 ###############################################
-# 8. Aplicar migrations
+# 11. Aplicar migrations
 ###############################################
 echo "📦 Aplicando migrations..."
 docker-compose exec lead2buy-api dotnet ef database update >> $LOGFILE 2>&1 || {
@@ -74,7 +92,7 @@ docker-compose exec lead2buy-api dotnet ef database update >> $LOGFILE 2>&1 || {
 }
 
 ###############################################
-# 9. Testar API
+# 12. Testar API
 ###############################################
 echo "🌐 Testando API..."
 if curl -sk https://crm.rvwtech.com.br/api/health | grep -q "Healthy"; then
