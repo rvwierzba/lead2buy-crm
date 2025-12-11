@@ -37,8 +37,7 @@ const users = ref([]);
 const fetchUsers = async () => {
   if (!authStore.isAdmin) return;
   try {
-    // TODO: criar endpoint no backend: /api/admin/users
-    const res = await apiService.getAdminUsers();
+    const res = await apiService.getUsers();
     users.value = res.data;
   } catch {
     toast.error('Erro ao carregar usuários.');
@@ -47,8 +46,7 @@ const fetchUsers = async () => {
 
 const deleteUser = async (id) => {
   try {
-    // TODO: criar endpoint no backend: /api/admin/users/:id
-    await apiService.deleteAdminUser(id);
+    await apiService.deleteUser(id);
     users.value = users.value.filter(u => u.id !== id);
     toast.success('Usuário excluído com sucesso.');
   } catch {

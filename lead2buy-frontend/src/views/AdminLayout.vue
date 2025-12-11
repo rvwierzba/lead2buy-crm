@@ -13,6 +13,13 @@
             Usuários
           </router-link>
         </li>
+
+        <li>
+          <router-link to="/admin/create-admin" class="nav-link" active-class="active-link">
+            Criar Administrador
+          </router-link>
+        </li>
+
         <li>
           <router-link to="/admin/reports" class="nav-link" active-class="active-link">
             Relatórios
@@ -29,7 +36,6 @@
 </template>
 
 <script setup>
-// Se precisar, pode importar stores ou serviços aqui
 </script>
 
 <style scoped>

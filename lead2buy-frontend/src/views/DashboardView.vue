@@ -5,50 +5,62 @@
       <p class="page-subtitle">Visão geral do seu funil de vendas e atividades.</p>
     </header>
 
-    <!-- Estatísticas principais -->
+    <!-- ✅ Loading -->
     <div v-if="loadingStats" class="loading-text">Carregando métricas...</div>
+
+    <!-- ✅ Erro -->
     <div v-else-if="statsError" class="error-text">{{ statsError }}</div>
-    <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-      <StatCard title="Total de Leads" :value="stats.totalLeads" :icon="UsersIcon" />
-      <StatCard title="Novos (Mês)" :value="stats.newContactsThisMonth" :icon="UserPlusIcon" />
-      <StatCard title="Oportunidades" :value="stats.opportunities" :icon="CurrencyDollarIcon" />
-      <StatCard title="Tarefas Pendentes" :value="stats.pendingTasks" :icon="ClipboardDocumentListIcon" />
-    </div>
 
-    <!-- Estatísticas exclusivas para Admin -->
-    <div v-if="authStore.isAdmin" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-      <StatCard title="Usuários Ativos" :value="adminStats.activeUsers" :icon="UsersIcon" />
-      <StatCard title="Relatórios Gerados" :value="adminStats.reportsGenerated" :icon="ClipboardDocumentListIcon" />
-    </div>
-
-    <!-- Gráficos -->
-    <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 mb-8">
-      <div class="lg:col-span-3 card">
-        <h3 class="card-header">Aquisição de Leads (Últimos 6 meses)</h3>
-        <LineChart :chartData="leadsChartData" />
-        <p v-if="!leadsChartData || !leadsChartData.datasets[0].data.length" class="empty-message">
-          Sem dados disponíveis
-        </p>
+    <!-- ✅ Conteúdo normal -->
+    <div v-else>
+      <!-- Estatísticas principais -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <StatCard title="Total de Leads" :value="stats.totalLeads" :icon="UsersIcon" />
+        <StatCard title="Novos (Mês)" :value="stats.newContactsThisMonth" :icon="UserPlusIcon" />
+        <StatCard title="Oportunidades" :value="stats.opportunities" :icon="CurrencyDollarIcon" />
+        <StatCard title="Tarefas Pendentes" :value="stats.pendingTasks" :icon="ClipboardDocumentListIcon" />
       </div>
-      <div class="lg:col-span-2 card">
-        <h3 class="card-header">Origem dos Leads</h3>
-        <PieChart :chartData="sourceChartData" />
-        <p v-if="!sourceChartData || !sourceChartData.datasets[0].data.length" class="empty-message">
-          Sem dados disponíveis
-        </p>
+
+      <!-- Estatísticas exclusivas para Admin -->
+      <div v-if="authStore.isAdmin" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <StatCard title="Usuários Ativos" :value="adminStats.activeUsers" :icon="UsersIcon" />
+        <StatCard title="Relatórios Gerados" :value="adminStats.reportsGenerated" :icon="ClipboardDocumentListIcon" />
       </div>
-    </div>
 
-    <!-- Insights Automáticos -->
-    <div class="card mb-8">
-      <h3 class="card-header">Insights Automáticos</h3>
-      <InsightsList />
-    </div>
+      <!-- Gráficos -->
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 mb-8">
+        <div class="lg:col-span-3 card">
+          <h3 class="card-header">Aquisição de Leads (Últimos 6 meses)</h3>
 
-    <!-- Contatos recentes e tarefas -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <RecentContacts />
-      <UpcomingTasks />
+          <template v-if="leadsChartData.datasets[0].data.length">
+            <LineChart :chartData="leadsChartData" />
+          </template>
+
+          <p v-else class="empty-message">Sem dados disponíveis</p>
+        </div>
+
+        <div class="lg:col-span-2 card">
+          <h3 class="card-header">Origem dos Leads</h3>
+
+          <template v-if="sourceChartData.datasets[0].data.length">
+            <PieChart :chartData="sourceChartData" />
+          </template>
+
+          <p v-else class="empty-message">Sem dados disponíveis</p>
+        </div>
+      </div>
+
+      <!-- Insights Automáticos -->
+      <div class="card mb-8">
+        <h3 class="card-header">Insights Automáticos</h3>
+        <InsightsList />
+      </div>
+
+      <!-- Contatos recentes e tarefas -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <RecentContacts />
+        <UpcomingTasks />
+      </div>
     </div>
   </div>
 </template>
@@ -73,16 +85,17 @@ const stats = ref({
   opportunities: 0,
   pendingTasks: 0,
 });
+
 const adminStats = ref({
   activeUsers: 0,
   reportsGenerated: 0
 });
 
-// ✅ Inicializar com datasets vazios
 const leadsChartData = ref({
   labels: [],
   datasets: [{ label: 'Leads', data: [] }]
 });
+
 const sourceChartData = ref({
   labels: [],
   datasets: [{ label: 'Leads por Fonte', data: [] }]
@@ -137,9 +150,7 @@ const fetchAdminStats = async () => {
   }
 };
 
-// ✅ Log para confirmar montagem
 onMounted(() => {
-  console.log("Dashboard montado");
   fetchDashboardStats();
   fetchAdminStats();
 });

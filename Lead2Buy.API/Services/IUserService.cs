@@ -29,5 +29,10 @@ namespace Lead2Buy.API.Services
         /// Define se o usuário é Admin ou não.
         /// </summary>
         Task<User?> SetAdminAsync(Guid id, bool isAdmin);
+
+        /// <summary>
+        /// Cria um novo usuário administrador.
+        /// </summary>
+        Task<User?> CreateAdminAsync(CreateAdminDto dto);
     }
 }

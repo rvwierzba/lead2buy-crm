@@ -18,7 +18,7 @@ namespace Lead2Buy.API.Controllers
             _service = service;
         }
 
-        // 👇 Apenas Admin pode listar todos os usuários
+        // ✅ Apenas Admin pode listar todos os usuários
         [HttpGet]
         [Authorize(Roles = "Admin")]
         public async Task<ActionResult<List<UserAdminDto>>> GetAllUsers()
@@ -36,7 +36,7 @@ namespace Lead2Buy.API.Controllers
             return Ok(result);
         }
 
-        // 👇 Buscar usuário por ID (acessível a qualquer autenticado)
+        // ✅ Buscar usuário por ID (acessível a qualquer autenticado)
         [HttpGet("{id}")]
         public async Task<ActionResult<UserDto>> GetUserById(Guid id)
         {
@@ -54,7 +54,7 @@ namespace Lead2Buy.API.Controllers
             return Ok(dto);
         }
 
-        // 👇 Atualizar dados de usuário
+        // ✅ Atualizar dados de usuário
         [HttpPut("{id}")]
         public async Task<ActionResult<UserDto>> UpdateUser(Guid id, [FromBody] UserUpdateDto updateDto)
         {
@@ -72,7 +72,7 @@ namespace Lead2Buy.API.Controllers
             return Ok(dto);
         }
 
-        // 👇 Apenas Admin pode deletar usuários
+        // ✅ Apenas Admin pode deletar usuários
         [HttpDelete("{id}")]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteUser(Guid id)
@@ -81,7 +81,7 @@ namespace Lead2Buy.API.Controllers
             return deleted ? NoContent() : NotFound();
         }
 
-        // 👇 Endpoint para o próprio usuário ver seu perfil
+        // ✅ Endpoint para o próprio usuário ver seu perfil
         [HttpGet("me")]
         public async Task<ActionResult<UserDto>> GetMyProfile()
         {
@@ -100,7 +100,7 @@ namespace Lead2Buy.API.Controllers
             return Ok(dto);
         }
 
-        // 👇 Endpoint para promover/demover admin (apenas admin pode usar)
+        // ✅ Promover/demover admin (apenas admin)
         [HttpPut("{id}/set-admin")]
         [Authorize(Roles = "Admin")]
         public async Task<ActionResult<UserAdminDto>> SetAdmin(Guid id, [FromQuery] bool isAdmin)
@@ -117,6 +117,39 @@ namespace Lead2Buy.API.Controllers
             };
 
             return Ok(dto);
+        }
+
+        // ✅ ✅ ✅ NOVO ENDPOINT — Criar Administrador
+        [HttpPost("create-admin")]
+        [Authorize(Roles = "Admin")]
+        public async Task<ActionResult<UserAdminDto>> CreateAdmin([FromBody] CreateAdminDto dto)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            try
+            {
+                var user = await _service.CreateAdminAsync(dto);
+
+                var result = new UserAdminDto
+                {
+                    Id = user!.Id,
+                    Name = user.Name,
+                    Email = user.Email,
+                    Role = "Admin"
+                };
+
+                return CreatedAtAction(nameof(GetUserById), new { id = user.Id }, result);
+            }
+            catch (InvalidOperationException ex)
+            {
+                // Email duplicado
+                return Conflict(new { message = ex.Message });
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new { message = "Erro ao criar administrador." });
+            }
         }
     }
 }

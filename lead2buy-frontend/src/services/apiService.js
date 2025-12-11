@@ -9,14 +9,17 @@ const apiClient = axios.create({
 });
 
 // Request interceptor: adiciona token se existir
-apiClient.interceptors.request.use(config => {
-  const authStore = useAuthStore();
-  const token = authStore.token; // ✅ token já é um ref, não precisa .value
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-}, error => Promise.reject(error));
+apiClient.interceptors.request.use(
+  config => {
+    const authStore = useAuthStore();
+    const token = authStore.token; // token é um ref; seu store já trata isso
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  error => Promise.reject(error)
+);
 
 // Response interceptor: trata erro 401
 apiClient.interceptors.response.use(
@@ -24,15 +27,14 @@ apiClient.interceptors.response.use(
   error => {
     const authStore = useAuthStore();
     if (error.response?.status === 401) {
-      console.warn("Token inválido ou expirado");
-      // ✅ não derruba sessão em qualquer 401, apenas se for realmente expiração
+      console.warn('Token inválido ou expirado');
       authStore.logout();
     }
     return Promise.reject(error);
   }
 );
 
-export default {
+const apiService = {
   // 🔐 Auth
   register(userData) {
     return apiClient.post('/auth/register', userData);
@@ -143,7 +145,7 @@ export default {
     return apiClient.post('/userpreferences', preferences);
   },
 
-  // 🔥 Admin Endpoints
+  // 🔥 Admin / Dashboard avançado
   getAdminDashboardStats() {
     return apiClient.get('/dashboard/admin-statistics');
   },
@@ -159,10 +161,20 @@ export default {
   getConversionIndicators() {
     return apiClient.get('/reports/conversion-indicators');
   },
-  getAdminUsers() {
-    return apiClient.get('/admin/users');
+
+  // 👤 Usuários (Admin)
+  // Lista todos os usuários (apenas Admin)
+  getUsers() {
+    return apiClient.get('/user');
   },
-  deleteAdminUser(id) {
-    return apiClient.delete(`/admin/users/${id}`);
+  // Deleta usuário (apenas Admin)
+  deleteUser(id) {
+    return apiClient.delete(`/user/${id}`);
+  },
+  // Cria um novo administrador (apenas Admin)
+  createAdmin(data) {
+    return apiClient.post('/user/create-admin', data);
   }
 };
+
+export default apiService;

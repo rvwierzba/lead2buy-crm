@@ -8,43 +8,48 @@
       <ul class="nav-menu">
         <li class="nav-item">
           <router-link to="/dashboard" class="nav-link" exact-active-class="active">
-            <!-- Font Awesome local (Free v7) -->
-            <i class="fas fa-tachometer-alt" aria-hidden="true"></i>
+            <i class="fas fa-tachometer-alt"></i>
             <span>Dashboard</span>
           </router-link>
         </li>
+
         <li class="nav-item">
           <router-link to="/contacts" class="nav-link" exact-active-class="active">
-            <i class="fas fa-users" aria-hidden="true"></i>
+            <i class="fas fa-users"></i>
             <span>Contatos</span>
           </router-link>
         </li>
+
         <li class="nav-item">
           <router-link to="/funil" class="nav-link" exact-active-class="active">
-            <i class="fas fa-filter" aria-hidden="true"></i>
+            <i class="fas fa-filter"></i>
             <span>Funil</span>
           </router-link>
         </li>
+
         <li class="nav-item">
           <router-link to="/network" class="nav-link" exact-active-class="active">
-            <i class="fas fa-network-wired" aria-hidden="true"></i>
+            <i class="fas fa-network-wired"></i>
             <span>Network</span>
           </router-link>
         </li>
 
-        <!-- Links extras só para Admin -->
-        <li v-if="authStore.isAdmin" class="nav-item">
-          <router-link to="/admin/users" class="nav-link admin-link" exact-active-class="active">
-            <i class="fas fa-user-shield" aria-hidden="true"></i>
-            <span>Gerenciar Usuários</span>
-          </router-link>
-        </li>
-        <li v-if="authStore.isAdmin" class="nav-item">
-          <router-link to="/admin/reports" class="nav-link admin-link" exact-active-class="active">
-            <i class="fas fa-chart-line" aria-hidden="true"></i>
-            <span>Relatórios Admin</span>
-          </router-link>
-        </li>
+        <!-- ✅ Links de Admin só aparecem se for Admin -->
+        <template v-if="authStore.isAdmin">
+          <li class="nav-item">
+            <router-link to="/admin/users" class="nav-link admin-link" exact-active-class="active">
+              <i class="fas fa-user-shield"></i>
+              <span>Gerenciar Usuários</span>
+            </router-link>
+          </li>
+
+          <li class="nav-item">
+            <router-link to="/admin/reports" class="nav-link admin-link" exact-active-class="active">
+              <i class="fas fa-chart-line"></i>
+              <span>Relatórios Admin</span>
+            </router-link>
+          </li>
+        </template>
       </ul>
 
       <div class="user-actions">
@@ -53,14 +58,12 @@
           class="theme-toggle"
           aria-label="Alternar tema"
         >
-          <i :class="isDark ? 'fas fa-moon' : 'fas fa-sun'" aria-hidden="true"></i>
+          <i :class="isDark ? 'fas fa-moon' : 'fas fa-sun'"></i>
         </basic-toggle-switch>
 
         <div class="user-profile">
-          <i class="fas fa-user-circle" aria-hidden="true"></i>
-          <button @click="logout" class="logout-button">
-            Sair
-          </button>
+          <i class="fas fa-user-circle"></i>
+          <button @click="logout" class="logout-button">Sair</button>
         </div>
       </div>
     </div>
@@ -72,9 +75,6 @@ import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/authStore';
 import { useTheme } from '@/composables/useTheme';
 import BasicToggleSwitch from './toggle-switch.vue';
-
-// Font Awesome está sendo importado globalmente em main.ts/main.js:
-// import "@/assets/fontawesome/all.min.css";
 
 const { isDark } = useTheme();
 const authStore = useAuthStore();

@@ -51,7 +51,7 @@ const router = createRouter({
       meta: { requiresAuth: true }
     },
 
-    // 👇 Área Administrativa agrupada
+    // ✅ Área Administrativa
     {
       path: '/admin',
       component: () => import('../views/AdminLayout.vue'),
@@ -61,6 +61,11 @@ const router = createRouter({
           path: 'users',
           name: 'admin-users',
           component: () => import('../views/AdminUsersView.vue')
+        },
+        {
+          path: 'create-admin',
+          name: 'admin-create-admin',
+          component: () => import('../views/AdminCreateAdminView.vue')
         },
         {
           path: 'reports',
@@ -93,23 +98,30 @@ const router = createRouter({
 router.beforeEach(async (to, from, next) => {
   const authStore = useAuthStore()
 
-  // Se não houver token, tenta recuperar sessão
-  if (!authStore.token || !authStore.token.value) {
+  // ✅ Só tenta restaurar sessão se NÃO houver token
+  if (!authStore.token?.value) {
     await authStore.checkAuth()
   }
 
-  const isAuthenticated = !!authStore.isAuthenticated?.value
-  const isAdmin = !!authStore.isAdmin?.value
+  const isAuthenticated = authStore.isAuthenticated?.value === true
+  const isAdmin = authStore.isAdmin?.value === true
 
+  // ✅ Rota exige login
   if (to.meta.requiresAuth && !isAuthenticated) {
-    next({ name: 'login' })
-  } else if ((to.name === 'login' || to.name === 'register') && isAuthenticated) {
-    next({ name: 'dashboard' })
-  } else if (to.meta.requiresAdmin && !isAdmin) {
-    next({ name: 'dashboard' })
-  } else {
-    next()
+    return next({ name: 'login' })
   }
+
+  // ✅ Usuário logado tentando acessar login/register
+  if ((to.name === 'login' || to.name === 'register') && isAuthenticated) {
+    return next({ name: 'dashboard' })
+  }
+
+  // ✅ Rota exige admin
+  if (to.meta.requiresAdmin && !isAdmin) {
+    return next({ name: 'dashboard' })
+  }
+
+  return next()
 })
 
 export default router

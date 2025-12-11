@@ -29,7 +29,6 @@ namespace Lead2Buy.API.Services
             var user = await _db.Users.FindAsync(id);
             if (user == null) return null;
 
-            // Atualiza apenas os campos permitidos
             if (!string.IsNullOrWhiteSpace(updateDto.Name))
                 user.Name = updateDto.Name;
 
@@ -60,6 +59,34 @@ namespace Lead2Buy.API.Services
 
             user.IsAdmin = isAdmin;
             await _db.SaveChangesAsync();
+            return user;
+        }
+
+        /// <summary>
+        /// Cria um novo usuário administrador.
+        /// </summary>
+        public async Task<User?> CreateAdminAsync(CreateAdminDto dto)
+        {
+            // Verifica duplicidade de e-mail
+            var existing = await _db.Users
+                .FirstOrDefaultAsync(u => u.Email.ToLower() == dto.Email.ToLower());
+
+            if (existing != null)
+                throw new InvalidOperationException("Já existe um usuário com este e-mail.");
+
+            var user = new User
+            {
+                Id = Guid.NewGuid(),
+                Name = dto.Name,
+                Email = dto.Email,
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password),
+                IsAdmin = true,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            _db.Users.Add(user);
+            await _db.SaveChangesAsync();
+
             return user;
         }
     }
