@@ -7,10 +7,9 @@ class SignalRService {
         this.startPromises = {};
     }
 
-    // ✅ Conecta ao hub correto SEM confusão de parâmetros
     startConnection(hubUrl = "/hubs/notifications") {
         const authStore = useAuthStore();
-        const token = authStore.getToken();
+        const token = authStore.getToken?.() || authStore.token;
 
         if (!token) {
             console.log(`SignalR: Token não encontrado. Conexão para ${hubUrl} não iniciada.`);
@@ -21,21 +20,27 @@ class SignalRService {
             return this.startPromises[hubUrl];
         }
 
-        // ✅ URL absoluta correta
-        const fullHubUrl = `https://crm.rvwtech.com.br${hubUrl.startsWith("/") ? hubUrl : `/${hubUrl}`}`;
+        if (typeof hubUrl !== "string") {
+            console.error("SignalR: hubUrl inválido em startConnection:", hubUrl);
+            return Promise.reject("hubUrl inválido");
+        }
+
+        const fullHubUrl = `https://crm.rvwtech.com.br${hubUrl.startsWith("/") ? hubUrl : `/${hubUrl}`
+            }`;
 
         const connection = new signalR.HubConnectionBuilder()
             .withUrl(fullHubUrl, {
-                accessTokenFactory: () => token.trim()
+                accessTokenFactory: () => token.toString().trim(),
             })
             .withAutomaticReconnect()
             .build();
 
         this.connections[hubUrl] = connection;
 
-        this.startPromises[hubUrl] = connection.start()
+        this.startPromises[hubUrl] = connection
+            .start()
             .then(() => console.log(`✅ SignalR conectado em ${fullHubUrl}`))
-            .catch(err => {
+            .catch((err) => {
                 console.error(`❌ Erro ao conectar no hub ${fullHubUrl}:`, err);
                 this.connections[hubUrl] = null;
                 this.startPromises[hubUrl] = null;
@@ -45,8 +50,7 @@ class SignalRService {
         return this.startPromises[hubUrl];
     }
 
-    // ✅ Agora o método on() tem a assinatura correta:
-    // on(methodName, callback, hubUrl?)
+    // ✅ Assinatura simples: método, callback, hub opcional
     async on(methodName, newMethod, hubUrl = "/hubs/notifications") {
         if (!this.startPromises[hubUrl]) {
             await this.startConnection(hubUrl);
@@ -59,7 +63,6 @@ class SignalRService {
         }
     }
 
-    // ✅ invoke também segue a assinatura correta
     async invoke(methodName, args = [], hubUrl = "/hubs/notifications") {
         if (!this.startPromises[hubUrl]) {
             await this.startConnection(hubUrl);
@@ -82,7 +85,7 @@ class SignalRService {
     }
 
     stopAllConnections() {
-        Object.keys(this.connections).forEach(hubUrl => {
+        Object.keys(this.connections).forEach((hubUrl) => {
             this.stopConnection(hubUrl);
         });
     }
