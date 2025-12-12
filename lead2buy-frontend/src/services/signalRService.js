@@ -7,9 +7,10 @@ class SignalRService {
         this.startPromises = {};
     }
 
+    // ✅ Conecta ao hub correto SEM confusão de parâmetros
     startConnection(hubUrl = "/hubs/notifications") {
         const authStore = useAuthStore();
-        const token = authStore.getToken(); // ✅ usa sempre o getter
+        const token = authStore.getToken();
 
         if (!token) {
             console.log(`SignalR: Token não encontrado. Conexão para ${hubUrl} não iniciada.`);
@@ -20,8 +21,7 @@ class SignalRService {
             return this.startPromises[hubUrl];
         }
 
-        // ✅ garantir URL absoluta correta
-        // Em produção, use sempre o domínio completo:
+        // ✅ URL absoluta correta
         const fullHubUrl = `https://crm.rvwtech.com.br${hubUrl.startsWith("/") ? hubUrl : `/${hubUrl}`}`;
 
         const connection = new signalR.HubConnectionBuilder()
@@ -45,7 +45,9 @@ class SignalRService {
         return this.startPromises[hubUrl];
     }
 
-    async on(hubUrl, methodName, newMethod) {
+    // ✅ Agora o método on() tem a assinatura correta:
+    // on(methodName, callback, hubUrl?)
+    async on(methodName, newMethod, hubUrl = "/hubs/notifications") {
         if (!this.startPromises[hubUrl]) {
             await this.startConnection(hubUrl);
         } else {
@@ -57,7 +59,8 @@ class SignalRService {
         }
     }
 
-    async invoke(hubUrl, methodName, ...args) {
+    // ✅ invoke também segue a assinatura correta
+    async invoke(methodName, args = [], hubUrl = "/hubs/notifications") {
         if (!this.startPromises[hubUrl]) {
             await this.startConnection(hubUrl);
         } else {
