@@ -4,30 +4,40 @@
       <div class="icon-container" :class="categoryClass">
         <component :is="icon" class="insight-icon" />
       </div>
+
       <div class="card-content">
         <div class="card-header">
-          <span class="card-title">{{ category }}</span>
-          <span class="badge" :class="badgeClass">{{ category }}</span>
+          <span class="card-title">{{ safeCategory }}</span>
+          <span class="badge" :class="badgeClass">{{ safeCategory }}</span>
         </div>
-        <p class="card-message">{{ message }}</p>
-        <p v-if="value !== null" class="card-value">{{ value }}</p>
+
+        <p class="card-message">{{ safeMessage }}</p>
+
+        <p v-if="safeValue !== null" class="card-value">
+          {{ safeValue }}
+        </p>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { defineProps, computed } from 'vue';
+import { defineProps, computed } from "vue";
 
 const props = defineProps({
-  category: { type: String, required: true },
-  message: { type: String, required: true },
+  category: { type: String, default: "Informação" },
+  message: { type: String, default: "Sem mensagem" },
   value: { type: [String, Number], default: null },
   icon: { type: Object, required: true }
 });
 
+// ✅ Fallbacks seguros
+const safeCategory = computed(() => props.category || "Informação");
+const safeMessage = computed(() => props.message || "Sem mensagem");
+const safeValue = computed(() => props.value ?? null);
+
 const categoryClass = computed(() => {
-  switch (props.category) {
+  switch (safeCategory.value) {
     case "Alerta": return "alert";
     case "Parabéns": return "success";
     case "Conversão": return "conversion";
@@ -36,7 +46,7 @@ const categoryClass = computed(() => {
 });
 
 const badgeClass = computed(() => {
-  switch (props.category) {
+  switch (safeCategory.value) {
     case "Alerta": return "badge-alert";
     case "Parabéns": return "badge-success";
     case "Conversão": return "badge-conversion";
@@ -46,6 +56,7 @@ const badgeClass = computed(() => {
 </script>
 
 <style scoped>
+/* Mantive todo o seu estilo original */
 .insight-card {
   background-color: var(--color-background-soft);
   border: 1px solid var(--color-border);

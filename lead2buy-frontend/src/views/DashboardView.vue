@@ -22,7 +22,10 @@
       </div>
 
       <!-- Estatísticas exclusivas para Admin -->
-      <div v-if="authStore.isAdmin" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div
+        v-if="authStore.isAdmin"
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8"
+      >
         <StatCard title="Usuários Ativos" :value="adminStats.activeUsers" :icon="UsersIcon" />
         <StatCard title="Relatórios Gerados" :value="adminStats.reportsGenerated" :icon="ClipboardDocumentListIcon" />
       </div>
@@ -32,9 +35,10 @@
         <div class="lg:col-span-3 card">
           <h3 class="card-header">Aquisição de Leads (Últimos 6 meses)</h3>
 
-          <template v-if="leadsChartData.datasets[0].data.length">
-            <LineChart :chartData="leadsChartData" />
-          </template>
+          <LineChart
+            v-if="leadsChartData.datasets[0].data.length"
+            :chartData="leadsChartData"
+          />
 
           <p v-else class="empty-message">Sem dados disponíveis</p>
         </div>
@@ -42,9 +46,10 @@
         <div class="lg:col-span-2 card">
           <h3 class="card-header">Origem dos Leads</h3>
 
-          <template v-if="sourceChartData.datasets[0].data.length">
-            <PieChart :chartData="sourceChartData" />
-          </template>
+          <PieChart
+            v-if="sourceChartData.datasets[0].data.length"
+            :chartData="sourceChartData"
+          />
 
           <p v-else class="empty-message">Sem dados disponíveis</p>
         </div>
@@ -69,13 +74,20 @@
 import { ref, onMounted } from 'vue';
 import { useAuthStore } from '@/stores/authStore';
 import apiService from '@/services/apiService';
+
 import StatCard from '@/components/Dashboard/StatCard.vue';
 import LineChart from '@/components/Dashboard/LineChart.vue';
 import PieChart from '@/components/Dashboard/PieChart.vue';
 import RecentContacts from '@/components/Dashboard/RecentContacts.vue';
 import UpcomingTasks from '@/components/Dashboard/UpcomingTasks.vue';
 import InsightsList from '@/components/Dashboard/InsightsList.vue';
-import { UsersIcon, UserPlusIcon, CurrencyDollarIcon, ClipboardDocumentListIcon } from '@heroicons/vue/24/outline';
+
+import {
+  UsersIcon,
+  UserPlusIcon,
+  CurrencyDollarIcon,
+  ClipboardDocumentListIcon
+} from '@heroicons/vue/24/outline';
 
 const authStore = useAuthStore();
 
@@ -88,17 +100,17 @@ const stats = ref({
 
 const adminStats = ref({
   activeUsers: 0,
-  reportsGenerated: 0
+  reportsGenerated: 0,
 });
 
 const leadsChartData = ref({
   labels: [],
-  datasets: [{ label: 'Leads', data: [] }]
+  datasets: [{ label: 'Leads', data: [] }],
 });
 
 const sourceChartData = ref({
   labels: [],
-  datasets: [{ label: 'Leads por Fonte', data: [] }]
+  datasets: [{ label: 'Leads por Fonte', data: [] }],
 });
 
 const loadingStats = ref(true);
@@ -107,29 +119,29 @@ const statsError = ref(null);
 const fetchDashboardStats = async () => {
   try {
     const statsRes = await apiService.getDashboardStats();
-    stats.value = statsRes.data;
+    stats.value = statsRes.data || stats.value;
 
     const leadsRes = await apiService.getLeadsOverTime();
     leadsChartData.value = {
-      labels: leadsRes.data.map(item => item.date),
+      labels: leadsRes.data?.map(i => i.date) || [],
       datasets: [{
         label: 'Leads',
-        data: leadsRes.data.map(item => item.count),
+        data: leadsRes.data?.map(i => i.count) || [],
         borderColor: '#3A378A',
         backgroundColor: 'rgba(58,55,138,0.2)',
         fill: true,
-        tension: 0.4
-      }]
+        tension: 0.4,
+      }],
     };
 
     const sourceRes = await apiService.getPerformanceBySource();
     sourceChartData.value = {
-      labels: sourceRes.data.map(item => item.source),
+      labels: sourceRes.data?.map(i => i.source) || [],
       datasets: [{
         label: 'Leads por Fonte',
-        data: sourceRes.data.map(item => item.count),
-        backgroundColor: ['#3A378A', '#6C63FF', '#A29BFE', '#81ECEC', '#55EFC4']
-      }]
+        data: sourceRes.data?.map(i => i.count) || [],
+        backgroundColor: ['#3A378A', '#6C63FF', '#A29BFE', '#81ECEC', '#55EFC4'],
+      }],
     };
   } catch (err) {
     console.error("Erro ao buscar dados do dashboard:", err);
@@ -140,13 +152,13 @@ const fetchDashboardStats = async () => {
 };
 
 const fetchAdminStats = async () => {
-  if (authStore.isAdmin) {
-    try {
-      const res = await apiService.getAdminDashboardStats();
-      adminStats.value = res.data;
-    } catch {
-      console.error("Erro ao buscar dados de admin");
-    }
+  if (!authStore.isAdmin) return;
+
+  try {
+    const res = await apiService.getAdminDashboardStats();
+    adminStats.value = res.data || adminStats.value;
+  } catch {
+    console.error("Erro ao buscar dados de admin");
   }
 };
 
@@ -155,6 +167,7 @@ onMounted(() => {
   fetchAdminStats();
 });
 </script>
+
 
 <style scoped>
 .page-container {

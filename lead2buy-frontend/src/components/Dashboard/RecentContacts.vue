@@ -1,24 +1,29 @@
 <template>
   <div class="card">
     <h3 class="card-header">Últimos Contatos Adicionados</h3>
+
     <div v-if="loading" class="loading-text">Carregando...</div>
     <div v-else-if="error" class="error-text">{{ error }}</div>
+
     <ul v-else-if="contacts.length > 0" class="content-list">
       <li v-for="contact in contacts" :key="contact.id" class="list-item">
         <div class="flex items-center">
           <div class="avatar">
-            {{ contact.name.charAt(0).toUpperCase() }}
+            {{ (contact.name || "?").charAt(0).toUpperCase() }}
           </div>
           <div>
             <p class="item-title">{{ contact.name }}</p>
-            <p class="item-subtitle">{{ contact.email }}</p>
+            <p class="item-subtitle">{{ contact.email || "Sem e-mail" }}</p>
           </div>
         </div>
-        <router-link :to="`/contacts/${contact.id}`" class="item-link">
+
+        <!-- ✅ ROTA CORRIGIDA -->
+        <router-link :to="`/contact/${contact.id}`" class="item-link">
           Ver
         </router-link>
       </li>
     </ul>
+
     <div v-else class="empty-text">Nenhum contato recente.</div>
   </div>
 </template>
@@ -34,7 +39,7 @@ const error = ref(null);
 onMounted(async () => {
   try {
     const response = await apiService.getRecentContacts();
-    contacts.value = response.data;
+    contacts.value = response.data || [];
   } catch (err) {
     console.error("Erro ao buscar contatos recentes:", err);
     error.value = "Não foi possível carregar os contatos.";

@@ -25,15 +25,21 @@
     <div v-else-if="error" class="error-text">{{ error }}</div>
 
     <!-- Lista -->
-    <div v-else class="insights-list">
-      <InsightCard
-        v-for="(insight, index) in insights"
-        :key="index"
-        :category="insight.category"
-        :message="insight.message"
-        :value="insight.value"
-        :icon="getIcon(insight.category)"
-      />
+    <div v-else>
+      <div v-if="insights.length === 0" class="empty-text">
+        Nenhum insight disponível.
+      </div>
+
+      <div v-else class="insights-list">
+        <InsightCard
+          v-for="(insight, index) in insights"
+          :key="index"
+          :category="insight.category || 'Informação'"
+          :message="insight.message || 'Sem mensagem'"
+          :value="insight.value || null"
+          :icon="getIcon(insight.category)"
+        />
+      </div>
     </div>
   </div>
 </template>
@@ -43,7 +49,12 @@ import { ref, onMounted, onBeforeUnmount } from "vue";
 import apiService from "@/services/apiService";
 import signalRService from "@/services/signalRService";
 import InsightCard from "./InsightCard.vue";
-import { CheckCircleIcon, ExclamationTriangleIcon, ChartBarIcon, InformationCircleIcon } from "@heroicons/vue/24/outline";
+import {
+  CheckCircleIcon,
+  ExclamationTriangleIcon,
+  ChartBarIcon,
+  InformationCircleIcon
+} from "@heroicons/vue/24/outline";
 
 const insights = ref([]);
 const loading = ref(true);
@@ -53,9 +64,12 @@ const selectedDays = ref(30);
 async function fetchInsights() {
   loading.value = true;
   error.value = null;
+
   try {
     const { data } = await apiService.getInsightsOverview(selectedDays.value);
-    insights.value = data;
+
+    // ✅ Proteção contra API retornando null, undefined ou objeto
+    insights.value = Array.isArray(data) ? data : [];
   } catch (err) {
     console.error("Erro ao carregar insights:", err);
     error.value = "Não foi possível carregar os insights.";
@@ -83,12 +97,18 @@ function getIcon(category) {
 onMounted(async () => {
   await fetchInsights();
 
-  // conecta ao hub correto
+  // ✅ Conecta ao hub
   await signalRService.startConnection("/hubs/notifications");
 
-  // escuta o método NewInsight dentro desse hub
+  // ✅ Proteção contra insights incompletos
   signalRService.on("/hubs/notifications", "NewInsight", (insight) => {
-    insights.value.unshift(insight);
+    if (!insight || typeof insight !== "object") return;
+
+    insights.value.unshift({
+      category: insight.category || "Informação",
+      message: insight.message || "Sem mensagem",
+      value: insight.value || null
+    });
   });
 });
 
@@ -187,4 +207,11 @@ onBeforeUnmount(() => {
   text-align: center;
   color: #ef4444;
 }
+
+.empty-text {
+  text-align: center;
+  color: var(--color-text-mute);
+  padding: 1rem 0;
+}
+
 </style>

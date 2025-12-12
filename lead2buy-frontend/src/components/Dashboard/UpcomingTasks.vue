@@ -1,19 +1,29 @@
 <template>
   <div class="card">
     <h3 class="card-header">Próximas Tarefas</h3>
+
     <div v-if="loading" class="loading-text">Carregando...</div>
     <div v-else-if="error" class="error-text">{{ error }}</div>
+
     <ul v-else-if="tasks.length > 0" class="content-list">
       <li v-for="task in tasks" :key="task.id" class="task-item">
         <p class="item-title">{{ task.title }}</p>
+
         <div class="task-details">
-          <p class="item-subtitle">Para: {{ task.contactName }}</p>
-          <p class="task-duedate" :class="getDueDateColor(task.dueDate)">
+          <p class="item-subtitle">
+            Para: {{ task.contactName || "Sem contato" }}
+          </p>
+
+          <p
+            class="task-duedate"
+            :class="getDueDateColor(task.dueDate)"
+          >
             {{ formatDueDate(task.dueDate) }}
           </p>
         </div>
       </li>
     </ul>
+
     <div v-else class="empty-text">Nenhuma tarefa pendente.</div>
   </div>
 </template>
@@ -29,7 +39,7 @@ const error = ref(null);
 onMounted(async () => {
   try {
     const response = await apiService.getUpcomingTasks();
-    tasks.value = response.data;
+    tasks.value = response.data || [];
   } catch (err) {
     console.error("Erro ao buscar próximas tarefas:", err);
     error.value = "Não foi possível carregar as tarefas.";
@@ -39,16 +49,23 @@ onMounted(async () => {
 });
 
 const formatDueDate = (dateString) => {
+  if (!dateString) return "Sem data";
   const date = new Date(dateString);
-  return date.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+  if (isNaN(date)) return "Sem data";
+  return date.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
 };
 
 const getDueDateColor = (dateString) => {
+  if (!dateString) return "due-future";
+
   const dueDate = new Date(dateString).setHours(0, 0, 0, 0);
   const today = new Date().setHours(0, 0, 0, 0);
-  if (dueDate < today) return 'due-overdue';
-  if (dueDate === today) return 'due-today';
-  return 'due-future';
+
+  if (isNaN(dueDate)) return "due-future";
+
+  if (dueDate < today) return "due-overdue";
+  if (dueDate === today) return "due-today";
+  return "due-future";
 };
 </script>
 

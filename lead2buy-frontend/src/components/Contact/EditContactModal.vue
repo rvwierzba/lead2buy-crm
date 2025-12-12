@@ -1,24 +1,31 @@
 <template>
   <div class="modal-overlay" @click.self="$emit('close')">
     <div class="modal-content">
-      <h3>Editar Contato</h3>
+
+      <!-- ✅ Título dinâmico -->
+      <h3>{{ isEditMode ? "Editar Contato" : "Novo Contato" }}</h3>
+
       <form @submit.prevent="submitForm">
         <div class="form-group">
           <label for="name">Nome</label>
           <input type="text" v-model="editableContact.name" required />
         </div>
+
         <div class="form-group">
           <label for="phoneNumber">Telefone</label>
           <input type="text" v-model="editableContact.phoneNumber" required />
         </div>
+
         <div class="form-group">
           <label for="email">Email</label>
           <input type="email" v-model="editableContact.email" />
         </div>
+
         <div class="form-group">
           <label for="source">Origem</label>
           <input type="text" v-model="editableContact.source" />
         </div>
+
         <div class="form-group">
           <label for="status">Status</label>
           <select v-model="editableContact.status">
@@ -34,43 +41,86 @@
           <button type="button" class="btn-cancel" @click="$emit('close')">
             <i class="fas fa-times"></i> Cancelar
           </button>
+
+          <!-- ✅ Botão dinâmico -->
           <button type="submit" class="btn-submit">
-            <i class="fas fa-save"></i> Salvar Alterações
+            <i class="fas fa-save"></i>
+            {{ isEditMode ? "Salvar Alterações" : "Criar Contato" }}
           </button>
         </div>
       </form>
+
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, watch } from 'vue';
+import { ref, watch, computed } from 'vue';
 import apiService from '@/services/apiService';
 
 const props = defineProps({
   contact: {
     type: Object,
-    required: true
+    required: false, // ✅ Agora pode ser null para criação
+    default: null
   }
 });
 
-const emit = defineEmits(['close', 'contact-updated']);
+const emit = defineEmits(['close', 'contact-updated', 'contact-created']);
 
-const editableContact = ref({});
-const errorMessage = ref('');
+const editableContact = ref({
+  name: "",
+  phoneNumber: "",
+  email: "",
+  source: "",
+  status: "Lead"
+});
 
-watch(() => props.contact, (newVal) => {
-  editableContact.value = { ...newVal };
-}, { immediate: true });
+const errorMessage = ref("");
+
+// ✅ Detecta se é edição ou criação
+const isEditMode = computed(() => !!props.contact);
+
+// ✅ Quando o contato mudar, preenche o formulário
+watch(
+  () => props.contact,
+  (newVal) => {
+    if (newVal) {
+      editableContact.value = { ...newVal };
+    } else {
+      // ✅ Modo criação
+      editableContact.value = {
+        name: "",
+        phoneNumber: "",
+        email: "",
+        source: "",
+        status: "Lead"
+      };
+    }
+  },
+  { immediate: true }
+);
 
 const submitForm = async () => {
   try {
-    await apiService.updateContact(editableContact.value.id, editableContact.value);
-    emit('contact-updated');
-    emit('close');
+    if (isEditMode.value) {
+      // ✅ Atualizar contato existente
+      await apiService.updateContact(editableContact.value.id, editableContact.value);
+      emit("contact-updated");
+    } else {
+      // ✅ Criar novo contato
+      await apiService.createContact(editableContact.value);
+      emit("contact-created");
+    }
+
+    emit("close");
+
   } catch (error) {
-    errorMessage.value = 'Falha ao atualizar o contato.';
-    console.error('Erro ao atualizar contato:', error);
+    errorMessage.value = isEditMode.value
+      ? "Falha ao atualizar o contato."
+      : "Falha ao criar o contato.";
+
+    console.error("Erro no formulário de contato:", error);
   }
 };
 </script>
@@ -90,20 +140,16 @@ const submitForm = async () => {
 }
 
 .modal-content {
-  /* Usando a sua variável para painéis e modais */
   background: var(--ui-bg);
-  /* Usando a sua variável de texto principal */
   color: var(--text-color);
   padding: 2rem;
   border-radius: 12px;
   width: 100%;
   max-width: 500px;
-  /* Usando a sua variável para bordas */
   border: 1px solid var(--ui-border);
 }
 
 h3 {
-  /* Usando a sua variável de texto principal (títulos) */
   color: var(--text-color);
   margin-top: 0;
 }
@@ -122,11 +168,8 @@ label {
 input, textarea, select {
   width: 100%;
   padding: 10px;
-  /* Usando a sua variável para bordas */
   border: 1px solid var(--ui-border);
-  /* Usando a sua variável para o fundo principal */
   background-color: var(--bg-color);
-  /* Usando a sua variável de texto principal */
   color: var(--text-color);
   border-radius: 8px;
   box-sizing: border-box;
@@ -146,7 +189,6 @@ textarea {
 
 .btn-cancel {
   padding: 10px 20px;
-  /* Usando a sua variável para bordas */
   border: 1px solid var(--ui-border);
   background-color: transparent;
   color: var(--text-color);
@@ -160,7 +202,6 @@ textarea {
 .btn-submit {
   padding: 10px 20px;
   border: none;
-  /* Usando a sua variável de cor primária */
   background-color: var(--primary-color);
   color: white;
   border-radius: 8px;

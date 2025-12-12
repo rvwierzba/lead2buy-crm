@@ -1,11 +1,15 @@
 <template>
   <nav class="navbar">
     <div class="navbar-container">
+
+      <!-- LOGO -->
       <router-link to="/dashboard" class="navbar-logo">
         <img src="@/assets/l2b_logo.png" alt="Lead2Buy Logo" class="logo-img" />
       </router-link>
 
+      <!-- MENU PRINCIPAL -->
       <ul class="nav-menu">
+
         <li class="nav-item">
           <router-link to="/dashboard" class="nav-link" exact-active-class="active">
             <i class="fas fa-tachometer-alt"></i>
@@ -17,6 +21,14 @@
           <router-link to="/contacts" class="nav-link" exact-active-class="active">
             <i class="fas fa-users"></i>
             <span>Contatos</span>
+          </router-link>
+        </li>
+
+        <!-- ✅ Botão de Novo Contato -->
+        <li class="nav-item">
+          <router-link to="/contact/new" class="nav-link" exact-active-class="active">
+            <i class="fas fa-user-plus"></i>
+            <span>Novo Contato</span>
           </router-link>
         </li>
 
@@ -34,12 +46,27 @@
           </router-link>
         </li>
 
-        <!-- ✅ Links de Admin só aparecem se for Admin -->
+        <li class="nav-item">
+          <router-link to="/relatorios" class="nav-link" exact-active-class="active">
+            <i class="fas fa-chart-bar"></i>
+            <span>Relatórios</span>
+          </router-link>
+        </li>
+
+        <!-- ✅ MENU ADMINISTRATIVO -->
         <template v-if="authStore.isAdmin">
+
           <li class="nav-item">
             <router-link to="/admin/users" class="nav-link admin-link" exact-active-class="active">
               <i class="fas fa-user-shield"></i>
               <span>Gerenciar Usuários</span>
+            </router-link>
+          </li>
+
+          <li class="nav-item">
+            <router-link to="/admin/create-admin" class="nav-link admin-link" exact-active-class="active">
+              <i class="fas fa-user-plus"></i>
+              <span>Criar Administrador</span>
             </router-link>
           </li>
 
@@ -49,9 +76,11 @@
               <span>Relatórios Admin</span>
             </router-link>
           </li>
+
         </template>
       </ul>
 
+      <!-- AÇÕES DO USUÁRIO -->
       <div class="user-actions">
         <basic-toggle-switch
           v-model="isDark"
@@ -66,24 +95,25 @@
           <button @click="logout" class="logout-button">Sair</button>
         </div>
       </div>
+
     </div>
   </nav>
 </template>
 
 <script setup>
-import { useRouter } from 'vue-router';
-import { useAuthStore } from '@/stores/authStore';
-import { useTheme } from '@/composables/useTheme';
-import BasicToggleSwitch from './toggle-switch.vue';
+import { useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/authStore'
+import { useTheme } from '@/composables/useTheme'
+import BasicToggleSwitch from './toggle-switch.vue'
 
-const { isDark } = useTheme();
-const authStore = useAuthStore();
-const router = useRouter();
+const { isDark } = useTheme()
+const authStore = useAuthStore()
+const router = useRouter()
 
 const logout = () => {
-  authStore.logout();
-  router.push('/login');
-};
+  authStore.logout()
+  router.push('/login')
+}
 </script>
 
 <style scoped>

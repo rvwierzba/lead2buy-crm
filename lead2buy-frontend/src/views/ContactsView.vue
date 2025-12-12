@@ -6,6 +6,15 @@
     </header>
 
     <div class="actions-bar">
+
+      <!-- ✅ Botão de Novo Contato (para todos os usuários) -->
+      <button
+        class="btn btn-primary"
+        @click="openCreateModal"
+      >
+        ➕ Novo Contato
+      </button>
+
       <!-- Exportar/Importar só para Admin -->
       <button
         v-if="authStore.isAdmin"
@@ -44,11 +53,13 @@
       @open-edit-modal="openEditModal"
     />
 
+    <!-- ✅ Modal de Edição / Criação -->
     <EditContactModal
       v-if="showEditModal"
       :contact="selectedContact"
-      @close="showEditModal = false"
+      @close="closeModal"
       @contact-updated="refreshContacts"
+      @contact-created="refreshContacts"
     />
   </div>
 </template>
@@ -93,6 +104,16 @@ function deleteContact(id) {
 function openEditModal(contact) {
   selectedContact.value = contact;
   showEditModal.value = true;
+}
+
+function openCreateModal() {
+  selectedContact.value = null; // ✅ modo criação
+  showEditModal.value = true;
+}
+
+function closeModal() {
+  showEditModal.value = false;
+  selectedContact.value = null;
 }
 
 async function handleExport() {
@@ -145,7 +166,6 @@ async function handleImport(event) {
 
   try {
     importing.value = true;
-    // apiService.importContacts espera o arquivo diretamente (ele cria o FormData)
     await apiService.importContacts(file);
     toast.success('Contatos importados com sucesso!');
     await refreshContacts();
@@ -153,7 +173,7 @@ async function handleImport(event) {
     toast.error('Erro ao importar contatos.');
   } finally {
     importing.value = false;
-    event.target.value = ''; // limpa input para permitir reimportar o mesmo arquivo
+    event.target.value = '';
   }
 }
 
