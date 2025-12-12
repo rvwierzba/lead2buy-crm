@@ -23,14 +23,7 @@
             <span>Contatos</span>
           </router-link>
         </li>
-
-        <!-- ✅ Botão de Novo Contato -->
-        <li class="nav-item">
-          <router-link to="/contact/new" class="nav-link" exact-active-class="active">
-            <i class="fas fa-user-plus"></i>
-            <span>Novo Contato</span>
-          </router-link>
-        </li>
+      
 
         <li class="nav-item">
           <router-link to="/funil" class="nav-link" exact-active-class="active">
