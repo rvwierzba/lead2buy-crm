@@ -94,17 +94,15 @@ const router = createRouter({
   ]
 })
 
-// ✅ Guard de segurança corrigido
+// ✅ Guard DEFINITIVO
 router.beforeEach(async (to, from, next) => {
   const authStore = useAuthStore()
 
-  // ✅ Só tenta restaurar sessão se NÃO houver token
-  if (!authStore.token?.value) {
-    await authStore.checkAuth()
-  }
+  // ✅ SEMPRE restaurar sessão ao iniciar
+  await authStore.checkAuth()
 
-  const isAuthenticated = authStore.isAuthenticated?.value === true
-  const isAdmin = authStore.isAdmin?.value === true
+  const isAuthenticated = authStore.isAuthenticated
+  const isAdmin = authStore.isAdmin
 
   // ✅ Rota exige login
   if (to.meta.requiresAuth && !isAuthenticated) {
