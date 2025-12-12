@@ -57,22 +57,27 @@ const messageArea = ref(null);
 const fileInput = ref(null);
 const attachedFile = ref(null);
 
-// Conecta ao hub e escuta o método correto
-onMounted(() => {
-  signalRService.on("/hubs/notifications", "ChatResponseReceived", (data) => {
-    const index = messages.value.findIndex(m => m.jobId === data.jobId);
-    if (index !== -1) {
-      messages.value[index] = { role: 'assistant', content: data.response };
-    } else {
-      messages.value.push({ role: 'assistant', content: data.response });
-    }
-    scrollToBottom();
-  });
+// ✅ Conecta ao hub e escuta o método correto
+onMounted(async () => {
+  try {
+    await signalRService.startConnection();
+    await signalRService.on("ChatResponseReceived", (data) => {
+      const index = messages.value.findIndex(m => m.jobId === data.jobId);
+      if (index !== -1) {
+        messages.value[index] = { role: 'assistant', content: data.response };
+      } else {
+        messages.value.push({ role: 'assistant', content: data.response });
+      }
+      scrollToBottom();
+    });
+  } catch (err) {
+    console.error("❌ Erro ao configurar SignalR no ChatWidget:", err);
+  }
 });
 
 onBeforeUnmount(() => {
-  // Se preferir, pode encerrar apenas este hub:
-  // signalRService.stopConnection("/hubs/notifications");
+  // opcional: deixar o App.vue controlar o stop
+  // signalRService.stopConnection();
 });
 
 const toggleChat = () => { isChatOpen.value = !isChatOpen.value; };
@@ -110,12 +115,11 @@ const sendMessage = async () => {
     if (fileToUpload) {
       response = await apiService.converseWithAttachment(prompt, fileToUpload);
 
-      const processingMessage = {
+      messages.value.push({
         role: 'assistant',
         content: `Analisando seu arquivo... Recebi seu pedido (Job ID: ${response.data.jobId}). Te aviso quando terminar.`,
         jobId: response.data.jobId
-      };
-      messages.value.push(processingMessage);
+      });
 
     } else {
       response = await apiService.converseWithChatbot(prompt);
@@ -138,6 +142,7 @@ const scrollToBottom = () => {
   }
 };
 </script>
+
 
 <style scoped>
 /* Botão flutuante */

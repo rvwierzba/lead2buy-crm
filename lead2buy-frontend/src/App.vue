@@ -28,7 +28,7 @@ const showNotification = (message) => {
 
 const setupSignalR = async () => {
   try {
-    await signalRService.startConnection(); // usa /hubs/notifications padrão
+    await signalRService.startConnection();
     await signalRService.on('ReceiveNotification', showNotification);
   } catch (err) {
     console.error('❌ Erro ao configurar SignalR no App.vue:', err);
@@ -43,11 +43,11 @@ onMounted(() => {
 
 watch(
   () => authStore.isAuthenticated,
-  (isAuth) => {
+  async (isAuth) => {
     if (isAuth) {
-      setupSignalR();
+      await setupSignalR();
     } else {
-      signalRService.stopAllConnections();
+      await signalRService.stopConnection();
     }
   }
 );
