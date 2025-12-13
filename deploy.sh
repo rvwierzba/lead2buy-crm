@@ -16,7 +16,7 @@ echo "📥 Atualizando repositório..."
 git pull origin main >> $LOGFILE 2>&1
 
 ###############################################
-# 2. LIMPAR DIST ANTES DO BUILD
+# 2. Limpar dist antigo
 ###############################################
 echo "🧹 Limpando dist antigo..."
 rm -rf lead2buy-frontend/dist/* >> $LOGFILE 2>&1
@@ -41,7 +41,7 @@ FRONT_PID=$!
 echo "⏳ Build do frontend rodando em background (PID: $FRONT_PID)"
 
 ###############################################
-# 4. Derrubar containers antigos (sem apagar volumes!)
+# 4. Derrubar containers antigos
 ###############################################
 echo "🧹 Derrubando containers antigos..."
 docker-compose down --remove-orphans >> $LOGFILE 2>&1 || true
@@ -63,6 +63,8 @@ docker-compose up -d --build --force-recreate >> $LOGFILE 2>&1
 # 7. Testar API
 ###############################################
 echo "🌐 Testando API..."
+sleep 5
+
 if curl -sk https://crm.rvwtech.com.br/api/health | grep -q "Healthy"; then
   echo "✅ API OK!"
 else
