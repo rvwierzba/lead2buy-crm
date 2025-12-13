@@ -19,9 +19,9 @@ namespace Lead2Buy.API.Controllers
     public class ContactsController : ControllerBase
     {
         private readonly IContactsService _service;
-        private readonly ApplicationDbContext _context; // ✅ Para buscar FunnelStage
+        private readonly AppDbContext _context; // ✅ Para buscar FunnelStage
 
-        public ContactsController(IContactsService service, ApplicationDbContext context)
+        public ContactsController(IContactsService service, AppDbContext context)
         {
             _service = service;
             _context = context;
