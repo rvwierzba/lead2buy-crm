@@ -26,14 +26,7 @@
           <input type="text" v-model="editableContact.source" />
         </div>
 
-        <div class="form-group">
-          <label for="status">Status</label>
-          <select v-model="editableContact.status">
-            <option value="Lead">Lead</option>
-            <option value="Oportunidade">Oportunidade</option>
-            <option value="Convertido">Convertido</option>
-          </select>
-        </div>
+        <!-- ✅ Campo STATUS removido -->
 
         <p v-if="errorMessage" class="error-message">{{ errorMessage }}</p>
 
@@ -61,7 +54,7 @@ import apiService from '@/services/apiService';
 const props = defineProps({
   contact: {
     type: Object,
-    required: false, // ✅ Agora pode ser null para criação
+    required: false,
     default: null
   }
 });
@@ -72,8 +65,7 @@ const editableContact = ref({
   name: "",
   phoneNumber: "",
   email: "",
-  source: "",
-  status: "Lead"
+  source: ""
 });
 
 const errorMessage = ref("");
@@ -81,20 +73,25 @@ const errorMessage = ref("");
 // ✅ Detecta se é edição ou criação
 const isEditMode = computed(() => !!props.contact);
 
-// ✅ Quando o contato mudar, preenche o formulário
+// ✅ Preenche o formulário quando o contato muda
 watch(
   () => props.contact,
   (newVal) => {
     if (newVal) {
-      editableContact.value = { ...newVal };
+      editableContact.value = {
+        id: newVal.id,
+        name: newVal.name,
+        phoneNumber: newVal.phoneNumber,
+        email: newVal.email,
+        source: newVal.source
+      };
     } else {
       // ✅ Modo criação
       editableContact.value = {
         name: "",
         phoneNumber: "",
         email: "",
-        source: "",
-        status: "Lead"
+        source: ""
       };
     }
   },
@@ -104,11 +101,9 @@ watch(
 const submitForm = async () => {
   try {
     if (isEditMode.value) {
-      // ✅ Atualizar contato existente
       await apiService.updateContact(editableContact.value.id, editableContact.value);
       emit("contact-updated");
     } else {
-      // ✅ Criar novo contato
       await apiService.createContact(editableContact.value);
       emit("contact-created");
     }
