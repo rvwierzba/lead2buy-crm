@@ -50,7 +50,7 @@ services:
     container_name: lead2buy-api
     restart: always
     env_file:
-      - ./Lead2Buy.API/.env
+      - ./.env
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       REDIS_CONNECTION: lead2buy-redis:6379
