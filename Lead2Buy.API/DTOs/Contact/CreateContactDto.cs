@@ -1,7 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System;
 
-
 namespace Lead2Buy.API.DTOs.Contact
 {
     public class CreateContactDto
@@ -19,7 +18,7 @@ namespace Lead2Buy.API.DTOs.Contact
 
         [MaxLength(50)]
         public string? Source { get; set; }
-      
+
         public string? Gender { get; set; }
         public DateTime? DateOfBirth { get; set; }
         public string? Cep { get; set; }
@@ -29,7 +28,11 @@ namespace Lead2Buy.API.DTOs.Contact
         public string? City { get; set; }
         public string? State { get; set; }
         public string? Observations { get; set; }
+
+        // ✅ Preenchido automaticamente no controller
         public Guid? FunnelStageId { get; set; }
-       
+
+        // ✅ Também preenchido automaticamente no controller
+        public Guid? ResponsibleUserId { get; set; }
     }
 }

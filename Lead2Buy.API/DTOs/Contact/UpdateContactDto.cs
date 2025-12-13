@@ -1,7 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System;
 
-
 namespace Lead2Buy.API.DTOs.Contact
 {
     public class UpdateContactDto
@@ -27,6 +26,11 @@ namespace Lead2Buy.API.DTOs.Contact
         public string? City { get; set; }
         public string? State { get; set; }
         public string? Observations { get; set; }
+
+        // ✅ Permite mover o contato no funil
         public Guid? FunnelStageId { get; set; }
+
+        // ✅ Opcional — só adicione se quiser permitir alterar o responsável
+        public Guid? ResponsibleUserId { get; set; }
     }
 }

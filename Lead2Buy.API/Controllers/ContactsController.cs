@@ -7,7 +7,9 @@ using Lead2Buy.API.DTOs.Interaction;
 using Lead2Buy.API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-
+using Microsoft.EntityFrameworkCore;
+using Lead2Buy.API.Data; // ✅ Necessário para acessar o DbContext
+using System.Security.Claims;
 
 namespace Lead2Buy.API.Controllers
 {
@@ -17,10 +19,12 @@ namespace Lead2Buy.API.Controllers
     public class ContactsController : ControllerBase
     {
         private readonly IContactsService _service;
+        private readonly ApplicationDbContext _context; // ✅ Para buscar FunnelStage
 
-        public ContactsController(IContactsService service)
+        public ContactsController(IContactsService service, ApplicationDbContext context)
         {
             _service = service;
+            _context = context;
         }
 
         // GET /api/contacts?search=...&stageId=...
@@ -39,11 +43,31 @@ namespace Lead2Buy.API.Controllers
             return contact is null ? NotFound("Contato não encontrado.") : Ok(contact);
         }
 
-        // POST /api/contacts
+        // ✅ POST /api/contacts — AGORA COM FUNIL E RESPONSÁVEL AUTOMÁTICOS
         [HttpPost]
         public async Task<IActionResult> CreateContact(CreateContactDto request)
         {
+            // ✅ 1. Buscar estágio inicial do funil ("Lead")
+            var defaultStage = await _context.FunnelStages
+                .FirstOrDefaultAsync(x => x.Name == "Lead");
+
+            if (defaultStage == null)
+                return BadRequest("Estágio inicial do funil não encontrado.");
+
+            // ✅ 2. Obter o ID do usuário logado (claim 'sub')
+            var userIdClaim = User.FindFirst("sub")?.Value;
+            Guid? responsibleUserId = null;
+
+            if (userIdClaim != null && Guid.TryParse(userIdClaim, out var parsedUserId))
+                responsibleUserId = parsedUserId;
+
+            // ✅ 3. Enviar esses valores para o serviço
+            request.FunnelStageId = defaultStage.Id;
+            request.ResponsibleUserId = responsibleUserId;
+
+            // ✅ 4. Criar contato normalmente
             var contact = await _service.CreateContactAsync(request);
+
             return CreatedAtAction(nameof(GetContactById), new { id = contact.Id }, contact);
         }
 
