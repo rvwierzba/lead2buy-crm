@@ -10,10 +10,24 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using StackExchange.Redis;
 
-// ------------------------------------------------------
-// ✅ Carrega variáveis de ambiente (.env) se existir
-// ------------------------------------------------------
-Env.Load();
+
+// Se estiver rodando via EF CLI, NÃO carregue o .env
+var isEfCli = AppDomain.CurrentDomain.FriendlyName == "ef";
+if (isEfCli)
+{
+    Environment.SetEnvironmentVariable("DB_CONNECTION", null);
+
+    Environment.SetEnvironmentVariable("JWT_KEY", "dummy-key");
+    Environment.SetEnvironmentVariable("JWT_ISSUER", "dummy");
+    Environment.SetEnvironmentVariable("JWT_AUDIENCE", "dummy");
+}else{
+    
+    // ------------------------------------------------------
+    // ✅ Carrega variáveis de ambiente (.env) se existir
+    // ------------------------------------------------------
+    Env.Load();
+}
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,11 +37,13 @@ var builder = WebApplication.CreateBuilder(args);
 var envDbConnection = Environment.GetEnvironmentVariable("DB_CONNECTION");
 
 var connectionString =
-    !string.IsNullOrWhiteSpace(envDbConnection)
-        ? envDbConnection
-        : (builder.Environment.IsDevelopment()
-            ? builder.Configuration.GetConnectionString("DefaultConnection")
-            : builder.Configuration.GetConnectionString("DockerConnection"));
+    isEfCli
+        ? builder.Configuration.GetConnectionString("DefaultConnection")
+        : (!string.IsNullOrWhiteSpace(envDbConnection)
+            ? envDbConnection
+            : (builder.Environment.IsDevelopment()
+                ? builder.Configuration.GetConnectionString("DefaultConnection")
+                : builder.Configuration.GetConnectionString("DockerConnection")));
 
 if (string.IsNullOrWhiteSpace(connectionString))
     throw new InvalidOperationException("String de conexão não configurada.");
@@ -77,6 +93,7 @@ builder.Services.AddScoped<IAddressService, AddressService>();
 builder.Services.AddScoped<ICalendarService, CalendarService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ICampaignService, CampaignService>();
+builder.Services.AddScoped<ILeadImportService, LeadImportService>();
 
 // ------------------------------------------------------
 // ✅ CONTROLLERS + JSON
@@ -213,7 +230,7 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    db.Database.Migrate(); // ✅ garante que Users existe
+    db.Database.Migrate(); // ✅ garante que o schema está atualizado
 }
 
 // ------------------------------------------------------

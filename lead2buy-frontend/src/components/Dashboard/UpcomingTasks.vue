@@ -11,7 +11,7 @@
 
         <div class="task-details">
           <p class="item-subtitle">
-            Para: {{ task.contactName || "Sem contato" }}
+            Para: {{ task.leadName || task.lead?.name || "Sem lead" }}
           </p>
 
           <p

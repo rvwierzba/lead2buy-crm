@@ -7,7 +7,8 @@ namespace Lead2Buy.API.Services
     {
         Task<List<FunnelStage>> GetStagesAsync();
 
-        Task<FunnelStage> CreateStageAsync(string name, Guid order, bool isFinal = false);
+        // ✅ Corrigido: order agora é int
+        Task<FunnelStage> CreateStageAsync(string name, int order, bool isFinal = false);
 
         Task AssignResponsibleAsync(Guid stageId, Guid userId);
         

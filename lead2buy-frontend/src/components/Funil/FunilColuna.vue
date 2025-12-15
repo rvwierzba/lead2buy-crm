@@ -1,15 +1,16 @@
 <template>
-  <div class="funnel-column">
-    <h3 class="column-title">{{ title }} ({{ contacts.length }})</h3>
+  <div class="funnel-column" :data-stage-id="stageId">
+    <h3 class="column-title">{{ title }} ({{ leads.length }})</h3>
+
     <draggable
-      :list="contacts"
-      group="contacts"
+      :list="leads"
+      group="leads"
       item-key="id"
       class="card-list"
       @end="$emit('drag-end', $event)"
-  >
+    >
       <template #item="{ element }">
-          <ContatoCard :contact="element" />
+        <LeadCard :lead="element" />
       </template>
     </draggable>
   </div>
@@ -17,11 +18,12 @@
 
 <script setup>
 import draggable from 'vuedraggable';
-import ContatoCard from '../Contact/ContatoCard.vue';
+import LeadCard from '@/components/Lead/LeadCard.vue';
 
 defineProps({
   title: { type: String, required: true },
-  contacts: { type: Array, required: true }
+  stageId: { type: Number, required: true },
+  leads: { type: Array, required: true }
 });
 
 defineEmits(['drag-end']);
@@ -33,7 +35,6 @@ defineEmits(['drag-end']);
   max-width: 350px;
   height: fit-content;
 
-  /* Estilos para parecer um "quadro" */
   background-color: var(--ui-bg);
   border: 1px solid var(--ui-border);
   border-radius: 12px;
@@ -45,15 +46,15 @@ defineEmits(['drag-end']);
 
 .column-title {
   color: var(--text-color);
-  padding: 0 0.5rem 0.5rem 0.5rem; /* Adicionado padding inferior */
+  padding: 0 0.5rem 0.5rem 0.5rem;
   margin-top: 0;
-  border-bottom: 2px solid var(--ui-border); /* Linha divisória para o título */
+  border-bottom: 2px solid var(--ui-border);
 }
 
 .card-list {
   min-height: 400px;
   padding: 0.5rem;
   border-radius: 8px;
-  flex-grow: 1; /* Faz a lista ocupar o espaço disponível na coluna */
+  flex-grow: 1;
 }
 </style>

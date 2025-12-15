@@ -105,7 +105,7 @@ onMounted(async () => {
     if (!insight || typeof insight !== "object") return;
 
     insights.value.unshift({
-      category: insight.category || "Informação",
+      category: insight.category ?? "Informação",
       message: insight.message || "Sem mensagem",
       value: insight.value || null
     });

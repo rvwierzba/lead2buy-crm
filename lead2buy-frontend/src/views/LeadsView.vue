@@ -1,18 +1,18 @@
 <template>
-  <div class="contacts-view">
+  <div class="leads-view">
     <header class="header">
-      <h2 class="title">Contatos</h2>
-      <p class="subtitle">Gerencie seus contatos e mantenha seu funil atualizado.</p>
+      <h2 class="title">Leads</h2>
+      <p class="subtitle">Gerencie seus leads e mantenha seu funil atualizado.</p>
     </header>
 
     <div class="actions-bar">
 
-      <!-- ✅ Botão de Novo Contato (para todos os usuários) -->
+      <!-- ✅ Botão de Novo Lead -->
       <button
         class="btn btn-primary"
         @click="openCreateModal"
       >
-        ➕ Novo Contato
+        ➕ Novo Lead
       </button>
 
       <!-- Exportar/Importar só para Admin -->
@@ -23,7 +23,7 @@
         :disabled="exporting"
       >
         <span v-if="exporting">📤 Exportando...</span>
-        <span v-else>📤 Exportar Contatos</span>
+        <span v-else>📤 Exportar Leads</span>
       </button>
 
       <label v-if="authStore.isAdmin" class="btn btn-secondary upload-label">
@@ -48,18 +48,18 @@
     </div>
 
     <ContactList
-      :contacts="contacts"
-      @contact-deleted="deleteContact"
+      :contacts="leads"
+      @contact-deleted="deleteLead"
       @open-edit-modal="openEditModal"
     />
 
     <!-- ✅ Modal de Edição / Criação -->
     <EditContactModal
       v-if="showEditModal"
-      :contact="selectedContact"
+      :contact="selectedLead"
       @close="closeModal"
-      @contact-updated="refreshContacts"
-      @contact-created="refreshContacts"
+      @contact-updated="refreshLeads"
+      @contact-created="refreshLeads"
     />
   </div>
 </template>
@@ -69,14 +69,16 @@ import { ref, onMounted } from 'vue';
 import { useToast } from 'vue-toastification';
 import { useAuthStore } from '@/stores/authStore';
 import apiService from '@/services/apiService';
-import ContactList from '@/components/Contact/ContactList.vue'
-import EditContactModal from '@/components/Contact/EditContactModal.vue';
+
+// ✅ Componentes (você pode renomear depois)
+import ContactList from '@/components/Lead/LeadList.vue';
+import EditContactModal from '@/components/Lead/EditLeadModal.vue';
 
 const toast = useToast();
 const authStore = useAuthStore();
 
-const contacts = ref([]);
-const selectedContact = ref(null);
+const leads = ref([]);
+const selectedLead = ref(null);
 const showEditModal = ref(false);
 
 const exporting = ref(false);
@@ -84,36 +86,36 @@ const importing = ref(false);
 const downloadingTemplate = ref(false);
 
 onMounted(async () => {
-  await refreshContacts();
+  await refreshLeads();
 });
 
-async function refreshContacts() {
+async function refreshLeads() {
   try {
-    const response = await apiService.getContacts();
-    contacts.value = response.data;
+    const response = await apiService.getLeads();
+    leads.value = response.data;
   } catch {
-    toast.error('Erro ao carregar contatos.');
+    toast.error('Erro ao carregar leads.');
   }
 }
 
-function deleteContact(id) {
-  contacts.value = contacts.value.filter(c => c.id !== id);
-  toast.success('Contato excluído com sucesso.');
+function deleteLead(id) {
+  leads.value = leads.value.filter(l => l.id !== id);
+  toast.success('Lead excluído com sucesso.');
 }
 
-function openEditModal(contact) {
-  selectedContact.value = contact;
+function openEditModal(lead) {
+  selectedLead.value = lead;
   showEditModal.value = true;
 }
 
 function openCreateModal() {
-  selectedContact.value = null; // ✅ modo criação
+  selectedLead.value = null; // ✅ modo criação
   showEditModal.value = true;
 }
 
 function closeModal() {
   showEditModal.value = false;
-  selectedContact.value = null;
+  selectedLead.value = null;
 }
 
 async function handleExport() {
@@ -123,21 +125,21 @@ async function handleExport() {
   }
   try {
     exporting.value = true;
-    const response = await apiService.exportContacts();
+    const response = await apiService.exportLeads();
     const blob = new Blob([response.data], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
 
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'contatos_exportados.csv';
+    link.download = 'leads_exportados.csv';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
 
-    toast.success('Contatos exportados com sucesso!');
+    toast.success('Leads exportados com sucesso!');
   } catch {
-    toast.error('Erro ao exportar contatos.');
+    toast.error('Erro ao exportar leads.');
   } finally {
     exporting.value = false;
   }
@@ -154,6 +156,7 @@ async function handleImport(event) {
     toast.info('Nenhum arquivo selecionado.');
     return;
   }
+
   const isCsv =
     file.type === 'text/csv' ||
     file.name.toLowerCase().endsWith('.csv');
@@ -166,11 +169,11 @@ async function handleImport(event) {
 
   try {
     importing.value = true;
-    await apiService.importContacts(file);
-    toast.success('Contatos importados com sucesso!');
-    await refreshContacts();
+    await apiService.importLeads(file);
+    toast.success('Leads importados com sucesso!');
+    await refreshLeads();
   } catch {
-    toast.error('Erro ao importar contatos.');
+    toast.error('Erro ao importar leads.');
   } finally {
     importing.value = false;
     event.target.value = '';
@@ -184,13 +187,13 @@ async function downloadTemplate() {
   }
   try {
     downloadingTemplate.value = true;
-    const response = await apiService.downloadImportTemplate();
+    const response = await apiService.downloadLeadImportTemplate();
     const blob = new Blob([response.data], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
 
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'modelo_importacao_contatos.csv';
+    link.download = 'modelo_importacao_leads.csv';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -204,10 +207,10 @@ async function downloadTemplate() {
 </script>
 
 <style scoped>
-.contacts-view {
+.leads-view {
   padding: 2rem;
   background-color: var(--color-background);
-  min-height: calc(100vh - 60px); /* levando em conta a navbar fixa */
+  min-height: calc(100vh - 60px);
 }
 
 .header {

@@ -33,7 +33,7 @@ namespace Lead2Buy.API.Services
 
             var user = new User
             {
-                Name = dto.Name?.Trim(),
+                Name = dto.Name?.Trim() ?? string.Empty,
                 Email = email,
                 PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password),
                 IsAdmin = false

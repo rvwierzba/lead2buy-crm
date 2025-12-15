@@ -1,23 +1,17 @@
-using System.ComponentModel.DataAnnotations;
 using System;
-
 
 namespace Lead2Buy.API.Models
 {
     public class Interaction
     {
-        public Guid Id { get; set; } = new Guid();
+        public Guid Id { get; set; }
 
-        [Required]
-        [MaxLength(50)]
-        public string Type { get; set; } = string.Empty; // Ex: "Ligação", "E-mail", "Reunião"
+        public Guid LeadId { get; set; }
+        public Lead Lead { get; set; } = null!;
 
-        public string Notes { get; set; } = string.Empty; // Anotações sobre a interação
+        public string Type { get; set; } = string.Empty;
+        public string? Notes { get; set; }
 
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-
-        // --- Chave Estrangeira para o Contato ---
-        public Guid ContactId { get; set; }
-        public Contact? Contact { get; set; }
+        public DateTime CreatedAt { get; set; }
     }
 }

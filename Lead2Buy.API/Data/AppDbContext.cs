@@ -12,8 +12,10 @@ namespace Lead2Buy.API.Data
     {
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
-        public DbSet<User> Users { get; set; } = null!;
+        
+        public DbSet<Lead> Leads { get; set; } = null!;
         public DbSet<Contact> Contacts { get; set; } = null!;
+        public DbSet<User> Users { get; set; } = null!;
         public DbSet<Interaction> Interactions { get; set; } = null!;
         public DbSet<CrmTask> CrmTasks { get; set; } = null!;
         public DbSet<ChatJob> ChatJobs { get; set; } = null!;
@@ -28,11 +30,13 @@ namespace Lead2Buy.API.Data
         {
             modelBuilder.HasPostgresExtension("pgcrypto");
 
-            // 🔑 Força EF a usar "Users" com U maiúsculo
+            // Users
             modelBuilder.Entity<User>().ToTable("Users");
-
             modelBuilder.Entity<User>().Property(u => u.Id).HasDefaultValueSql("gen_random_uuid()");
+
+            // Default UUID para várias entidades
             modelBuilder.Entity<Contact>().Property(c => c.Id).HasDefaultValueSql("gen_random_uuid()");
+            modelBuilder.Entity<Lead>().Property(l => l.Id).HasDefaultValueSql("gen_random_uuid()");
             modelBuilder.Entity<CrmTask>().Property(t => t.Id).HasDefaultValueSql("gen_random_uuid()");
             modelBuilder.Entity<Interaction>().Property(i => i.Id).HasDefaultValueSql("gen_random_uuid()");
             modelBuilder.Entity<NetworkContact>().Property(n => n.Id).HasDefaultValueSql("gen_random_uuid()");
@@ -40,6 +44,81 @@ namespace Lead2Buy.API.Data
             modelBuilder.Entity<FunnelStage>().Property(f => f.Id).HasDefaultValueSql("gen_random_uuid()");
             modelBuilder.Entity<StageResponsibility>().Property(s => s.Id).HasDefaultValueSql("gen_random_uuid()");
 
+            // LEAD
+            modelBuilder.Entity<Lead>(entity =>
+            {
+                entity.ToTable("Leads");
+
+                entity.HasKey(l => l.Id);
+
+                entity.Property(l => l.Name).IsRequired().HasMaxLength(100);
+                entity.Property(l => l.Phone).IsRequired().HasMaxLength(20);
+                entity.Property(l => l.Email).HasMaxLength(150);
+                entity.Property(l => l.Source).HasMaxLength(50);
+                entity.Property(l => l.Gender).HasMaxLength(20);
+
+                entity.Property(l => l.Cep).HasMaxLength(9);
+                entity.Property(l => l.Street).HasMaxLength(200);
+                entity.Property(l => l.Number).HasMaxLength(20);
+                entity.Property(l => l.Neighborhood).HasMaxLength(100);
+                entity.Property(l => l.City).HasMaxLength(100);
+                entity.Property(l => l.State).HasMaxLength(2);
+
+                entity.HasOne(l => l.FunnelStage)
+                      .WithMany(f => f.Leads)
+                      .HasForeignKey(l => l.FunnelStageId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(l => l.ResponsibleUser)
+                      .WithMany()
+                      .HasForeignKey(l => l.ResponsibleUserId)
+                      .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            // CONTACT (estratégico)
+            modelBuilder.Entity<Contact>(entity =>
+            {
+                entity.ToTable("Contacts");
+
+                entity.HasKey(c => c.Id);
+
+                entity.Property(c => c.Name).IsRequired().HasMaxLength(100);
+                entity.Property(c => c.Phone).HasMaxLength(20);
+                entity.Property(c => c.Email).HasMaxLength(150);
+
+                entity.Property(c => c.Facebook).HasMaxLength(300);
+                entity.Property(c => c.Instagram).HasMaxLength(300);
+                entity.Property(c => c.Whatsapp).HasMaxLength(100);
+                entity.Property(c => c.X).HasMaxLength(300);
+                entity.Property(c => c.Youtube).HasMaxLength(300);
+
+                entity.Property(c => c.Description).HasMaxLength(1000);
+
+                entity.HasOne(c => c.User)
+                      .WithMany()
+                      .HasForeignKey(c => c.UserId)
+                      .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // FUNNEL STAGE
+            modelBuilder.Entity<FunnelStage>(entity =>
+            {
+                entity.ToTable("FunnelStages");
+
+                entity.HasKey(f => f.Id);
+
+                entity.Property(f => f.Name)
+                    .IsRequired()
+                    .HasMaxLength(50);
+
+                entity.Property(f => f.Order)
+                    .IsRequired();
+
+                entity.Property(f => f.IsFinal)
+                    .IsRequired();
+            });
+
+            // USER ACTIVITY
             modelBuilder.Entity<UserActivity>(b =>
             {
                 b.ToTable("UserActivities");
@@ -49,10 +128,18 @@ namespace Lead2Buy.API.Data
                 b.Property(x => x.ActionType).HasMaxLength(50).IsRequired();
                 b.Property(x => x.Details).HasMaxLength(500);
 
-                b.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
-                b.HasOne(x => x.Contact).WithMany().HasForeignKey(x => x.ContactId).OnDelete(DeleteBehavior.Cascade);
+                b.HasOne(x => x.User)
+                    .WithMany()
+                    .HasForeignKey(x => x.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                b.HasOne(x => x.Contact)
+                    .WithMany()
+                    .HasForeignKey(x => x.ContactId)
+                    .OnDelete(DeleteBehavior.Cascade);
             });
 
+            // USER PREFERENCES (lista de strings)
             modelBuilder.Entity<UserPreferences>(b =>
             {
                 b.HasKey(x => x.UserId);

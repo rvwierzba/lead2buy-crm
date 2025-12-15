@@ -3,100 +3,105 @@
     <header class="page-header">
       <h1>Funil de Vendas</h1>
     </header>
-    <div class="funnel-board">
-        <FunilColuna
-            title="Lead"
-            :contacts="leads"
-            @drag-end="handleDragEnd"
-        />
-        <FunilColuna
-            title="Oportunidade"
-            :contacts="opportunities"
-            @drag-end="handleDragEnd"
-        />
-        <FunilColuna
-            title="Convertido"
-            :contacts="converted"
-            @drag-end="handleDragEnd"
-         />
+
+    <div v-if="loading" class="loading">Carregando...</div>
+
+    <div class="funnel-board" v-else>
+      <FunilColuna
+        v-for="stage in funnelStages"
+        :key="stage.id"
+        :title="stage.name"
+        :stage-id="stage.id"
+        :leads="leadsByStage[stage.id] || []"
+        @drag-end="handleDragEnd"
+      />
     </div>
   </div>
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue';
-import apiService from '../services/apiService';
-import FunilColuna from '../components/Funil/FunilColuna.vue';
+import apiService from '@/services/apiService';
+import FunilColuna from '@/components/Funil/FunilColuna.vue';
 
-const leads = ref([]);
-const opportunities = ref([]);
-const converted = ref([]);
 const loading = ref(true);
+const funnelStages = ref([]);
+const allLeads = ref([]);
 
-// Mapeamento dos nomes das colunas para os status da API
-const statusMap = {
-  Lead: leads,
-  Oportunidade: opportunities,
-  Convertido: converted
-};
+const leadsByStage = ref({});
 
-async function fetchAllContacts() {
-  loading.value = true;
+// ✅ Carrega estágios e leads
+onMounted(async () => {
+  await loadFunnelStages();
+  await loadLeads();
+  groupLeadsByStage();
+});
+
+// ✅ Carrega estágios reais do funil
+async function loadFunnelStages() {
   try {
-    const response = await apiService.getContacts();
-    const allContacts = response.data;
+    const res = await apiService.getFunnelStages();
+    funnelStages.value = res.data.sort((a, b) => a.order - b.order);
+  } catch (err) {
+    console.error("Erro ao carregar estágios do funil:", err);
+  }
+}
 
-    // Separa os contatos em listas baseadas no status
-    leads.value = allContacts.filter(c => c.status === 'Lead');
-    opportunities.value = allContacts.filter(c => c.status === 'Oportunidade');
-    converted.value = allContacts.filter(c => c.status === 'Convertido');
-  } catch (error) {
-    console.error("Erro ao buscar contatos para o funil:", error);
+// ✅ Carrega todos os leads
+async function loadLeads() {
+  try {
+    const res = await apiService.getLeads();
+    allLeads.value = res.data;
+  } catch (err) {
+    console.error("Erro ao carregar leads:", err);
   } finally {
     loading.value = false;
   }
 }
 
-onMounted(fetchAllContacts);
+// ✅ Agrupa leads por estágio
+function groupLeadsByStage() {
+  const grouped = {};
 
-// A LÓGICA PRINCIPAL ESTÁ AQUI
-const handleDragEnd = async (event) => {
-  // Pega o ID do contato que foi movido
-  const contactId = event.item.getAttribute('data-id');
+  funnelStages.value.forEach(stage => {
+    grouped[stage.id] = allLeads.value.filter(
+      lead => lead.funnelStageId === stage.id
+    );
+  });
 
-  // Descobre para qual coluna (status) o card foi movido
-  const toColumnTitle = event.to.parentElement.querySelector('.column-title').textContent.split(' ')[0];
+  leadsByStage.value = grouped;
+}
 
-  // Encontra o objeto completo do contato que foi movido
-  let movedContact = findContactInAllLists(parseInt(contactId));
+// ✅ Drag & Drop — Atualiza estágio do lead
+async function handleDragEnd(event) {
+  const leadId = parseInt(event.item.getAttribute("data-id"));
 
-  if (movedContact && movedContact.status !== toColumnTitle) {
-    console.log(`Movendo contato ${contactId} para o status: ${toColumnTitle}`);
+  // Descobre o novo estágio
+  const newStageId = parseInt(
+    event.to.getAttribute("data-stage-id")
+  );
 
-    // Cria uma cópia atualizada do contato com o novo status
-    const updatedContact = { ...movedContact, status: toColumnTitle };
+  const movedLead = allLeads.value.find(l => l.id === leadId);
 
-    try {
-      // Chama a API para salvar a mudança no banco de dados
-      await apiService.updateContact(contactId, updatedContact);
-      console.log(`Contato ${contactId} atualizado com sucesso!`);
+  if (!movedLead || movedLead.funnelStageId === newStageId) return;
 
-      // Para garantir consistência, podemos re-buscar todos os contatos
-      // ou apenas atualizar o estado localmente. Re-buscar é mais seguro.
-      await fetchAllContacts();
+  try {
+    await apiService.updateLead(leadId, {
+      ...movedLead,
+      funnelStageId: newStageId
+    });
 
-    } catch (error) {
-      console.error("Erro ao atualizar o status do contato:", error);
-      // Em caso de erro, reverta a mudança visual recarregando os contatos
-      await fetchAllContacts();
-    }
+    // Atualiza localmente
+    movedLead.funnelStageId = newStageId;
+
+    // Reorganiza as colunas
+    groupLeadsByStage();
+
+  } catch (err) {
+    console.error("Erro ao mover lead:", err);
+    await loadLeads();
+    groupLeadsByStage();
   }
-};
-
-// Função auxiliar para encontrar um contato em qualquer uma das listas
-function findContactInAllLists(contactId) {
-    const allLists = [...leads.value, ...opportunities.value, ...converted.value];
-    return allLists.find(c => c.id === contactId);
 }
 </script>
 
@@ -104,13 +109,21 @@ function findContactInAllLists(contactId) {
 .funnel-page {
   padding: 2rem;
 }
+
 .page-header h1 {
-    color: var(--text-color);
+  color: var(--text-color);
 }
+
+.loading {
+  text-align: center;
+  padding: 2rem;
+  color: var(--text-color-muted);
+}
+
 .funnel-board {
   display: flex;
   gap: 1.5rem;
-  overflow-x: auto; /* Permite scroll horizontal se as colunas não couberem */
+  overflow-x: auto;
   padding-bottom: 1rem;
 }
 </style>

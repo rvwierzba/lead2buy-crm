@@ -13,10 +13,11 @@ namespace Lead2Buy.API.Services
             _db = db;
         }
 
+        // ✅ Resumo do funil baseado em LEADS
         public async Task<List<FunnelSummaryDto>> GetFunnelSummaryAsync()
         {
-            var summary = await _db.Contacts
-                .GroupBy(c => c.FunnelStageId)
+            var summary = await _db.Leads
+                .GroupBy(l => l.FunnelStageId)
                 .Select(g => new FunnelSummaryDto
                 {
                     StageId = g.Key,
@@ -27,6 +28,7 @@ namespace Lead2Buy.API.Services
             return summary;
         }
 
+        // ✅ Atividades de usuários (continua igual)
         public async Task<List<UserActivityDto>> GetUserActivitiesAsync(int days = 30)
         {
             var since = DateTime.UtcNow.AddDays(-days);
@@ -45,9 +47,10 @@ namespace Lead2Buy.API.Services
             return activities;
         }
 
+        // ✅ Taxa de conversão baseada em LEADS
         public async Task<double> GetConversionRateAsync()
         {
-            var total = await _db.Contacts.CountAsync();
+            var total = await _db.Leads.CountAsync();
             if (total == 0) return 0;
 
             var lastStage = await _db.FunnelStages
@@ -56,55 +59,54 @@ namespace Lead2Buy.API.Services
 
             if (lastStage == null) return 0;
 
-            var converted = await _db.Contacts
-                .CountAsync(c => c.FunnelStageId == lastStage.Id);
+            var converted = await _db.Leads
+                .CountAsync(l => l.FunnelStageId == lastStage.Id);
 
             return (double)converted / total * 100;
         }
 
+        // ✅ Relatório geral
         public async Task<AdminReportsOverviewDto> GetAdminReportsOverviewAsync()
         {
             var totalUsers = await _db.Users.CountAsync();
             var activeUsers = await _db.Users.CountAsync(u => u.Tasks.Any());
 
-            var totalContacts = await _db.Contacts.CountAsync();
+            var totalLeads = await _db.Leads.CountAsync();
             var conversions = await GetConversionRateAsync();
 
             return new AdminReportsOverviewDto
             {
                 UsersReport = new UsersReportDto { Total = totalUsers, Active = activeUsers },
-                SystemReport = new SystemReportDto { UptimePercent = 99.95, ErrorsLast24h = 0 }, // mock
-                PerformanceReport = new PerformanceReportDto { TotalLeads = totalContacts, Conversions = conversions }
+                SystemReport = new SystemReportDto { UptimePercent = 99.95, ErrorsLast24h = 0 },
+                PerformanceReport = new PerformanceReportDto { TotalLeads = totalLeads, Conversions = conversions }
             };
         }
 
-        // Performance da equipe usando ResponsibleUser.Name
+        // ✅ Performance da equipe baseada em LEADS
         public async Task<IEnumerable<TeamPerformanceDto>> GetTeamPerformanceAsync(string? userName = null)
         {
-            var query = _db.Contacts.Include(c => c.ResponsibleUser).AsQueryable();
+            var query = _db.Leads.Include(l => l.ResponsibleUser).AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(userName))
-                query = query.Where(c => c.ResponsibleUser != null && c.ResponsibleUser.Name == userName);
+                query = query.Where(l => l.ResponsibleUser != null && l.ResponsibleUser.Name == userName);
 
             var performance = await query
-                .GroupBy(c => c.ResponsibleUser!.Name)
+                .GroupBy(l => l.ResponsibleUser!.Name)
                 .Select(g => new TeamPerformanceDto
                 {
                     UserName = g.Key ?? "Sem responsável",
                     LeadsHandled = g.Count(),
-                    CompletedTasks = g.Sum(c => c.Tasks.Count(t => t.IsCompleted))
+                    CompletedTasks = g.Sum(l => l.Tasks.Count(t => t.IsCompleted))
                 })
                 .ToListAsync();
 
             return performance;
         }
 
-        // Performance por campanha removido, pois Contact não tem CampaignId
-        // Se quiser, podemos agrupar por Source ou Interest
-
+        // ✅ Indicadores de conversão baseados em LEADS
         public async Task<ConversionIndicatorsDto> GetConversionIndicatorsAsync()
         {
-            var total = await _db.Contacts.CountAsync();
+            var total = await _db.Leads.CountAsync();
             if (total == 0)
                 return new ConversionIndicatorsDto { ConversionRate = 0, AverageConversionTimeDays = 0, LossRate = 0 };
 
@@ -112,13 +114,11 @@ namespace Lead2Buy.API.Services
             if (lastStage == null)
                 return new ConversionIndicatorsDto { ConversionRate = 0, AverageConversionTimeDays = 0, LossRate = 0 };
 
-            var converted = await _db.Contacts.CountAsync(c => c.FunnelStageId == lastStage.Id);
+            var converted = await _db.Leads.CountAsync(l => l.FunnelStageId == lastStage.Id);
 
-            // Não existe IsLost → podemos usar Interest ou Observations para marcar perdidos
-            var lost = await _db.Contacts.CountAsync(c => c.Observations != null && c.Observations.Contains("Lost"));
+            var lost = await _db.Leads.CountAsync(l => l.Observations != null && l.Observations.Contains("Lost"));
 
-            // mock: tempo médio de conversão
-            var tempoMedio = 18;
+            var tempoMedio = 18; // mock
 
             return new ConversionIndicatorsDto
             {

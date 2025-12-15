@@ -16,7 +16,7 @@
       <!-- Estatísticas principais -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <StatCard title="Total de Leads" :value="stats.totalLeads" :icon="UsersIcon" />
-        <StatCard title="Novos (Mês)" :value="stats.newContactsThisMonth" :icon="UserPlusIcon" />
+        <StatCard title="Novos (Mês)" :value="stats.newLeadsThisMonth" :icon="UserPlusIcon" />
         <StatCard title="Oportunidades" :value="stats.opportunities" :icon="CurrencyDollarIcon" />
         <StatCard title="Tarefas Pendentes" :value="stats.pendingTasks" :icon="ClipboardDocumentListIcon" />
       </div>
@@ -61,9 +61,9 @@
         <InsightsList />
       </div>
 
-      <!-- Contatos recentes e tarefas -->
+      <!-- Leads recentes e tarefas -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <RecentContacts />
+        <RecentLeads />
         <UpcomingTasks />
       </div>
     </div>
@@ -78,7 +78,7 @@ import apiService from '@/services/apiService';
 import StatCard from '@/components/Dashboard/StatCard.vue';
 import LineChart from '@/components/Dashboard/LineChart.vue';
 import PieChart from '@/components/Dashboard/PieChart.vue';
-import RecentContacts from '@/components/Dashboard/RecentContacts.vue';
+import RecentLeads from '@/components/Dashboard/RecentLeads.vue';
 import UpcomingTasks from '@/components/Dashboard/UpcomingTasks.vue';
 import InsightsList from '@/components/Dashboard/InsightsList.vue';
 
@@ -93,7 +93,7 @@ const authStore = useAuthStore();
 
 const stats = ref({
   totalLeads: 0,
-  newContactsThisMonth: 0,
+  newLeadsThisMonth: 0,
   opportunities: 0,
   pendingTasks: 0,
 });
@@ -167,7 +167,6 @@ onMounted(() => {
   fetchAdminStats();
 });
 </script>
-
 
 <style scoped>
 .page-container {

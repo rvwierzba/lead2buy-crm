@@ -10,12 +10,22 @@ const router = createRouter({
       component: () => import('../views/DashboardView.vue'),
       meta: { requiresAuth: true }
     },
+
+    // ✅ LEADS (substitui Contacts)
     {
-      path: '/contacts',
-      name: 'contacts',
-      component: () => import('../views/ContactsView.vue'),
+      path: '/leads',
+      name: 'leads',
+      component: () => import('../views/LeadsView.vue'),
       meta: { requiresAuth: true }
     },
+    {
+      path: '/leads/:id',
+      name: 'lead-detail',
+      component: () => import('../views/LeadDetailView.vue'),
+      meta: { requiresAuth: true }
+    },
+
+    // ✅ AUTH
     {
       path: '/login',
       name: 'login',
@@ -26,24 +36,24 @@ const router = createRouter({
       name: 'register',
       component: () => import('../views/RegisterView.vue')
     },
-    {
-      path: '/contact/:id',
-      name: 'contact-detail',
-      component: () => import('../views/ContactDetailView.vue'),
-      meta: { requiresAuth: true }
-    },
+
+    // ✅ FUNIL
     {
       path: '/funil',
       name: 'funil',
       component: () => import('../views/FunilView.vue'),
       meta: { requiresAuth: true }
     },
+
+    // ✅ NETWORK
     {
       path: '/network',
       name: 'network',
       component: () => import('../views/NetworkView.vue'),
       meta: { requiresAuth: true }
     },
+
+    // ✅ RELATÓRIOS
     {
       path: '/relatorios',
       name: 'reports',
@@ -51,7 +61,7 @@ const router = createRouter({
       meta: { requiresAuth: true }
     },
 
-    // ✅ Área Administrativa
+    // ✅ ÁREA ADMINISTRATIVA
     {
       path: '/admin',
       component: () => import('../views/AdminLayout.vue'),

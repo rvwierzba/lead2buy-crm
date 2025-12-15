@@ -17,8 +17,8 @@ namespace Lead2Buy.API.Services
         public Task<List<FunnelStage>> GetStagesAsync() =>
             _db.FunnelStages.OrderBy(s => s.Order).ToListAsync();
 
-        // Corrigido: 'order' agora é int, não Guid
-        public async Task<FunnelStage> CreateStageAsync(string name, Guid order, bool isFinal = false)
+        // ✅ Corrigido: 'order' agora é int
+        public async Task<FunnelStage> CreateStageAsync(string name, int order, bool isFinal = false)
         {
             var stage = new FunnelStage 
             { 
@@ -34,12 +34,12 @@ namespace Lead2Buy.API.Services
 
         public async Task AssignResponsibleAsync(Guid stageId, Guid userId)
         {
-            // desativar antigas
             var olds = await _db.StageResponsibilities
                 .Where(x => x.FunnelStageId == stageId && x.Active)
                 .ToListAsync();
 
-            foreach (var o in olds) o.Active = false;
+            foreach (var o in olds) 
+                o.Active = false;
 
             _db.StageResponsibilities.Add(new StageResponsibility
             {
@@ -58,7 +58,9 @@ namespace Lead2Buy.API.Services
                 .OrderByDescending(x => x.AssignedAt)
                 .FirstOrDefaultAsync();
 
-            if (resp == null) return null;
+            if (resp == null) 
+                return null;
+
             return await _db.Users.FindAsync(resp.UserId);
         }
     }

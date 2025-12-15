@@ -1,4 +1,3 @@
-// Services/IntegrationsService.cs
 using Lead2Buy.API.Data;
 using Lead2Buy.API.DTOs.N8N;
 using Lead2Buy.API.Models;
@@ -25,15 +24,19 @@ public class IntegrationsService : IIntegrationsService
 
         var contact = new Contact
         {
+            Id = Guid.NewGuid(),
             Name = req.Name.Trim(),
-            PhoneNumber = req.Phone.Trim()
+            Phone = req.Phone?.Trim(),
+            Email = null,
+            CreatedAt = DateTime.UtcNow,
+            UserId = Guid.Empty // sem usuário responsável ainda
         };
 
         _db.Contacts.Add(contact);
 
         _db.UserActivities.Add(new UserActivity
         {
-            UserId = Guid.Empty, // lead externo, sem usuário responsável ainda
+            UserId = Guid.Empty,
             ContactId = contact.Id,
             OccurredAt = DateTime.UtcNow,
             ActionType = "LeadImported",

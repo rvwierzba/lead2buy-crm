@@ -8,11 +8,11 @@ const apiClient = axios.create({
   }
 });
 
-// Request interceptor: adiciona token se existir
+// ✅ Intercepta requisições e adiciona token
 apiClient.interceptors.request.use(
   config => {
     const authStore = useAuthStore();
-    const token = authStore.token; // token é um ref; seu store já trata isso
+    const token = authStore.token;
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -21,7 +21,7 @@ apiClient.interceptors.request.use(
   error => Promise.reject(error)
 );
 
-// Response interceptor: trata erro 401
+// ✅ Intercepta respostas e trata 401
 apiClient.interceptors.response.use(
   response => response,
   error => {
@@ -35,7 +35,7 @@ apiClient.interceptors.response.use(
 );
 
 const apiService = {
-  // 🔐 Auth
+  // 🔐 AUTH
   register(userData) {
     return apiClient.post('/auth/register', userData);
   },
@@ -43,39 +43,41 @@ const apiService = {
     return apiClient.post('/auth/login', credentials);
   },
 
-  // 👥 Contacts
-  getContacts(search = '', status = '') {
-    return apiClient.get('/contacts', { params: { search, status } });
+  // 👥 LEADS (substitui Contacts)
+  getLeads(search = '', status = '') {
+    return apiClient.get('/leads', { params: { search, status } });
   },
-  getContactById(id) {
-    return apiClient.get(`/contacts/${id}`);
+  getLeadById(id) {
+    return apiClient.get(`/leads/${id}`);
   },
-  createContact(contactData) {
-    return apiClient.post('/contacts', contactData);
+  createLead(leadData) {
+    return apiClient.post('/leads', leadData);
   },
-  updateContact(id, contactData) {
-    return apiClient.put(`/contacts/${id}`, contactData);
+  updateLead(id, leadData) {
+    return apiClient.put(`/leads/${id}`, leadData);
   },
-  deleteContact(id) {
-    return apiClient.delete(`/contacts/${id}`);
+  deleteLead(id) {
+    return apiClient.delete(`/leads/${id}`);
   },
-  exportContacts() {
-    return apiClient.get('/contacts/export', { responseType: 'blob' });
+
+  // 📤 Importação / Exportação
+  exportLeads() {
+    return apiClient.get('/leads/export', { responseType: 'blob' });
   },
-  importContacts(file) {
+  importLeads(file) {
     const formData = new FormData();
     formData.append('file', file);
-    return apiClient.post('/contacts/import', formData, {
+    return apiClient.post('/leads/import', formData, {
       headers: { 'Content-Type': 'multipart/form-data' }
     });
   },
-  downloadImportTemplate() {
-    return apiClient.get('/contacts/import-template', { responseType: 'blob' });
+  downloadLeadImportTemplate() {
+    return apiClient.get('/leads/import-template', { responseType: 'blob' });
   },
 
-  // ✅ Tasks
-  getTasksForContact(contactId) {
-    return apiClient.get(`/tasks/contact/${contactId}`);
+  // ✅ TASKS (agora por Lead)
+  getTasksForLead(leadId) {
+    return apiClient.get(`/tasks/lead/${leadId}`);
   },
   createTask(taskData) {
     return apiClient.post('/tasks', taskData);
@@ -87,7 +89,20 @@ const apiService = {
     return apiClient.delete(`/tasks/${id}`);
   },
 
-  // 📊 Dashboard
+  // 🗣️ INTERACTIONS (novo)
+  getInteractionsForLead(leadId) {
+    return apiClient.get(`/interactions/lead/${leadId}`);
+  },
+  createInteraction(leadId, interactionData) {
+    return apiClient.post(`/interactions/lead/${leadId}`, interactionData);
+  },
+
+  // 📈 FUNIL (Funnel Stages)
+  getFunnelStages() {
+    return apiClient.get('/funnel-stages');
+  },
+
+  // 📊 DASHBOARD
   getDashboardStats() {
     return apiClient.get('/dashboard/statistics');
   },
@@ -97,14 +112,14 @@ const apiService = {
   getPerformanceBySource() {
     return apiClient.get('/dashboard/performance-by-source');
   },
-  getRecentContacts() {
-    return apiClient.get('/dashboard/recent-contacts');
+  getRecentLeads() {
+    return apiClient.get('/dashboard/recent-leads');
   },
   getUpcomingTasks() {
     return apiClient.get('/dashboard/upcoming-tasks');
   },
 
-  // 🤖 Chatbot
+  // 🤖 CHATBOT
   converseWithChatbot(prompt) {
     return apiClient.post('/chatbot/converse', { prompt });
   },
@@ -118,7 +133,7 @@ const apiService = {
     });
   },
 
-  // 🌐 Network
+  // 🌐 NETWORK
   getNetworkContacts() {
     return apiClient.get('/network');
   },
@@ -132,12 +147,12 @@ const apiService = {
     return apiClient.delete(`/network/${id}`);
   },
 
-  // 💡 Insights
+  // 💡 INSIGHTS
   getInsightsOverview(days = 30) {
     return apiClient.get(`/insights/overview?days=${days}`);
   },
 
-  // ⚙️ User Preferences
+  // ⚙️ USER PREFERENCES
   getUserPreferences(userId) {
     return apiClient.get(`/userpreferences/${userId}`);
   },
@@ -145,7 +160,7 @@ const apiService = {
     return apiClient.post('/userpreferences', preferences);
   },
 
-  // 🔥 Admin / Dashboard avançado
+  // 🔥 ADMIN
   getAdminDashboardStats() {
     return apiClient.get('/dashboard/admin-statistics');
   },
@@ -162,16 +177,13 @@ const apiService = {
     return apiClient.get('/reports/conversion-indicators');
   },
 
-  // 👤 Usuários (Admin)
-  // Lista todos os usuários (apenas Admin)
+  // 👤 USERS (Admin)
   getUsers() {
     return apiClient.get('/user');
   },
-  // Deleta usuário (apenas Admin)
   deleteUser(id) {
     return apiClient.delete(`/user/${id}`);
   },
-  // Cria um novo administrador (apenas Admin)
   createAdmin(data) {
     return apiClient.post('/user/create-admin', data);
   }

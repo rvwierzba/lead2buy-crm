@@ -2,7 +2,6 @@ using Lead2Buy.API.Data;
 using Lead2Buy.API.DTOs.Funnel;
 using Lead2Buy.API.Models;
 using Microsoft.EntityFrameworkCore;
-using System; // necessário para Guid
 
 namespace Lead2Buy.API.Services
 {
@@ -21,7 +20,7 @@ namespace Lead2Buy.API.Services
                 .OrderBy(fs => fs.Order)
                 .Select(fs => new FunnelStageDto
                 {
-                    Id = fs.Id,   // Guid
+                    Id = fs.Id,
                     Name = fs.Name,
                     Order = fs.Order
                 })

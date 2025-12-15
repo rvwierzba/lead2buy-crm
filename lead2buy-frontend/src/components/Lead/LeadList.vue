@@ -1,11 +1,12 @@
 <template>
-  <div class="contact-list">
+  <div class="lead-list">
 
-    <table class="contact-table">
+    <table class="lead-table">
       <thead>
         <tr>
           <th>Nome</th>
           <th>Email</th>
+          <th>Telefone</th>
           <th>Status</th>
           <th class="actions-col">Ações</th>
         </tr>
@@ -13,39 +14,41 @@
 
       <tbody>
         <tr
-          v-for="contact in contacts"
-          :key="contact.id"
-          class="contact-row"
+          v-for="lead in leads"
+          :key="lead.id"
+          class="lead-row"
         >
-          <td>{{ contact.name }}</td>
-          <td>{{ contact.email || "—" }}</td>
+          <td>{{ lead.name }}</td>
+          <td>{{ lead.email || "—" }}</td>
+          <td>{{ lead.phone || "—" }}</td>
+
           <td>
-            <span class="status-tag" :class="contact.status.toLowerCase()">
-              {{ contact.status }}
+            <span class="status-tag" :class="lead.status?.toLowerCase()">
+              {{ lead.status || "—" }}
             </span>
           </td>
 
           <td class="actions">
             <button
               class="btn edit-btn"
-              @click="$emit('open-edit-modal', contact)"
+              @click="$emit('open-edit-modal', lead)"
             >
               ✏️ Editar
             </button>
 
             <button
               class="btn delete-btn"
-              @click="$emit('contact-deleted', contact.id)"
+              @click="$emit('lead-deleted', lead.id)"
             >
               🗑️ Excluir
             </button>
           </td>
         </tr>
 
-        <!-- ✅ Caso não haja contatos -->
-        <tr v-if="contacts.length === 0">
-          <td colspan="4" class="empty-state">
-            Nenhum contato encontrado.
+        <!-- ✅ Caso não haja leads -->
+        <tr v-if="leads.length === 0">
+          <td colspan="5" class="empty-state">
+            Nenhum lead encontrado.
           </td>
         </tr>
       </tbody>
@@ -56,22 +59,22 @@
 
 <script setup>
 defineProps({
-  contacts: {
+  leads: {
     type: Array,
     required: true
   }
 });
 
-defineEmits(["contact-deleted", "open-edit-modal"]);
+defineEmits(["lead-deleted", "open-edit-modal"]);
 </script>
 
 <style scoped>
-.contact-list {
+.lead-list {
   width: 100%;
   overflow-x: auto;
 }
 
-.contact-table {
+.lead-table {
   width: 100%;
   border-collapse: collapse;
   background: var(--ui-bg);
@@ -79,15 +82,15 @@ defineEmits(["contact-deleted", "open-edit-modal"]);
   overflow: hidden;
 }
 
-.contact-table th,
-.contact-table td {
+.lead-table th,
+.lead-table td {
   padding: 12px 14px;
   border-bottom: 1px solid var(--ui-border);
   text-align: left;
   color: var(--text-color);
 }
 
-.contact-table th {
+.lead-table th {
   background-color: var(--bg-color);
   font-weight: 700;
 }
@@ -96,7 +99,7 @@ defineEmits(["contact-deleted", "open-edit-modal"]);
   width: 160px;
 }
 
-.contact-row:hover {
+.lead-row:hover {
   background-color: var(--color-background-soft);
 }
 

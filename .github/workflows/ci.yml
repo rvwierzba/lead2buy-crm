@@ -9,6 +9,22 @@ on:
 jobs:
   backend:
     runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: lead2buy_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=5
+
     steps:
       - name: Checkout código
         uses: actions/checkout@v4
@@ -24,7 +40,14 @@ jobs:
       - name: Build
         run: dotnet build --configuration Release --no-restore
 
+      - name: Aplicar migrations
+        env:
+          ConnectionStrings__DefaultConnection: "Host=localhost;Port=5432;Database=lead2buy_db;Username=postgres;Password=postgres"
+        run: dotnet ef database update
+
       - name: Testes
+        env:
+          ConnectionStrings__DefaultConnection: "Host=localhost;Port=5432;Database=lead2buy_db;Username=postgres;Password=postgres"
         run: dotnet test --configuration Release --no-build
 
   frontend:
@@ -32,6 +55,7 @@ jobs:
     defaults:
       run:
         working-directory: ./lead2buy-frontend
+
     steps:
       - name: Checkout código
         uses: actions/checkout@v4

@@ -7,7 +7,7 @@ services:
     container_name: lead2buy-db
     restart: always
     env_file:
-      - ./Lead2Buy.API/.env
+      - ./.env
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}

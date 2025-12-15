@@ -11,6 +11,6 @@ namespace Lead2Buy.API.DTOs.Interaction
         public string Type { get; set; } = string.Empty; // Ex: "Ligação", "E-mail"
 
         [Required]
-        public string Notes { get; set; } = string.Empty;
+        public string? Notes { get; set; } 
     }
 }
