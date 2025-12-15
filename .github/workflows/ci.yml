@@ -34,10 +34,14 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
+      # ✅ Restaurar dependências (na pasta correta)
       - name: Restaurar dependências
+        working-directory: ./Lead2Buy.API
         run: dotnet restore
 
+      # ✅ Build (na pasta correta)
       - name: Build
+        working-directory: ./Lead2Buy.API
         run: dotnet build --configuration Release --no-restore
 
       # ✅ Instala o EF Core CLI
@@ -48,13 +52,16 @@ jobs:
       - name: Add .NET tools to PATH
         run: echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
 
-      # ✅ Agora sim, aplica as migrations
+      # ✅ Aplica migrations (na pasta correta)
       - name: Aplicar migrations
+        working-directory: ./Lead2Buy.API
         env:
           ConnectionStrings__DefaultConnection: "Host=localhost;Port=5432;Database=lead2buy_db;Username=postgres;Password=postgres"
         run: dotnet ef database update
 
+      # ✅ Testes (na pasta correta)
       - name: Testes
+        working-directory: ./Lead2Buy.API
         env:
           ConnectionStrings__DefaultConnection: "Host=localhost;Port=5432;Database=lead2buy_db;Username=postgres;Password=postgres"
         run: dotnet test --configuration Release --no-build
