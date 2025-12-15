@@ -40,6 +40,15 @@ jobs:
       - name: Build
         run: dotnet build --configuration Release --no-restore
 
+      # ✅ Instala o EF Core CLI
+      - name: Install EF Core CLI
+        run: dotnet tool install --global dotnet-ef
+
+      # ✅ Adiciona o caminho das ferramentas ao PATH
+      - name: Add .NET tools to PATH
+        run: echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
+
+      # ✅ Agora sim, aplica as migrations
       - name: Aplicar migrations
         env:
           ConnectionStrings__DefaultConnection: "Host=localhost;Port=5432;Database=lead2buy_db;Username=postgres;Password=postgres"
