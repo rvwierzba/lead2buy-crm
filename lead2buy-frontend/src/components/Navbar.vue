@@ -18,12 +18,11 @@
         </li>
 
         <li class="nav-item">
-          <router-link to="/contacts" class="nav-link" exact-active-class="active">
+          <router-link to="/contatos" class="nav-link" exact-active-class="active">
             <i class="fas fa-users"></i>
             <span>Contatos</span>
           </router-link>
         </li>
-      
 
         <li class="nav-item">
           <router-link to="/funil" class="nav-link" exact-active-class="active">
