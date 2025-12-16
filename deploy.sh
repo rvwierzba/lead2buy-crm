@@ -65,7 +65,8 @@ docker-compose up -d --build --force-recreate >> $LOGFILE 2>&1
 echo "🌐 Testando API..."
 sleep 5
 
-if curl -sk https://crm.rvwtech.com.br/api/health | grep -q "Healthy"; then
+# ✅ Testa direto no container, sem NGINX
+if curl -s http://lead2buy-api:8080/health | grep -q "Healthy"; then
   echo "✅ API OK!"
 else
   echo "⚠️ API não respondeu como esperado. Verifique o log."
