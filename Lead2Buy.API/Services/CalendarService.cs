@@ -1,4 +1,3 @@
-// Services/CalendarService.cs
 using Lead2Buy.API.Data;
 using Lead2Buy.API.Models;
 using Microsoft.EntityFrameworkCore;
@@ -18,7 +17,7 @@ public class CalendarService : ICalendarService
     {
         var tasks = await _db.CrmTasks
             .Where(t => t.UserId == userId && t.DueDate >= from && t.DueDate <= to)
-            .Include(t => t.Contact)
+            .Include(t => t.Lead)   // ✅ ALTERADO
             .OrderBy(t => t.DueDate)
             .Select(t => new
             {
@@ -28,8 +27,8 @@ public class CalendarService : ICalendarService
                 start = t.DueDate,
                 end = t.DueDate,
                 isCompleted = t.IsCompleted,
-                contactId = t.ContactId,
-                contactName = t.Contact != null ? t.Contact.Name : null
+                leadId = t.LeadId,   // ✅ ALTERADO
+                leadName = t.Lead != null ? t.Lead.Name : null  // ✅ ALTERADO
             })
             .ToListAsync();
 
@@ -38,7 +37,7 @@ public class CalendarService : ICalendarService
 
     public async Task<CrmTask> CreateTaskAsync(CrmTask task)
     {
-        task.Id = Guid.Empty; // Postgres gera via gen_random_uuid()
+        task.Id = Guid.Empty; 
         task.CreatedAt = DateTime.UtcNow;
 
         _db.CrmTasks.Add(task);
@@ -57,7 +56,7 @@ public class CalendarService : ICalendarService
         _db.UserActivities.Add(new UserActivity
         {
             UserId = task.UserId,
-            ContactId = task.ContactId,
+            LeadId = task.LeadId,   // ✅ ALTERADO
             OccurredAt = DateTime.UtcNow,
             ActionType = "TaskCompleted",
             Details = task.Title

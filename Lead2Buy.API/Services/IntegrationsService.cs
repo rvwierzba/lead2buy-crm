@@ -2,6 +2,7 @@ using Lead2Buy.API.Data;
 using Lead2Buy.API.DTOs.N8N;
 using Lead2Buy.API.Models;
 using Microsoft.EntityFrameworkCore;
+using System;
 
 namespace Lead2Buy.API.Services;
 
@@ -22,28 +23,28 @@ public class IntegrationsService : IIntegrationsService
         if (string.IsNullOrWhiteSpace(validKey) || apiKeyHeader != validKey)
             return null;
 
-        var contact = new Contact
+        var lead = new Lead
         {
             Id = Guid.NewGuid(),
-            Name = req.Name.Trim(),
+            Name = req.Name?.Trim() ?? string.Empty,
             Phone = req.Phone?.Trim(),
             Email = null,
-            CreatedAt = DateTime.UtcNow,
-            UserId = Guid.Empty // sem usuário responsável ainda
+            Source = req.Source,
+            CreatedAt = DateTime.UtcNow
         };
 
-        _db.Contacts.Add(contact);
+        _db.Leads.Add(lead);
 
         _db.UserActivities.Add(new UserActivity
         {
             UserId = Guid.Empty,
-            ContactId = contact.Id,
+            LeadId = lead.Id,
             OccurredAt = DateTime.UtcNow,
             ActionType = "LeadImported",
             Details = $"Imported from {req.Source} (Interest: {req.Interest})"
         });
 
         await _db.SaveChangesAsync();
-        return contact.Id;
+        return lead.Id;
     }
 }

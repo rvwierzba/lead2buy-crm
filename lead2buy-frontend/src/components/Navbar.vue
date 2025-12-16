@@ -18,9 +18,9 @@
         </li>
 
         <li class="nav-item">
-          <router-link to="/contatos" class="nav-link" exact-active-class="active">
+          <router-link to="/leads" class="nav-link" exact-active-class="active">
             <i class="fas fa-users"></i>
-            <span>Contatos</span>
+            <span>Leads</span>
           </router-link>
         </li>
 
@@ -34,7 +34,7 @@
         <li class="nav-item">
           <router-link to="/network" class="nav-link" exact-active-class="active">
             <i class="fas fa-network-wired"></i>
-            <span>Network</span>
+            <span>Contatos estratégicos</span>
           </router-link>
         </li>
 

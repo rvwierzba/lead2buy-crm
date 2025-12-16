@@ -15,7 +15,8 @@ namespace Lead2Buy.API.DTOs.Task
         [Required]
         public DateTime DueDate { get; set; }
 
+        // ✅ Agora a tarefa é vinculada a um LEAD
         [Required]
-        public Guid ContactId { get; set; } = new Guid();
+        public Guid LeadId { get; set; } = Guid.Empty;
     }
 }

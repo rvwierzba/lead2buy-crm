@@ -16,5 +16,7 @@ namespace Lead2Buy.API.DTOs.Task
         public DateTime DueDate { get; set; }
 
         public bool IsCompleted { get; set; }
+        
+        public string LeadName { get; set; } = "Sem lead";
     }
 }

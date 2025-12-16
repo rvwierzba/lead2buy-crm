@@ -8,7 +8,7 @@ namespace Lead2Buy.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize] // todos os endpoints exigem autenticação
+    [Authorize]
     public class DashboardController : ControllerBase
     {
         private readonly IDashboardService _service;
@@ -18,9 +18,7 @@ namespace Lead2Buy.API.Controllers
             _service = service;
         }
 
-        /// <summary>
-        /// Estatísticas gerais do dashboard (total de leads, oportunidades, tarefas etc.)
-        /// </summary>
+        // ✅ Estatísticas gerais
         [HttpGet("statistics")]
         public async Task<ActionResult<DashboardStatsDto>> GetStatistics()
         {
@@ -28,9 +26,7 @@ namespace Lead2Buy.API.Controllers
             return Ok(stats);
         }
 
-        /// <summary>
-        /// Evolução de leads ao longo do tempo
-        /// </summary>
+        // ✅ Evolução de LEADS ao longo do tempo
         [HttpGet("leads-over-time")]
         public async Task<ActionResult<List<LeadsOverTimeDto>>> GetLeadsOverTime()
         {
@@ -38,9 +34,7 @@ namespace Lead2Buy.API.Controllers
             return Ok(result);
         }
 
-        /// <summary>
-        /// Performance por fonte de origem (Instagram, Google Ads, etc.)
-        /// </summary>
+        // ✅ Performance por fonte de LEADS
         [HttpGet("performance-by-source")]
         public async Task<ActionResult<List<PerformanceBySourceDto>>> GetPerformanceBySource()
         {
@@ -48,19 +42,15 @@ namespace Lead2Buy.API.Controllers
             return Ok(performance);
         }
 
-        /// <summary>
-        /// Contatos recentes
-        /// </summary>
-        [HttpGet("recent-contacts")]
-        public async Task<ActionResult<List<RecentContactDto>>> GetRecentContacts()
+        // ✅ LEADS recentes (CORRIGIDO)
+        [HttpGet("recent-leads")]
+        public async Task<ActionResult<List<RecentLeadDto>>> GetRecentLeads()
         {
-            var recentContacts = await _service.GetRecentContactsAsync();
-            return Ok(recentContacts);
+            var recentLeads = await _service.GetRecentLeadsAsync();
+            return Ok(recentLeads);
         }
 
-        /// <summary>
-        /// Tarefas futuras
-        /// </summary>
+        // ✅ Tarefas futuras
         [HttpGet("upcoming-tasks")]
         public async Task<ActionResult<List<UpcomingTaskDto>>> GetUpcomingTasks()
         {
@@ -68,9 +58,7 @@ namespace Lead2Buy.API.Controllers
             return Ok(upcomingTasks);
         }
 
-        /// <summary>
-        /// Estatísticas administrativas (somente Admin)
-        /// </summary>
+        // ✅ Estatísticas administrativas
         [HttpGet("admin-statistics")]
         [Authorize(Roles = "Admin")]
         public async Task<ActionResult<object>> GetAdminStatistics()

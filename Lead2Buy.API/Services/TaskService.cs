@@ -11,13 +11,13 @@ namespace Lead2Buy.API.Services
 
         public TaskService(AppDbContext db) => _db = db;
 
-        // Retorna todas as tarefas (com filtros opcionais)
-        public async Task<List<CrmTask>> GetTasksAsync(Guid? contactId = null, string? status = null)
+        // ✅ Agora filtra por LeadId
+        public async Task<List<CrmTask>> GetTasksAsync(Guid? leadId = null, string? status = null)
         {
             var query = _db.CrmTasks.AsQueryable();
 
-            if (contactId.HasValue)
-                query = query.Where(t => t.ContactId == contactId.Value);
+            if (leadId.HasValue)
+                query = query.Where(t => t.LeadId == leadId.Value);
 
             if (!string.IsNullOrWhiteSpace(status))
                 query = query.Where(t => t.Status == status);
@@ -25,13 +25,12 @@ namespace Lead2Buy.API.Services
             return await query.OrderByDescending(t => t.DueDate).ToListAsync();
         }
 
-        // Busca tarefa por ID
         public async Task<CrmTask?> GetTaskByIdAsync(Guid id)
         {
             return await _db.CrmTasks.FirstOrDefaultAsync(t => t.Id == id);
         }
 
-        // Cria nova tarefa
+        // ✅ Agora cria tarefa vinculada a LEAD
         public async Task<CrmTask> CreateTaskAsync(CreateTaskDto dto)
         {
             var task = new CrmTask
@@ -41,7 +40,7 @@ namespace Lead2Buy.API.Services
                 Description = dto.Description ?? string.Empty,
                 Status = dto.Status ?? "Pending",
                 DueDate = dto.DueDate,
-                ContactId = dto.ContactId,
+                LeadId = dto.LeadId,   // ✅ ALTERADO
                 CreatedAt = DateTime.UtcNow,
                 IsCompleted = false
             };
@@ -51,7 +50,6 @@ namespace Lead2Buy.API.Services
             return task;
         }
 
-        // Atualiza tarefa existente
         public async Task<CrmTask?> UpdateTaskAsync(Guid id, UpdateTaskDto dto)
         {
             var task = await _db.CrmTasks.FindAsync(id);
@@ -67,7 +65,6 @@ namespace Lead2Buy.API.Services
             return task;
         }
 
-        // Deleta tarefa
         public async Task<bool> DeleteTaskAsync(Guid id)
         {
             var task = await _db.CrmTasks.FindAsync(id);

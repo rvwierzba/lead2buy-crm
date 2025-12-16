@@ -148,9 +148,6 @@ namespace Lead2Buy.API.Migrations
                         .HasColumnType("uuid")
                         .HasDefaultValueSql("gen_random_uuid()");
 
-                    b.Property<Guid>("ContactId")
-                        .HasColumnType("uuid");
-
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -163,7 +160,7 @@ namespace Lead2Buy.API.Migrations
                     b.Property<bool>("IsCompleted")
                         .HasColumnType("boolean");
 
-                    b.Property<Guid?>("LeadId")
+                    b.Property<Guid>("LeadId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("Status")
@@ -179,8 +176,6 @@ namespace Lead2Buy.API.Migrations
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("ContactId");
 
                     b.HasIndex("LeadId");
 
@@ -443,12 +438,12 @@ namespace Lead2Buy.API.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
-                    b.Property<Guid>("ContactId")
-                        .HasColumnType("uuid");
-
                     b.Property<string>("Details")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
+
+                    b.Property<Guid>("LeadId")
+                        .HasColumnType("uuid");
 
                     b.Property<DateTime>("OccurredAt")
                         .HasColumnType("timestamp with time zone");
@@ -458,7 +453,7 @@ namespace Lead2Buy.API.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ContactId");
+                    b.HasIndex("LeadId");
 
                     b.HasIndex("UserId");
 
@@ -503,15 +498,11 @@ namespace Lead2Buy.API.Migrations
 
             modelBuilder.Entity("Lead2Buy.API.Models.CrmTask", b =>
                 {
-                    b.HasOne("Lead2Buy.API.Models.Contact", "Contact")
-                        .WithMany()
-                        .HasForeignKey("ContactId")
+                    b.HasOne("Lead2Buy.API.Models.Lead", "Lead")
+                        .WithMany("Tasks")
+                        .HasForeignKey("LeadId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.HasOne("Lead2Buy.API.Models.Lead", null)
-                        .WithMany("Tasks")
-                        .HasForeignKey("LeadId");
 
                     b.HasOne("Lead2Buy.API.Models.User", "User")
                         .WithMany("Tasks")
@@ -519,7 +510,7 @@ namespace Lead2Buy.API.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Contact");
+                    b.Navigation("Lead");
 
                     b.Navigation("User");
                 });
@@ -585,9 +576,9 @@ namespace Lead2Buy.API.Migrations
 
             modelBuilder.Entity("Lead2Buy.API.Models.UserActivity", b =>
                 {
-                    b.HasOne("Lead2Buy.API.Models.Contact", "Contact")
+                    b.HasOne("Lead2Buy.API.Models.Lead", "Lead")
                         .WithMany()
-                        .HasForeignKey("ContactId")
+                        .HasForeignKey("LeadId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -597,7 +588,7 @@ namespace Lead2Buy.API.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Contact");
+                    b.Navigation("Lead");
 
                     b.Navigation("User");
                 });

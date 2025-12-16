@@ -2,7 +2,6 @@ using Lead2Buy.API.Data;
 using Lead2Buy.API.DTOs.Dashboard;
 using Microsoft.EntityFrameworkCore;
 using System.Globalization;
-using System;
 
 namespace Lead2Buy.API.Services
 {
@@ -42,9 +41,9 @@ namespace Lead2Buy.API.Services
                     .CountAsync();
             }
 
-            var newContactsThisMonth = await _db.Contacts
-                .Where(c => c.CreatedAt.Month == DateTime.UtcNow.Month &&
-                            c.CreatedAt.Year == DateTime.UtcNow.Year)
+            var newLeadsThisMonth = await _db.Leads
+                .Where(l => l.CreatedAt.Month == DateTime.UtcNow.Month &&
+                            l.CreatedAt.Year == DateTime.UtcNow.Year)
                 .CountAsync();
 
             var pendingTasks = await _db.CrmTasks
@@ -62,11 +61,11 @@ namespace Lead2Buy.API.Services
                 ConvertedLeads = convertedLeads,
                 ConversionRate = Math.Round(conversionRate, 2),
                 PendingTasks = pendingTasks,
-                NewContactsThisMonth = newContactsThisMonth
+                NewLeadsThisMonth = newLeadsThisMonth
             };
         }
 
-        // ✅ Leads criados ao longo do tempo
+        // ✅ Leads criados ao longo do tempo (últimos 6 meses)
         public async Task<List<LeadsOverTimeDto>> GetLeadsOverTimeAsync()
         {
             var sixMonthsAgo = DateTime.UtcNow.AddMonths(-6);
@@ -100,27 +99,28 @@ namespace Lead2Buy.API.Services
                 .ToListAsync();
         }
 
-        // ✅ Contatos recentes (aqui sim usa CONTACTS)
-        public async Task<List<RecentContactDto>> GetRecentContactsAsync()
+        // ✅ LEADS recentes
+        public async Task<List<RecentLeadDto>> GetRecentLeadsAsync()
         {
-            return await _db.Contacts
-                .OrderByDescending(c => c.CreatedAt)
+            return await _db.Leads
+                .OrderByDescending(l => l.CreatedAt)
                 .Take(5)
-                .Select(c => new RecentContactDto
+                .Select(l => new RecentLeadDto
                 {
-                    Id = c.Id,
-                    Name = c.Name,
-                    Email = c.Email ?? "",
-                    CreatedAt = c.CreatedAt
+                    Id = l.Id,
+                    Name = l.Name,
+                    Email = l.Email ?? "",
+                    CreatedAt = l.CreatedAt,
+                    Source = l.Source ?? ""
                 })
                 .ToListAsync();
         }
 
-        // ✅ Próximas tarefas (continua igual)
+        // ✅ Próximas tarefas (baseado em LEADS)
         public async Task<List<UpcomingTaskDto>> GetUpcomingTasksAsync()
         {
             return await _db.CrmTasks
-                .Include(t => t.Contact)
+                .Include(t => t.Lead)
                 .Where(t => !t.IsCompleted)
                 .OrderBy(t => t.DueDate)
                 .Take(5)
@@ -128,8 +128,10 @@ namespace Lead2Buy.API.Services
                 {
                     Id = t.Id,
                     Title = t.Title,
+                    Description = t.Description,
+                    Status = t.Status,
                     DueDate = t.DueDate,
-                    ContactName = t.Contact != null ? t.Contact.Name : "Sem contato"
+                    LeadName = t.Lead != null ? t.Lead.Name : "Sem lead"
                 })
                 .ToListAsync();
         }

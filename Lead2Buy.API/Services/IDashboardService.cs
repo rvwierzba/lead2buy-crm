@@ -7,7 +7,7 @@ public interface IDashboardService
     Task<DashboardStatsDto> GetStatisticsAsync();
     Task<List<LeadsOverTimeDto>> GetLeadsOverTimeAsync();
     Task<List<PerformanceBySourceDto>> GetPerformanceBySourceAsync();
-    Task<List<RecentContactDto>> GetRecentContactsAsync();
+    Task<List<RecentLeadDto>> GetRecentLeadsAsync();
     Task<List<UpcomingTaskDto>> GetUpcomingTasksAsync();
 
     /// <summary>

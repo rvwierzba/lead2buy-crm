@@ -1,4 +1,5 @@
 using System;
+
 namespace Lead2Buy.API.DTOs.Dashboard
 {
     /// <summary>
@@ -21,7 +22,7 @@ namespace Lead2Buy.API.DTOs.Dashboard
         /// <summary>Tarefas pendentes.</summary>
         public int PendingTasks { get; set; }
 
-        /// <summary>Novos contatos criados neste mês.</summary>
-        public int NewContactsThisMonth { get; set; }
+        /// <summary>Novos leads criados neste mês.</summary>
+        public int NewLeadsThisMonth { get; set; }
     }
 }
