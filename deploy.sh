@@ -47,7 +47,7 @@ echo "🧹 Derrubando containers antigos..."
 docker-compose down --remove-orphans >> $LOGFILE 2>&1 || true
 
 ###############################################
-# 5. RECRIAR BANCO E MIGRATIONS
+# 5. Limpeza de bin/obj e migrations
 ###############################################
 echo "🧨 Limpando migrations antigas..."
 rm -rf Lead2Buy.API/Migrations >> $LOGFILE 2>&1
@@ -56,35 +56,39 @@ echo "🧨 Limpando bin/obj..."
 find . -type d -name "bin" -exec rm -rf {} + >> $LOGFILE 2>&1
 find . -type d -name "obj" -exec rm -rf {} + >> $LOGFILE 2>&1
 
+###############################################
+# 6. Recriar migrations
+###############################################
 echo "🛠️ Gerando migration inicial..."
 cd Lead2Buy.API || exit 1
 dotnet ef migrations add Initial >> ../$LOGFILE 2>&1
 
-echo "📦 Aplicando migrations no banco..."
-dotnet ef database update >> ../$LOGFILE 2>&1
-
+###############################################
+# 7. NÃO aplicar migrations aqui
+#    O start.sh inteligente fará isso
+###############################################
 cd ..
 
 ###############################################
-# 6. Esperar build do frontend terminar
+# 8. Esperar build do frontend terminar
 ###############################################
 echo "⏳ Aguardando build do frontend terminar..."
 wait $FRONT_PID
 echo "✅ Build do frontend concluído."
 
 ###############################################
-# 7. Subir containers novos
+# 9. Subir containers novos
 ###############################################
 echo "⬆️ Subindo containers..."
 docker-compose up -d --build --force-recreate >> $LOGFILE 2>&1
 
 ###############################################
-# 8. Testar API
+# 10. Testar API
 ###############################################
 echo "🌐 Testando API..."
 sleep 5
 
-if curl -s http://lead2buy-api:8080/health | grep -q "Healthy"; then
+if curl -s https://crm.rvwtech.com.br/api/health | grep -q "Healthy"; then
   echo "✅ API OK!"
 else
   echo "⚠️ API não respondeu como esperado. Verifique o log."

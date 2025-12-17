@@ -10,7 +10,6 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using StackExchange.Redis;
 
-
 // Se estiver rodando via EF CLI, NÃO carregue o .env
 var isEfCli = AppDomain.CurrentDomain.FriendlyName == "ef";
 if (isEfCli)
@@ -20,20 +19,16 @@ if (isEfCli)
     Environment.SetEnvironmentVariable("JWT_KEY", "dummy-key");
     Environment.SetEnvironmentVariable("JWT_ISSUER", "dummy");
     Environment.SetEnvironmentVariable("JWT_AUDIENCE", "dummy");
-}else{
-    
-    // ------------------------------------------------------
+}
+else
+{
     // ✅ Carrega variáveis de ambiente (.env) se existir
-    // ------------------------------------------------------
     Env.Load();
 }
 
-
 var builder = WebApplication.CreateBuilder(args);
 
-// ------------------------------------------------------
 // ✅ CONFIGURAÇÃO DO BANCO (Postgres)
-// ------------------------------------------------------
 var envDbConnection = Environment.GetEnvironmentVariable("DB_CONNECTION");
 
 var connectionString =
@@ -51,9 +46,7 @@ if (string.IsNullOrWhiteSpace(connectionString))
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(connectionString));
 
-// ------------------------------------------------------
 // ✅ CONFIGURAÇÃO DO REDIS
-// ------------------------------------------------------
 builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
 {
     var redisEnv = Environment.GetEnvironmentVariable("REDIS_CONNECTION");
@@ -64,9 +57,7 @@ builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
     return ConnectionMultiplexer.Connect(redisConfig);
 });
 
-// ------------------------------------------------------
 // ✅ REGISTRO DE SERVIÇOS
-// ------------------------------------------------------
 builder.Services.AddSignalR();
 builder.Services.AddHttpClient();
 builder.Services.AddHttpClient("OllamaClient", client =>
@@ -95,18 +86,14 @@ builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ICampaignService, CampaignService>();
 builder.Services.AddScoped<ILeadImportService, LeadImportService>();
 
-// ------------------------------------------------------
 // ✅ CONTROLLERS + JSON
-// ------------------------------------------------------
 builder.Services.AddControllers()
     .AddJsonOptions(opts =>
     {
-        // Configurações adicionais se necessário
+        // Config extras se precisar
     });
 
-// ------------------------------------------------------
 // ✅ CORS
-// ------------------------------------------------------
 builder.Services.AddCors(opts =>
 {
     opts.AddPolicy("Default", policy =>
@@ -118,9 +105,7 @@ builder.Services.AddCors(opts =>
     });
 });
 
-// ------------------------------------------------------
 // ✅ AUTENTICAÇÃO JWT
-// ------------------------------------------------------
 var jwtSecret = Environment.GetEnvironmentVariable("JWT_KEY")
     ?? throw new InvalidOperationException("JWT_KEY não configurada.");
 
@@ -158,7 +143,6 @@ builder.Services
             NameClaimType = ClaimTypes.Name
         };
 
-        // JWT via query para WebSockets/SignalR
         options.Events = new JwtBearerEvents
         {
             OnMessageReceived = context =>
@@ -184,9 +168,7 @@ builder.Services.AddAuthorization(options =>
             ctx.User.IsInRole("Admin") || ctx.User.IsInRole("admin")));
 });
 
-// ------------------------------------------------------
 // ✅ SWAGGER
-// ------------------------------------------------------
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
@@ -219,23 +201,10 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
-// ------------------------------------------------------
 // ✅ BUILD DO APP
-// ------------------------------------------------------
 var app = builder.Build();
 
-// ------------------------------------------------------
-// ✅ AUTO‑MIGRATE (NUNCA APAGA DADOS)
-// ------------------------------------------------------
-using (var scope = app.Services.CreateScope())
-{
-    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    db.Database.Migrate(); // ✅ garante que o schema está atualizado
-}
-
-// ------------------------------------------------------
 // ✅ PIPELINE HTTP
-// ------------------------------------------------------
 if (app.Environment.IsDevelopment())
 {
     app.UseDeveloperExceptionPage();
@@ -259,9 +228,7 @@ app.MapGet("/api/health", () => Results.Ok(new
     time = DateTime.UtcNow
 }));
 
-// ------------------------------------------------------
 // ✅ RUN
-// ------------------------------------------------------
 app.Urls.Clear();
 app.Urls.Add("http://0.0.0.0:8080");
 
