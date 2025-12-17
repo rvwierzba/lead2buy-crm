@@ -47,25 +47,43 @@ echo "🧹 Derrubando containers antigos..."
 docker-compose down --remove-orphans >> $LOGFILE 2>&1 || true
 
 ###############################################
-# 5. Esperar build do frontend terminar
+# 5. RECRIAR BANCO E MIGRATIONS
+###############################################
+echo "🧨 Limpando migrations antigas..."
+rm -rf Lead2Buy.API/Migrations >> $LOGFILE 2>&1
+
+echo "🧨 Limpando bin/obj..."
+find . -type d -name "bin" -exec rm -rf {} + >> $LOGFILE 2>&1
+find . -type d -name "obj" -exec rm -rf {} + >> $LOGFILE 2>&1
+
+echo "🛠️ Gerando migration inicial..."
+cd Lead2Buy.API || exit 1
+dotnet ef migrations add Initial >> ../$LOGFILE 2>&1
+
+echo "📦 Aplicando migrations no banco..."
+dotnet ef database update >> ../$LOGFILE 2>&1
+
+cd ..
+
+###############################################
+# 6. Esperar build do frontend terminar
 ###############################################
 echo "⏳ Aguardando build do frontend terminar..."
 wait $FRONT_PID
 echo "✅ Build do frontend concluído."
 
 ###############################################
-# 6. Subir containers novos
+# 7. Subir containers novos
 ###############################################
 echo "⬆️ Subindo containers..."
 docker-compose up -d --build --force-recreate >> $LOGFILE 2>&1
 
 ###############################################
-# 7. Testar API
+# 8. Testar API
 ###############################################
 echo "🌐 Testando API..."
 sleep 5
 
-# ✅ Testa direto no container, sem NGINX
 if curl -s http://lead2buy-api:8080/health | grep -q "Healthy"; then
   echo "✅ API OK!"
 else
