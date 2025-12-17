@@ -2,53 +2,70 @@
   <div class="modal-overlay" @click.self="$emit('close')">
     <div class="modal-content">
       <h3>{{ isEditMode ? 'Editar Contato' : 'Adicionar Contato' }}</h3>
+
       <form @submit.prevent="submitForm">
+        
         <div class="form-group">
           <label for="name">Nome</label>
           <input type="text" id="name" v-model="form.name" required>
         </div>
+
         <div class="form-group">
           <label for="email">Email</label>
           <input type="email" id="email" v-model="form.email">
         </div>
+
         <div class="form-group">
-          <label for="phoneNumber">Telefone</label>
-          <input type="tel" id="phoneNumber" v-model="form.phoneNumber">
+          <label for="phone">Telefone</label>
+          <input type="tel" id="phone" v-model="form.phone">
         </div>
+
         <div class="form-group">
-          <label for="whatsAppNumber">WhatsApp</label>
-          <input type="tel" id="whatsAppNumber" v-model="form.whatsAppNumber">
+          <label for="whatsapp">WhatsApp</label>
+          <input type="tel" id="whatsapp" v-model="form.whatsapp">
         </div>
+
         <div class="form-group">
-          <label for="linkedInUrl">LinkedIn</label>
-          <input type="url" id="linkedInUrl" v-model="form.linkedInUrl">
+          <label for="facebook">Facebook</label>
+          <input type="url" id="facebook" v-model="form.facebook">
         </div>
+
         <div class="form-group">
-          <label for="facebookUrl">Facebook</label>
-          <input type="url" id="facebookUrl" v-model="form.facebookUrl">
+          <label for="instagram">Instagram</label>
+          <input type="url" id="instagram" v-model="form.instagram">
         </div>
+
         <div class="form-group">
-          <label for="youTubeChannelUrl">YouTube</label>
-          <input type="url" id="youTubeChannelUrl" v-model="form.youTubeChannelUrl">
+          <label for="x">X (Twitter)</label>
+          <input type="url" id="x" v-model="form.x">
         </div>
+
         <div class="form-group">
-          <label for="notes">Notas</label>
-          <textarea id="notes" v-model="form.notes"></textarea>
+          <label for="youtube">YouTube</label>
+          <input type="url" id="youtube" v-model="form.youtube">
         </div>
+
+        <div class="form-group">
+          <label for="description">Notas</label>
+          <textarea id="description" v-model="form.description"></textarea>
+        </div>
+
         <div class="form-actions">
           <button type="button" class="btn-cancel" @click="$emit('close')">
             <i class="fas fa-times"></i> Cancelar
           </button>
+
           <button type="submit" class="btn-submit">
             <i class="fas fa-save"></i> Salvar
           </button>
         </div>
+
         <p v-if="errorMessage" class="error-message">{{ errorMessage }}</p>
+
       </form>
     </div>
   </div>
 </template>
-
 
 <script setup>
 import { ref, watch, computed } from 'vue';
@@ -60,52 +77,55 @@ const props = defineProps({
     default: null
   }
 });
+
 const emit = defineEmits(['close', 'saved']);
 
 const form = ref({
   name: '',
   email: '',
-  phoneNumber: '',
-  whatsAppNumber: '',
-  linkedInUrl: '',
-  facebookUrl: '',
-  youTubeChannelUrl: '',
-  notes: ''
+  phone: '',
+  whatsapp: '',
+  facebook: '',
+  instagram: '',
+  x: '',
+  youtube: '',
+  description: ''
 });
 
 const errorMessage = ref('');
 
 const isEditMode = computed(() => !!props.contact);
 
-watch(() => props.contact, (newVal) => {
-  if (newVal) {
-    form.value = { ...newVal };
-  } else {
-    form.value = {
-      name: '', email: '', phoneNumber: '', whatsAppNumber: '',
-      linkedInUrl: '', facebookUrl: '', youTubeChannelUrl: '', notes: ''
-    };
-  }
-}, { immediate: true });
+watch(
+  () => props.contact,
+  (newVal) => {
+    if (newVal) {
+      form.value = { ...newVal };
+    } else {
+      form.value = {
+        name: '',
+        email: '',
+        phone: '',
+        whatsapp: '',
+        facebook: '',
+        instagram: '',
+        x: '',
+        youtube: '',
+        description: ''
+      };
+    }
+  },
+  { immediate: true }
+);
 
 const submitForm = async () => {
-  // Limpa a mensagem de erro anterior
   errorMessage.value = '';
-  console.log('Formulário enviado. Modo de edição:', isEditMode.value);
 
   try {
     if (isEditMode.value) {
-      // --- LOGS ADICIONADOS AQUI ---
-      console.log('Tentando ATUALIZAR contato com ID:', props.contact.id);
-      console.log('Dados enviados para a API:', form.value);
-
       await apiService.updateNetworkContact(props.contact.id, form.value);
-
-      console.log('Contato atualizado com sucesso!');
     } else {
-      console.log('Tentando CRIAR novo contato.');
       await apiService.createNetworkContact(form.value);
-      console.log('Contato criado com sucesso!');
     }
 
     emit('saved');
@@ -113,8 +133,7 @@ const submitForm = async () => {
 
   } catch (error) {
     errorMessage.value = 'Erro ao salvar o contato. Verifique os campos e tente novamente.';
-    // --- LOG ADICIONADO AQUI ---
-    console.error('Ocorreu um erro na chamada da API:', error.response?.data || error.message);
+    console.error('Erro na API:', error.response?.data || error.message);
   }
 };
 </script>
@@ -134,20 +153,16 @@ const submitForm = async () => {
 }
 
 .modal-content {
-  /* Usando a sua variável para painéis e modais */
   background: var(--ui-bg);
-  /* Usando a sua variável de texto principal */
   color: var(--text-color);
   padding: 2rem;
   border-radius: 12px;
   width: 100%;
   max-width: 500px;
-  /* Usando a sua variável para bordas */
   border: 1px solid var(--ui-border);
 }
 
 h3 {
-  /* Usando a sua variável de texto principal (títulos) */
   color: var(--text-color);
   margin-top: 0;
 }
@@ -163,14 +178,11 @@ label {
   color: var(--text-color);
 }
 
-input, textarea, select {
+input, textarea {
   width: 100%;
   padding: 10px;
-  /* Usando a sua variável para bordas */
   border: 1px solid var(--ui-border);
-  /* Usando a sua variável para o fundo principal */
   background-color: var(--bg-color);
-  /* Usando a sua variável de texto principal */
   color: var(--text-color);
   border-radius: 8px;
   box-sizing: border-box;
@@ -190,7 +202,6 @@ textarea {
 
 .btn-cancel {
   padding: 10px 20px;
-  /* Usando a sua variável para bordas */
   border: 1px solid var(--ui-border);
   background-color: transparent;
   color: var(--text-color);
@@ -204,7 +215,6 @@ textarea {
 .btn-submit {
   padding: 10px 20px;
   border: none;
-  /* Usando a sua variável de cor primária */
   background-color: var(--primary-color);
   color: white;
   border-radius: 8px;

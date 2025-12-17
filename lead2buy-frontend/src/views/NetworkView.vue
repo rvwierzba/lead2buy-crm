@@ -1,25 +1,25 @@
 <template>
   <div class="network-view">
     <header class="view-header">
-      <h1><i class="fas fa-network-wired"></i> Minha Rede</h1>
+      <h1><i class="fas fa-handshake"></i> Minhas Parcerias</h1>
       <button @click="openModal(null)" class="add-btn">
-        <i class="fas fa-plus"></i> Adicionar Contato
+        <i class="fas fa-plus"></i> Adicionar Parceria
       </button>
     </header>
 
     <div class="contact-grid">
-      <div v-for="contact in contacts" :key="contact.id" class="contact-card">
-        <h3>{{ contact.name }}</h3>
-        <p v-if="contact.email"><i class="fas fa-envelope"></i> {{ contact.email }}</p>
-        <p v-if="contact.phoneNumber"><i class="fas fa-phone"></i> {{ contact.phoneNumber }}</p>
+      <div v-for="partner in partners" :key="partner.id" class="contact-card">
+        <h3>{{ partner.name }}</h3>
+        <p v-if="partner.email"><i class="fas fa-envelope"></i> {{ partner.email }}</p>
+        <p v-if="partner.phone"><i class="fas fa-phone"></i> {{ partner.phone }}</p>
 
-        <SocialLinks :contact="contact" />
+        <SocialLinks :contact="partner" />
 
         <div class="card-actions">
-          <button @click="openModal(contact)" class="action-btn edit-btn">
+          <button @click="openModal(partner)" class="action-btn edit-btn">
             <i class="fas fa-edit"></i>
           </button>
-          <button @click="confirmDelete(contact)" class="action-btn delete-btn">
+          <button @click="confirmDelete(partner)" class="action-btn delete-btn">
             <i class="fas fa-trash"></i>
           </button>
         </div>
@@ -28,16 +28,16 @@
 
     <NetworkContactModal
       v-if="isModalVisible"
-      :contact="selectedContact"
+      :contact="selectedPartner"
       @close="closeModal"
-      @saved="fetchContacts"
+      @saved="fetchPartners"
     />
 
     <ConfirmModal
       v-if="isConfirmModalVisible"
       title="Confirmar Exclusão"
-      message="Tem certeza que deseja excluir este contato?"
-      @confirm="deleteContact"
+      message="Tem certeza que deseja excluir esta parceria?"
+      @confirm="deletePartner"
       @cancel="closeConfirmModal"
     />
   </div>
@@ -50,63 +50,63 @@ import NetworkContactModal from '@/components/Network/NetworkContactModal.vue';
 import ConfirmModal from '@/components/ConfirmModal.vue';
 import SocialLinks from '@/components/Network/SocialLinks.vue';
 
-const contacts = ref([]);
-// VARIÁVEIS DE CONTROLE QUE ESTAVAM FALTANDO
-const isModalVisible = ref(false);
-const selectedContact = ref(null);
-const isConfirmModalVisible = ref(false);
-const contactToDelete = ref(null);
+const partners = ref([]);
 
-// FUNÇÕES DE CONTROLE QUE ESTAVAM FALTANDO
-const openModal = (contact) => {
-  selectedContact.value = contact;
+const isModalVisible = ref(false);
+const selectedPartner = ref(null);
+
+const isConfirmModalVisible = ref(false);
+const partnerToDelete = ref(null);
+
+const openModal = (partner) => {
+  selectedPartner.value = partner;
   isModalVisible.value = true;
 };
 
 const closeModal = () => {
   isModalVisible.value = false;
-  selectedContact.value = null;
+  selectedPartner.value = null;
 };
 
-const openConfirmModal = (contact) => {
-  contactToDelete.value = contact;
+const openConfirmModal = (partner) => {
+  partnerToDelete.value = partner;
   isConfirmModalVisible.value = true;
 };
 
 const closeConfirmModal = () => {
   isConfirmModalVisible.value = false;
-  contactToDelete.value = null;
+  partnerToDelete.value = null;
 };
 
-const fetchContacts = async () => {
+const fetchPartners = async () => {
   try {
     const response = await apiService.getNetworkContacts();
-    contacts.value = response.data;
+    partners.value = response.data;
   } catch (error) {
-    console.error('Erro ao buscar contatos da rede:', error);
+    console.error('Erro ao buscar parcerias:', error);
   }
 };
 
-const confirmDelete = (contact) => {
-  openConfirmModal(contact);
+const confirmDelete = (partner) => {
+  openConfirmModal(partner);
 };
 
-const deleteContact = async () => {
+const deletePartner = async () => {
   try {
-    await apiService.deleteNetworkContact(contactToDelete.value.id);
-    fetchContacts(); // Atualiza a lista após deletar
+    await apiService.deleteNetworkContact(partnerToDelete.value.id);
+    fetchPartners();
   } catch (error) {
-    console.error('Erro ao deletar contato:', error);
+    console.error('Erro ao deletar parceria:', error);
   } finally {
     closeConfirmModal();
   }
 };
 
-onMounted(fetchContacts);
+onMounted(fetchPartners);
 </script>
 
 <style scoped>
-/* Seu CSS continua o mesmo, não precisa mudar nada aqui */
+/* Seu CSS continua o mesmo */
 .network-view {
   padding: 2rem;
 }

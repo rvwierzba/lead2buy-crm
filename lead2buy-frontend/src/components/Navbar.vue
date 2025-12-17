@@ -34,7 +34,7 @@
         <li class="nav-item">
           <router-link to="/network" class="nav-link" exact-active-class="active">
             <i class="fas fa-network-wired"></i>
-            <span>Contatos estratégicos</span>
+            <span>Parcerias</span>
           </router-link>
         </li>
 
