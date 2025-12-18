@@ -204,6 +204,13 @@ builder.Services.AddSwaggerGen(c =>
 // ✅ BUILD DO APP
 var app = builder.Build();
 
+// ✅ ✅ ✅ APLICA MIGRATIONS AUTOMATICAMENTE (OPÇÃO 1 — RECOMENDADA)
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    db.Database.Migrate();
+}
+
 // ✅ PIPELINE HTTP
 if (app.Environment.IsDevelopment())
 {
