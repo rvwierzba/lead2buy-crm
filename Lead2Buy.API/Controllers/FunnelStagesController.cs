@@ -7,7 +7,7 @@ namespace Lead2Buy.API.Controllers
 {
     [ApiController]
     [Route("api/funnel-stages")]
-    [Authorize(Roles = "Admin")] // só admin pode gerenciar etapas
+    [Authorize] // ✅ qualquer usuário autenticado pode acessar
     public class FunnelStagesController : ControllerBase
     {
         private readonly IFunnelStageService _service;
