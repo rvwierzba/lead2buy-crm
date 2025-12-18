@@ -85,6 +85,8 @@ builder.Services.AddScoped<ICalendarService, CalendarService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ICampaignService, CampaignService>();
 builder.Services.AddScoped<ILeadImportService, LeadImportService>();
+builder.Services.AddScoped<IFunnelStageService, FunnelStageService>();
+
 
 // ✅ CONTROLLERS + JSON
 builder.Services.AddControllers()
