@@ -1,85 +1,22 @@
-<script setup>
-import { onMounted, watch } from 'vue';
-import { RouterView } from 'vue-router';
-import { useAuthStore } from './stores/authStore';
-import signalRService from './services/signalRService';
-import { useToast } from 'vue-toastification';
-
-import FooterComponent from './components/FooterComponent.vue';
-import Navbar from './components/Navbar.vue';
-import ChatWidget from './components/Chatbot/ChatWidget.vue';
-
-const authStore = useAuthStore();
-const toast = useToast();
-
-const showNotification = (message) => {
-  toast.info(message, {
-    timeout: 5000,
-    closeOnClick: true,
-    pauseOnFocusLoss: true,
-    pauseOnHover: true,
-    draggable: true,
-    showCloseButtonOnHover: false,
-    hideProgressBar: false,
-    closeButton: 'button',
-    icon: true,
-  });
-};
-
-const setupSignalR = async () => {
-  try {
-    await signalRService.startConnection();
-    await signalRService.on('ReceiveNotification', showNotification);
-  } catch (err) {
-    console.error('❌ Erro ao configurar SignalR no App.vue:', err);
-  }
-};
-
-onMounted(() => {
-  if (authStore.isAuthenticated) {
-    setupSignalR();
-  }
-});
-
-watch(
-  () => authStore.isAuthenticated,
-  async (isAuth) => {
-    if (isAuth) {
-      await setupSignalR();
-    } else {
-      await signalRService.stopConnection();
-    }
-  }
-);
-</script>
-
 <template>
-  <div id="app-wrapper">
-    <Navbar v-if="authStore.isAuthenticated" />
+  <router-view />
 
-    <main class="main-content">
-      <RouterView />
-    </main>
+  <!-- Loader global -->
+  <GlobalLoader />
 
-    <ChatWidget v-if="authStore.isAuthenticated" />
+  <!-- Modal global -->
+  <GlobalModal />
 
-    <FooterComponent v-if="authStore.isAuthenticated" />
-  </div>
+  <!-- ✅ Toasts globais -->
+  <ToastContainer />
 </template>
 
+<script setup>
+import GlobalLoader from '@/components/global/GlobalLoader.vue'
+import GlobalModal from '@/components/global/GlobalModal.vue'
+import ToastContainer from '@/components/ui/ToastContainer.vue'
+</script>
+
 <style>
-#app-wrapper {
-  position: relative;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-
-.main-content {
-  flex: 1;
-}
-
-#app-wrapper:has(.navbar) .main-content {
-  padding-top: 60px;
-}
+/* Você pode adicionar estilos globais aqui se quiser */
 </style>

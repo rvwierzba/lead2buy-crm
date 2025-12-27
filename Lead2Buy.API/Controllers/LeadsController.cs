@@ -1,99 +1,64 @@
 using Lead2Buy.API.DTOs.Leads;
-using Lead2Buy.API.DTOs.Interaction;
-using Lead2Buy.API.DTOs.Timeline;
-using Lead2Buy.API.Services;
+using Lead2Buy.API.Enums;
+using Lead2Buy.API.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.Security.Claims;
 
 namespace Lead2Buy.API.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
-    [Authorize]
+    [Route("api/leads")]
+    [Authorize(Policy = "UserOrAdmin")]
     public class LeadsController : ControllerBase
     {
-        private readonly ILeadsService _service;
+        private readonly ILeadService _leads;
 
-        public LeadsController(ILeadsService service)
+        public LeadsController(ILeadService leads)
         {
-            _service = service;
+            _leads = leads;
         }
 
-        // GET /api/leads?search=...&stageId=...
         [HttpGet]
-        public async Task<IActionResult> GetLeads([FromQuery] string? search = null, [FromQuery] Guid? stageId = null)
+        public async Task<IActionResult> GetAll(
+            [FromQuery] LeadStatus? status,
+            [FromQuery] Guid? responsibleId,
+            [FromQuery] Guid? sourceId,
+            [FromQuery] string? search)
         {
-            var leads = await _service.GetLeadsAsync(search, stageId);
-            return Ok(leads);
+            var result = await _leads.GetAllAsync(status, responsibleId, sourceId, search);
+            return Ok(result);
         }
 
-        // GET /api/leads/{id}
-        [HttpGet("{id}")]
-        public async Task<IActionResult> GetLeadById(Guid id)
+        [HttpGet("{id:guid}")]
+        public async Task<IActionResult> GetById(Guid id)
         {
-            var lead = await _service.GetLeadByIdAsync(id);
-            return lead is null ? NotFound("Lead não encontrado.") : Ok(lead);
+            var lead = await _leads.GetByIdAsync(id);
+
+            if (lead == null)
+                return NotFound();
+
+            return Ok(lead);
         }
 
-        // POST /api/leads
         [HttpPost]
-        public async Task<IActionResult> CreateLead(LeadCreateDto request)
+        public async Task<IActionResult> Create(LeadCreateDto dto)
         {
-            // UserId do usuário logado, se existir
-            var userIdClaim = User.FindFirst("sub")?.Value;
-            Guid? responsibleUserId = null;
-
-            if (!string.IsNullOrWhiteSpace(userIdClaim) && Guid.TryParse(userIdClaim, out var parsedUserId))
-                responsibleUserId = parsedUserId;
-
-            request.ResponsibleUserId = responsibleUserId;
-
-            var lead = await _service.CreateLeadAsync(request);
-
-            return CreatedAtAction(nameof(GetLeadById), new { id = lead.Id }, lead);
+            var created = await _leads.CreateAsync(dto);
+            return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
         }
 
-        // PUT /api/leads/{id}
-        [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateLead(Guid id, LeadUpdateDto request)
+        [HttpPut("{id:guid}")]
+        public async Task<IActionResult> Update(Guid id, LeadUpdateDto dto)
         {
-            var lead = await _service.UpdateLeadAsync(id, request);
-            return lead is null ? NotFound("Lead não encontrado.") : Ok(lead);
+            var updated = await _leads.UpdateAsync(id, dto);
+            return Ok(updated);
         }
 
-        // DELETE /api/leads/{id}
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteLead(Guid id)
+        [HttpDelete("{id:guid}")]
+        public async Task<IActionResult> Delete(Guid id)
         {
-            var deleted = await _service.DeleteLeadAsync(id);
-            return deleted ? NoContent() : NotFound("Lead não encontrado.");
-        }
-
-        // POST /api/leads/{leadId}/interactions
-        [HttpPost("{leadId}/interactions")]
-        public async Task<IActionResult> AddInteraction(Guid leadId, CreateInteractionDto request)
-        {
-            var interaction = await _service.AddInteractionAsync(leadId, request);
-            return interaction is null
-                ? NotFound("Lead não encontrado.")
-                : CreatedAtAction(nameof(GetLeadById), new { id = leadId }, interaction);
-        }
-
-        // GET /api/leads/{leadId}/timeline
-        [HttpGet("{leadId}/timeline")]
-        public async Task<IActionResult> GetTimeline(Guid leadId)
-        {
-            var timeline = await _service.GetTimelineAsync(leadId);
-            return Ok(timeline);
-        }
-
-
-        [HttpPost("{leadId}/move-stage/{newStageId}")]
-        public async Task<IActionResult> MoveStage(Guid leadId, Guid newStageId)
-        {
-            var ok = await _service.MoveToStageAsync(leadId, newStageId);
-            return ok ? Ok() : NotFound("Lead ou estágio não encontrado.");
+            await _leads.DeleteAsync(id);
+            return NoContent();
         }
     }
 }

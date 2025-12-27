@@ -1,4 +1,5 @@
-import './assets/main.css'
+import './assets/css/main.css'
+
 
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
@@ -7,21 +8,48 @@ import 'vue-toastification/dist/index.css'
 
 import App from './App.vue'
 import router from './router'
-import { useAuthStore } from './stores/authStore'
 
-// Cria a instância do Vue
-const app = createApp(App)
+import { useAuthStore } from '@/stores/authStore'
+import { useThemeStore } from '@/stores/themeStore'
 
-const pinia = createPinia()
-app.use(pinia)
+import signalRService from '@/services/signalRService'
 
-// ✅ Carrega sessão ANTES de iniciar o router
-const authStore = useAuthStore()
-authStore.checkAuth()
+// ✅ Diretiva de permissões
+import canDirective from '@/directives/can.js'
 
-// Usa os plugins
-app.use(router)
-app.use(Toast)
+async function bootstrap() {
+    const app = createApp(App)
 
-// Monta a aplicação
-app.mount('#app')
+    // ✅ Inicializa Pinia antes de tudo
+    const pinia = createPinia()
+    app.use(pinia)
+
+    // ✅ Carrega sessão ANTES de iniciar o router
+    const authStore = useAuthStore()
+    try {
+        await authStore.checkAuth()
+    } catch (err) {
+        console.error('Erro ao carregar sessão:', err)
+    }
+
+    // ✅ Aplica tema salvo (Dark/Light/System)
+    const themeStore = useThemeStore()
+    themeStore.applyTheme()
+
+    // ✅ Inicia SignalR se estiver autenticado
+    if (authStore.isAuthenticated) {
+        signalRService.start()
+    }
+
+    // ✅ Plugins globais
+    app.use(router)
+    app.use(Toast)
+
+    // ✅ Diretiva global de permissões
+    app.directive('can', canDirective)
+
+    // ✅ Monta aplicação
+    app.mount('#app')
+}
+
+bootstrap()

@@ -1,15 +1,25 @@
-using System;
+using Lead2Buy.API.Enums;
 
 namespace Lead2Buy.API.DTOs.Leads
 {
     public class LeadUpdateDto
     {
-        public string Name { get; set; } = string.Empty;
-        public string? Phone { get; set; }   
+        public string Name { get; set; } = null!;
+        public string Phone { get; set; } = null!;
         public string? Email { get; set; }
-        public string? Source { get; set; }
+
         public string? Gender { get; set; }
-        public DateTime? DateOfBirth { get; set; }
+        public DateTime? BirthDate { get; set; }
+
+        public Guid? SourceId { get; set; }
+        public Guid? ResponsibleUserId { get; set; }
+
+        public LeadStatus Status { get; set; }
+        public LeadTemperature? Temperature { get; set; }
+
+        public DateTime? NextActionDate { get; set; }
+
+        public string? Notes { get; set; }
 
         public string? Cep { get; set; }
         public string? Street { get; set; }
@@ -17,11 +27,5 @@ namespace Lead2Buy.API.DTOs.Leads
         public string? Neighborhood { get; set; }
         public string? City { get; set; }
         public string? State { get; set; }
-
-        public string? Interest { get; set; }
-        public string? Observations { get; set; }
-
-        public Guid FunnelStageId { get; set; }
-        public Guid? ResponsibleUserId { get; set; }
     }
 }

@@ -1,116 +1,197 @@
-import * as signalR from "@microsoft/signalr";
-import { useAuthStore } from "@/stores/authStore";
-
-const DEFAULT_HUB_URL = "/hubs/notifications";
+import * as signalR from '@microsoft/signalr'
+import { useAuthStore } from '@/stores/authStore'
+import { useLeadStore } from '@/stores/leadStore'
+import { useTaskStore } from '@/stores/taskStore'
+import { useChatStore } from '@/stores/chatStore'
+import { useCalendarStore } from '@/stores/calendarStore'
+import { useFileStore } from '@/stores/fileStore'
+import { useProposalStore } from '@/stores/proposalStore'
+import { notifySuccess, notifyInfo } from '@/utils/toast'
 
 class SignalRService {
-    constructor() {
-        this.connection = null;
-        this.startPromise = null;
+    connection = null
+    started = false
+
+    getHubUrl() {
+        const base = import.meta.env.VITE_API_URL || ''
+        return base.replace('/api', '') + '/hubs/notifications'
     }
 
-    getAuthToken() {
-        const authStore = useAuthStore();
-        const token = authStore.getToken?.() || authStore.token;
-        return token ? token.toString().trim() : null;
-    }
+    start() {
+        if (this.started) return
 
-    startConnection(hubUrl = DEFAULT_HUB_URL) {
-        const token = this.getAuthToken();
+        const authStore = useAuthStore()
+        const token = authStore.getToken()
 
         if (!token) {
-            console.log(`SignalR: Token não encontrado. Conexão não iniciada.`);
-            return Promise.reject("Token não encontrado.");
+            console.warn('SignalR não iniciado: sem token')
+            return
         }
-
-        if (this.connection && this.startPromise) {
-            return this.startPromise;
-        }
-
-        if (typeof hubUrl !== "string") {
-            console.error("SignalR: hubUrl inválido em startConnection:", hubUrl);
-            return Promise.reject("hubUrl inválido");
-        }
-
-        const fullHubUrl = `https://crm.rvwtech.com.br${hubUrl.startsWith("/") ? hubUrl : `/${hubUrl}`
-            }`;
 
         this.connection = new signalR.HubConnectionBuilder()
-            .withUrl(fullHubUrl, {
-                accessTokenFactory: () => token,
+            .withUrl(this.getHubUrl(), {
+                accessTokenFactory: () => authStore.getToken()
             })
             .withAutomaticReconnect()
-            .build();
+            .build()
 
-        this.startPromise = this.connection
+        this.registerEvents()
+
+        this.connection.onreconnected(() => {
+            console.log('🔄 SignalR reconectado')
+        })
+
+        this.connection
             .start()
             .then(() => {
-                console.log(`✅ SignalR conectado em ${fullHubUrl}`);
+                this.started = true
+                console.log('✅ SignalR conectado')
             })
             .catch((err) => {
-                console.error(`❌ Erro ao conectar no hub ${fullHubUrl}:`, err);
-                this.connection = null;
-                this.startPromise = null;
-                return Promise.reject(err);
-            });
-
-        return this.startPromise;
+                console.error('❌ Erro ao conectar SignalR:', err)
+            })
     }
 
-    /**
-     * Uso correto:
-     * signalRService.on("ReceiveNotification", (data) => { ... })
-     */
-    async on(methodName, callback) {
-        if (typeof methodName !== "string") {
-            console.error("SignalR: methodName inválido em on():", methodName);
-            throw new Error("methodName inválido");
-        }
-        if (typeof callback !== "function") {
-            console.error("SignalR: callback inválido em on():", callback);
-            throw new Error("callback inválido");
-        }
-
-        if (!this.startPromise) {
-            await this.startConnection();
-        } else {
-            await this.startPromise;
-        }
-
-        if (this.connection) {
-            this.connection.on(methodName, callback);
-        }
+    stop() {
+        if (!this.connection) return
+        this.connection.stop()
+        this.connection = null
+        this.started = false
     }
 
-    /**
-     * Uso:
-     * await signalRService.invoke("AlgumMetodoDoHub", [arg1, arg2])
-     */
-    async invoke(methodName, args = []) {
-        if (!this.startPromise) {
-            await this.startConnection();
-        } else {
-            await this.startPromise;
+    on(event, callback) {
+        if (!this.connection) {
+            this.start()
+            setTimeout(() => {
+                this.connection?.on(event, callback)
+            }, 500)
+            return
         }
-
-        if (this.connection) {
-            return this.connection.invoke(methodName, ...args);
-        }
+        this.connection.on(event, callback)
     }
 
-    async stopConnection() {
-        if (this.connection) {
-            try {
-                await this.connection.stop();
-                console.log("🔌 SignalR desconectado");
-            } catch (err) {
-                console.error("❌ Erro ao desconectar SignalR:", err);
-            } finally {
-                this.connection = null;
-                this.startPromise = null;
+    /* ✅ REGISTRO DE EVENTOS DO BACKEND */
+    registerEvents() {
+        const auth = useAuthStore()
+        const leadStore = useLeadStore()
+        const taskStore = useTaskStore()
+        const chatStore = useChatStore()
+        const calendarStore = useCalendarStore()
+        const fileStore = useFileStore()
+        const proposalStore = useProposalStore()
+
+        if (!this.connection) return
+
+        /* -----------------------------
+         ✅ LEADS
+        ------------------------------*/
+        this.connection.on('LeadCreated', (lead) => {
+            leadStore.addLead(lead)
+            if (auth.can('gestor')) notifySuccess(`Novo lead criado: ${lead.name}`)
+        })
+
+        this.connection.on('LeadUpdated', (lead) => {
+            leadStore.updateLeadLocal(lead)
+            notifyInfo(`Lead atualizado: ${lead.name}`)
+        })
+
+        this.connection.on('LeadDeleted', (leadId) => {
+            leadStore.removeLead(leadId)
+            if (auth.can('gestor')) notifyInfo(`Lead removido`)
+        })
+
+        /* -----------------------------
+         ✅ TAREFAS
+        ------------------------------*/
+        this.connection.on('TaskCreated', (task) => {
+            taskStore.addTask(task)
+            if (auth.can('vendedor')) notifySuccess(`Nova tarefa: ${task.title}`)
+        })
+
+        this.connection.on('TaskUpdated', (task) => {
+            taskStore.updateTaskLocal(task)
+            notifyInfo(`Tarefa atualizada: ${task.title}`)
+        })
+
+        this.connection.on('TaskDeleted', (taskId) => {
+            taskStore.removeTask(taskId)
+            if (auth.can('gestor')) notifyInfo(`Tarefa concluída`)
+        })
+
+        /* -----------------------------
+         ✅ CHAT EM TEMPO REAL
+        ------------------------------*/
+        this.connection.on('MessageReceived', (msg) => {
+            chatStore.receiveMessage(msg)
+
+            const isActive = chatStore.activeConversationId === msg.conversationId
+            const isMine = msg.userId === auth.user?.id
+
+            if (!isActive && !isMine) {
+                notifyInfo(`Nova mensagem de ${msg.userName}: ${msg.text}`)
             }
-        }
+        })
+
+        /* -----------------------------
+         ✅ CALENDÁRIO / AGENDA
+        ------------------------------*/
+        this.connection.on('EventCreated', (event) => {
+            calendarStore.addEventRealtime(event)
+
+            if (auth.can('vendedor') || auth.can('gestor'))
+                notifySuccess(`Novo evento: ${event.title}`)
+        })
+
+        this.connection.on('EventUpdated', (event) => {
+            calendarStore.updateEventRealtime(event)
+            notifyInfo(`Evento atualizado: ${event.title}`)
+        })
+
+        this.connection.on('EventDeleted', (eventId) => {
+            calendarStore.removeEventRealtime(eventId)
+            notifyInfo(`Evento removido`)
+        })
+
+        /* -----------------------------
+         ✅ ARQUIVOS DO LEAD
+        ------------------------------*/
+        this.connection.on('FileUploaded', (file) => {
+            fileStore.addFileRealtime(file)
+
+            if (auth.can('vendedor') || auth.can('gestor'))
+                notifySuccess(`Novo arquivo enviado: ${file.name}`)
+        })
+
+        this.connection.on('FileDeleted', (fileId) => {
+            fileStore.removeFileRealtime(fileId)
+            notifyInfo(`Arquivo removido`)
+        })
+
+        /* -----------------------------
+         ✅ PROPOSTAS
+        ------------------------------*/
+        this.connection.on('ProposalCreated', (proposal) => {
+            proposalStore.addProposalRealtime(proposal)
+
+            if (auth.can('vendedor') || auth.can('gestor'))
+                notifySuccess(`Nova proposta criada: ${proposal.title}`)
+        })
+
+        this.connection.on('ProposalUpdated', (proposal) => {
+            proposalStore.updateProposalRealtime(proposal)
+            notifyInfo(`Proposta atualizada: ${proposal.title}`)
+        })
+
+        this.connection.on('ProposalStatusChanged', (proposal) => {
+            proposalStore.updateProposalRealtime(proposal)
+            notifyInfo(`Status atualizado: ${proposal.title} → ${proposal.status}`)
+        })
+
+        this.connection.on('ProposalDeleted', (proposalId) => {
+            proposalStore.removeProposalRealtime(proposalId)
+            notifyInfo(`Proposta removida`)
+        })
     }
 }
 
-export default new SignalRService();
+export default new SignalRService()

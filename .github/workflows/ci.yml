@@ -7,90 +7,80 @@ on:
     branches: [ main ]
 
 jobs:
-  backend:
+  backend-tests:
+    name: Backend (.NET) - Build & Tests
     runs-on: ubuntu-latest
 
-    services:
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: lead2buy_db
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd="pg_isready -U postgres"
-          --health-interval=5s
-          --health-timeout=5s
-          --health-retries=5
-
     steps:
-      - name: Checkout código
+      - name: Checkout code
         uses: actions/checkout@v4
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: |
+            10.0.x
 
-      # ✅ Restaurar dependências (na pasta correta)
-      - name: Restaurar dependências
+      - name: Cache NuGet
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-
+
+      - name: Restore backend
         working-directory: ./Lead2Buy.API
         run: dotnet restore
 
-      # ✅ Build (na pasta correta)
-      - name: Build
+      - name: Build backend
         working-directory: ./Lead2Buy.API
-        run: dotnet build --configuration Release --no-restore
+        run: dotnet build --no-restore --configuration Debug
 
-      # ✅ Instala o EF Core CLI
-      - name: Install EF Core CLI
-        run: dotnet tool install --global dotnet-ef
+      - name: Restore tests
+        working-directory: ./Lead2Buy.Tests
+        run: dotnet restore
 
-      # ✅ Adiciona o caminho das ferramentas ao PATH
-      - name: Add .NET tools to PATH
-        run: echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
-
-      # ✅ Aplica migrations (na pasta correta)
-      - name: Aplicar migrations
-        working-directory: ./Lead2Buy.API
+      - name: Run tests (Testcontainers)
+        working-directory: ./Lead2Buy.Tests
         env:
-          ConnectionStrings__DefaultConnection: "Host=localhost;Port=5432;Database=lead2buy_db;Username=postgres;Password=postgres"
-        run: dotnet ef database update
+          DOTNET_ENVIRONMENT: Test
+        run: dotnet test --no-restore --logger "trx;LogFileName=TestResults.trx"
 
-      # ✅ Testes (na pasta correta)
-      - name: Testes
-        working-directory: ./Lead2Buy.API
-        env:
-          ConnectionStrings__DefaultConnection: "Host=localhost;Port=5432;Database=lead2buy_db;Username=postgres;Password=postgres"
-        run: dotnet test --configuration Release --no-build
+      - name: Publish test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-results
+          path: '**/TestResults.trx'
 
-  frontend:
+  frontend-tests:
+    name: Frontend (Node) - Lint, Tests & Build
     runs-on: ubuntu-latest
+
     defaults:
       run:
         working-directory: ./lead2buy-frontend
 
     steps:
-      - name: Checkout código
+      - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: '20'
           cache: 'npm'
-          cache-dependency-path: lead2buy-frontend/package-lock.json
+          cache-dependency-path: ./lead2buy-frontend/package-lock.json
 
-      - name: Instalar dependências
+      - name: Install dependencies
         run: npm ci
 
       - name: Lint
         run: npm run lint --if-present
 
-      - name: Testes
-        run: npm run test --if-present
+      - name: Run tests
+        run: npm test --if-present
 
       - name: Build
         run: npm run build

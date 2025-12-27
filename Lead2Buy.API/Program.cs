@@ -1,19 +1,20 @@
-using System.Text;
 using System.Security.Claims;
+using System.Text;
 using DotNetEnv;
 using Lead2Buy.API.Data;
-using Lead2Buy.API.Hubs;
-using Lead2Buy.API.Services;
+using Lead2Buy.API.Services.Interfaces;
+using Lead2Buy.API.Services.Implementations;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using StackExchange.Redis;
 
-// Se estiver rodando via EF CLI, NÃO carregue o .env
 var isEfCli = AppDomain.CurrentDomain.FriendlyName == "ef";
+
 if (isEfCli)
 {
+    // Quando rodar comandos do EF (migrations), usamos configs dummy
     Environment.SetEnvironmentVariable("DB_CONNECTION", null);
 
     Environment.SetEnvironmentVariable("JWT_KEY", "dummy-key");
@@ -22,13 +23,14 @@ if (isEfCli)
 }
 else
 {
-    // ✅ Carrega variáveis de ambiente (.env) se existir
+    // Carrega variáveis do .env se existir
     Env.Load();
 }
 
 var builder = WebApplication.CreateBuilder(args);
 
-// ✅ CONFIGURAÇÃO DO BANCO (Postgres)
+#region Database (Postgres)
+
 var envDbConnection = Environment.GetEnvironmentVariable("DB_CONNECTION");
 
 var connectionString =
@@ -46,7 +48,10 @@ if (string.IsNullOrWhiteSpace(connectionString))
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(connectionString));
 
-// ✅ CONFIGURAÇÃO DO REDIS
+#endregion
+
+#region Redis
+
 builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
 {
     var redisEnv = Environment.GetEnvironmentVariable("REDIS_CONNECTION");
@@ -57,45 +62,54 @@ builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
     return ConnectionMultiplexer.Connect(redisConfig);
 });
 
-// ✅ REGISTRO DE SERVIÇOS
-builder.Services.AddSignalR();
+#endregion
+
+#region HTTP Client
+
 builder.Services.AddHttpClient();
 builder.Services.AddHttpClient("OllamaClient", client =>
 {
     client.BaseAddress = new Uri("http://ollama:11434");
 });
 
-// Hosted services
-builder.Services.AddHostedService<OcrProcessingService>();
+// Se no futuro você recriar serviços hosted, adiciona aqui
+// builder.Services.AddHostedService<AlgumHostedService>();
 
-// Application services
-builder.Services.AddScoped<IEmailService, EmailService>();
-builder.Services.AddScoped<IContactsService, ContactsService>();
-builder.Services.AddScoped<ITaskService, TaskService>();
-builder.Services.AddScoped<ILeadsService, LeadsService>();
-builder.Services.AddScoped<INetworkService, NetworkService>();
+#endregion
+
+#region Application Services
+
 builder.Services.AddScoped<IAuthService, AuthService>();
-builder.Services.AddScoped<IDashboardService, DashboardService>();
-builder.Services.AddScoped<IInsightsService, InsightsService>();
-builder.Services.AddScoped<IMetricsService, MetricsService>();
-builder.Services.AddScoped<IIntegrationsService, IntegrationsService>();
-builder.Services.AddScoped<IChatbotService, ChatbotService>();
-builder.Services.AddScoped<IAddressService, AddressService>();
+builder.Services.AddScoped<ILeadService, LeadService>();
+builder.Services.AddScoped<IActionService, ActionService>();
+builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 builder.Services.AddScoped<ICalendarService, CalendarService>();
 builder.Services.AddScoped<IUserService, UserService>();
-builder.Services.AddScoped<ICampaignService, CampaignService>();
-builder.Services.AddScoped<ILeadImportService, LeadImportService>();
-builder.Services.AddScoped<IFunnelStageService, FunnelStageService>();
+builder.Services.AddScoped<IActionCompletionService, ActionCompletionService>();
+builder.Services.AddScoped<ISourceService, SourceService>();
+builder.Services.AddScoped<IOpportunityService, OpportunityService>();
+builder.Services.AddScoped<IConvertedClientService, ConvertedClientService>();
+builder.Services.AddScoped<IDashboardService, DashboardService>();
+builder.Services.AddScoped<IGoalService, GoalService>();
+builder.Services.AddScoped<IGoalAuditService, GoalAuditService>();
+builder.Services.AddScoped<ICompanyService, CompanyService>();
 
+#endregion
 
-// ✅ CONTROLLERS + JSON
-builder.Services.AddControllers()
+#region Controllers + JSON
+
+builder.Services
+    .AddControllers()
     .AddJsonOptions(opts =>
     {
-        // Config extras se precisar
+        // Configurações JSON se precisar (nullable, enums como string etc.)
+        // opts.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
     });
 
-// ✅ CORS
+#endregion
+
+#region CORS
+
 builder.Services.AddCors(opts =>
 {
     opts.AddPolicy("Default", policy =>
@@ -107,7 +121,10 @@ builder.Services.AddCors(opts =>
     });
 });
 
-// ✅ AUTENTICAÇÃO JWT
+#endregion
+
+#region Autenticação JWT
+
 var jwtSecret = Environment.GetEnvironmentVariable("JWT_KEY")
     ?? throw new InvalidOperationException("JWT_KEY não configurada.");
 
@@ -145,33 +162,36 @@ builder.Services
             NameClaimType = ClaimTypes.Name
         };
 
-        options.Events = new JwtBearerEvents
-        {
-            OnMessageReceived = context =>
-            {
-                var accessToken = context.Request.Query["access_token"];
-                var path = context.HttpContext.Request.Path;
-
-                if (!string.IsNullOrEmpty(accessToken) &&
-                    path.StartsWithSegments("/hubs/notifications"))
-                {
-                    context.Token = accessToken;
-                }
-
-                return Task.CompletedTask;
-            }
-        };
+        // Removemos o trecho que dependia do /hubs/notifications
+        // Se no futuro você reativar SignalR, volta a lógica aqui.
     });
+
+#endregion
+
+#region Autorização (Policies)
 
 builder.Services.AddAuthorization(options =>
 {
+    // AdminOnly: usado para Responsáveis, BI, Configurações, cadastro de admin, etc.
     options.AddPolicy("AdminOnly", policy =>
         policy.RequireAssertion(ctx =>
             ctx.User.IsInRole("Admin") || ctx.User.IsInRole("admin")));
+
+    // UserOrAdmin: usado para Dashboard, Contatos, Calendário, Ações etc.
+    options.AddPolicy("UserOrAdmin", policy =>
+        policy.RequireAssertion(ctx =>
+            ctx.User.IsInRole("Admin") ||
+            ctx.User.IsInRole("admin") ||
+            ctx.User.IsInRole("User") ||
+            ctx.User.IsInRole("user")));
 });
 
-// ✅ SWAGGER
+#endregion
+
+#region Swagger
+
 builder.Services.AddEndpointsApiExplorer();
+
 builder.Services.AddSwaggerGen(c =>
 {
     c.SwaggerDoc("v1", new OpenApiInfo
@@ -203,17 +223,22 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
-// ✅ BUILD DO APP
+#endregion
+
 var app = builder.Build();
 
-// ✅ ✅ ✅ APLICA MIGRATIONS AUTOMATICAMENTE (OPÇÃO 1 — RECOMENDADA)
+#region Migrations automáticas
+
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     db.Database.Migrate();
 }
 
-// ✅ PIPELINE HTTP
+#endregion
+
+#region Pipeline HTTP
+
 if (app.Environment.IsDevelopment())
 {
     app.UseDeveloperExceptionPage();
@@ -228,7 +253,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
-app.MapHub<NotificationHub>("/hubs/notifications");
+
+// Removido: app.MapHub<NotificationHub>("/hubs/notifications");
 
 // Health check
 app.MapGet("/api/health", () => Results.Ok(new
@@ -237,8 +263,13 @@ app.MapGet("/api/health", () => Results.Ok(new
     time = DateTime.UtcNow
 }));
 
-// ✅ RUN
+#endregion
+
+// URL de escuta (Docker/VPS)
 app.Urls.Clear();
 app.Urls.Add("http://0.0.0.0:8080");
 
 app.Run();
+
+// Necessário para WebApplicationFactory em testes
+public partial class Program { }

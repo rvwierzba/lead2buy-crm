@@ -1,218 +1,175 @@
-# 📘 CRM com Vue.js + ASP.NET Core
+📘 Lead2Buy CRM — Plataforma Inteligente de Gestão de Leads, Oportunidades e Clientes
+O Lead2Buy CRM é uma plataforma completa para gestão comercial, construída com ASP.NET Core no back‑end e Vue.js no front‑end. Ela oferece um fluxo completo de acompanhamento de leads, oportunidades e clientes convertidos, incluindo:
 
-## 🚀 Visão Geral
-Este projeto é um **CRM moderno** que integra:
-- **Back‑end:** ASP.NET Core 10, Entity Framework Core 9, SignalR, JWT para autenticação, OCR para leitura de PDFs.
-- **Front‑end:** Vue.js (JavaScript), Pinia para gerenciamento de estado, Axios para chamadas à API, Vue Router para navegação.
-- **Infraestrutura:** GitHub Actions para CI/CD, deploy em VPS com Nginx e certificado SSL.
+✅ Agendamentos ✅ Follow‑ups ✅ Temperatura do lead ✅ Conclusão de ações em múltiplas etapas ✅ Calendário de ações ✅ Dashboard com métricas ✅ Responsáveis e distribuição de contatos ✅ Histórico de interações ✅ Origem dinâmica ✅ Upsell ✅ Atrasados por responsável ✅ Notificações em tempo real
 
----
+🚀 Tecnologias Principais
+🖥️ Back‑end (API em ASP.NET Core)
+ASP.NET Core 10
 
-## 🖥️ Front‑end (Vue.js)
+Entity Framework Core 9
 
-### Estrutura
-src/ components/ # Componentes reutilizáveis views/ # Páginas principais (Dashboard, Contacts, Admin, etc.) services/ # apiService.js, signalRService.js stores/ # Pinia stores (authStore, etc.) router/ # index.js com rotas e guards App.vue main.js
+PostgreSQL
 
+Redis (fila + cache)
+
+SignalR (tempo real)
+
+JWT (autenticação)
+
+OCR (processamento assíncrono)
+
+Migrations automáticas
+
+Arquitetura em camadas (Controllers → Services → Repositories → Domain)
+
+🌐 Front‑end (Vue.js)
+Vue.js 3
+
+Pinia (estado global)
+
+Vue Router
+
+Axios
+
+Componentes modulares
+
+Modais multi‑etapas
+
+Calendário interativo
+
+Dashboard com gráficos
+
+UI responsiva e moderna
+
+📂 Estrutura do Projeto
 Código
+/backend
+  /Controllers
+  /Services
+  /Repositories
+  /Domain
+  /DTOs
+  /Enums
+  /Migrations
+  Program.cs
+  appsettings.json
 
-### Principais funcionalidades
-- **Autenticação:** login e registro via JWT, guard de rotas com `requiresAuth` e `requiresAdmin`.
-- **Dashboard:** métricas, gráficos (LineChart, PieChart), insights automáticos, contatos recentes e tarefas.
-- **Contatos:** CRUD completo, importação/exportação via CSV, template de importação.
-- **Tarefas:** criação, atualização, exclusão e listagem por contato.
-- **Chatbot:** interação com IA, suporte a upload de arquivos (OCR + análise).
-- **Network:** gerenciamento de contatos de rede.
-- **Admin:** gerenciamento de usuários e relatórios globais.
-- **SignalR:** notificações em tempo real (ex.: respostas do chatbot).
+/frontend
+  /src
+    /components
+    /views
+    /stores
+    /services
+    /router
+    App.vue
+    main.js
+🔥 Funcionalidades do CRM
+✅ Gestão de Leads
+Cadastro completo
 
-### Serviços
-- **`apiService.js`:** centraliza chamadas à API (`/api/auth`, `/api/contacts`, `/api/tasks`, `/api/chatbot`, etc.).
-- **`signalRService.js`:** gerencia múltiplas conexões com hubs SignalR, reconexão automática, listeners e invocações.
+Origem dinâmica
 
-### Rotas
-- Protegidas com `meta.requiresAuth`.
-- Rotas admin com `meta.requiresAdmin`.
-- `router/index.js` possui guard assíncrono que verifica autenticação e permissões antes de cada navegação.
+Temperatura (Frio, Morno, Quente)
 
----
+Tipo de interação
 
-## ⚙️ Back‑end (ASP.NET Core)
+Observações
 
-### Estrutura
-- **Autenticação:** JWT com refresh tokens.
-- **Banco:** EF Core 9, migrations automáticas.
-- **OCR:** upload de PDFs, processamento assíncrono, resposta via SignalR.
-- **SignalR:** hub `/notificationHub` para notificações em tempo real.
-- **Controllers:** `AuthController`, `ContactsController`, `TasksController`, `ChatbotController`, `AdminController`.
+Histórico
 
-### Principais endpoints
-- `/api/auth/register`, `/api/auth/login`
-- `/api/contacts` (CRUD, import/export)
-- `/api/tasks` (CRUD, por contato)
-- `/api/chatbot/converse`, `/api/chatbot/converse-with-attachment`
-- `/api/ocr/jobs` (enqueue OCR job)
-- `/api/dashboard/*` (estatísticas)
-- `/api/admin/*` (usuários, relatórios)
+✅ Oportunidades
+Data da proposta
 
----
+Ticket médio
 
-## 🔄 Pipeline de Testes (GitHub Actions)
+Observações
 
-Arquivo `.github/workflows/ci.yml`:
+Agendamento
 
-```yaml
-name: CI
+Endereço
 
-on:
-  push:
-    branches: [ main ]
-  pull_request:
-    branches: [ main ]
+✅ Clientes Convertidos
+Data de fechamento
 
-jobs:
-  backend:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '10.0.x'
-      - run: dotnet restore
-      - run: dotnet build --configuration Release --no-restore
-      - run: dotnet test --configuration Release --no-build
+Valor pago
 
-  frontend:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ./frontend
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'npm'
-          cache-dependency-path: ./frontend/package-lock.json
-      - run: npm ci
-      - run: npm run lint --if-present
-      - run: npm run test --if-present
-      - run: npm run build
-🌐 Deploy na VPS com SSL
+Ticket
+
+Observações
+
+✅ Ações e Follow‑ups
+Conclusão de ação em 3 etapas
+
+Agendamento da próxima ação
+
+Mudança de responsável
+
+Follow‑up automático
+
+Registro de comparecimento
+
+✅ Calendário de Ações
+Visão por dia
+
+Ações por responsável
+
+Temperatura
+
+Status
+
+Atrasados
+
+✅ Dashboard
+Total de contatos
+
+Leads
+
+Oportunidades
+
+Convertidos
+
+Gráficos
+
+Insights
+
+⚙️ Como Rodar Localmente
 Back‑end
-Publicar:
-
-bash
-dotnet publish -c Release -o /var/www/api
-Criar serviço systemd (/etc/systemd/system/crm-api.service):
-
-ini
-[Unit]
-Description=CRM API
-After=network.target
-
-[Service]
-WorkingDirectory=/var/www/api
-ExecStart=/usr/bin/dotnet /var/www/api/CrmApi.dll
-Restart=always
-User=www-data
-Environment=ASPNETCORE_ENVIRONMENT=Production
-
-[Install]
-WantedBy=multi-user.target
-Ativar:
-
-bash
-systemctl enable crm-api
-systemctl start crm-api
-Front‑end
-Build:
-
-bash
-npm run build
-Copiar dist/ para /var/www/html.
-
-Nginx com SSL
-Exemplo de configuração (/etc/nginx/sites-available/crm):
-
-nginx
-server {
-    listen 80;
-    server_name seudominio.com;
-    return 301 https://$host$request_uri;
-}
-
-server {
-    listen 443 ssl http2;
-    server_name seudominio.com;
-
-    ssl_certificate /etc/letsencrypt/live/seudominio.com/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/seudominio.com/privkey.pem;
-
-    # Front-end
-    root /var/www/html;
-    index index.html;
-    location / {
-        try_files $uri /index.html;
-    }
-
-    # API
-    location /api {
-        proxy_pass http://localhost:5000;
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection keep-alive;
-        proxy_set_header Host $host;
-        proxy_cache_bypass $http_upgrade;
-    }
-
-    # SignalR Hub
-    location /notificationHub {
-        proxy_pass http://localhost:5000/notificationHub;
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection "Upgrade";
-        proxy_set_header Host $host;
-    }
-}
-📊 Organização do Sistema
-Front: Vue.js com Pinia, Axios, Router, componentes modulares.
-
-Back: ASP.NET Core com EF Core, JWT, SignalR, OCR.
-
-CI/CD: GitHub Actions para testes automáticos.
-
-Infra: VPS com Nginx, SSL via Let’s Encrypt, systemd para API.
-
-👨‍💻 Instruções para Desenvolvedores
-Rodar localmente
-Back‑end
-
-bash
+Código
+cd backend
 dotnet restore
 dotnet run
-API disponível em http://localhost:5000.
+API disponível em: 👉 http://localhost:5000
 
 Front‑end
-
-bash
+Código
+cd frontend
 npm install
 npm run dev
-Front disponível em http://localhost:5173.
+Front disponível em: 👉 http://localhost:5173
 
-Testes
-Back‑end: dotnet test
+🔄 CI/CD (GitHub Actions)
+Build e testes automáticos do back‑end
 
-Front‑end: npm run test
+Build e testes do front‑end
 
-✅ Conclusão
-Este README cobre:
+Deploy automatizado para VPS
 
-Estrutura e funcionalidades do front e back.
+🌐 Deploy em Produção (VPS + Nginx + SSL)
+API rodando como serviço systemd
 
-Pipeline de testes no GitHub.
+Front‑end servido via Nginx
 
-Deploy na VPS com SSL.
+Certificado SSL via Let’s Encrypt
 
-Organização geral do sistema.
+Proxy reverso para API e SignalR
 
-Instruções para rodar localmente e testar.
+✅ Contribuição
+Commits seguindo Conventional Commits
+
+Pull requests com descrição clara
+
+Issues organizadas por módulo
+
+✅ Licença
+Projeto privado — uso interno.

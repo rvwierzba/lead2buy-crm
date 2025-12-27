@@ -1,0 +1,126 @@
+/* =============================================== */
+/* =============== BASE GLOBAL =================== */
+/* =============================================== */
+
+html,
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol";
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* =============================================== */
+/* =============== TEMA LIGHT ==================== */
+/* =============================================== */
+
+:root {
+  --primary-color: #4a47a3;
+
+  --text-color: #212529;
+  --text-color-muted: #6c757d;
+
+  --bg-color: #e9ecef;
+  /* fundo geral */
+  --ui-bg: #ffffff;
+  /* painéis, cards, tabelas */
+  --ui-border: #dee2e6;
+
+  --navbar-footer-bg: #ffffff;
+  --navbar-footer-border: #dee2e6;
+}
+
+/* =============================================== */
+/* =============== TEMA DARK ===================== */
+/* =============================================== */
+
+/* Agora o tema dark é aplicado quando o <html> tiver a classe .dark */
+html.dark {
+  --primary-color: #706de5;
+
+  --text-color: #e4e6eb;
+  --text-color-muted: #b0b3b8;
+
+  --bg-color: #121212;
+  /* fundo geral */
+  --ui-bg: #1e1e1e;
+  /* painéis, cards, tabelas */
+  --ui-border: #3a3b3c;
+
+  --navbar-footer-bg: #1e1e1e;
+  --navbar-footer-border: #3a3b3c;
+}
+
+/* =============================================== */
+/* =============== ELEMENTOS UI ================== */
+/* =============================================== */
+
+button {
+  cursor: pointer;
+  background-color: var(--primary-color);
+  color: #fff;
+  border: none;
+  padding: 0.6rem 1rem;
+  border-radius: 6px;
+  transition: opacity 0.2s ease;
+}
+
+button:hover {
+  opacity: 0.85;
+}
+
+.card {
+  background-color: var(--ui-bg);
+  border: 1px solid var(--ui-border);
+  border-radius: 8px;
+  padding: 1rem;
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+input,
+select,
+textarea {
+  background-color: var(--ui-bg);
+  color: var(--text-color);
+  border: 1px solid var(--ui-border);
+  padding: 0.5rem;
+  border-radius: 6px;
+  transition: background-color 0.3s ease, border-color 0.3s ease,
+    color 0.3s ease;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-color-muted);
+}
+
+.navbar,
+.footer {
+  background-color: var(--navbar-footer-bg);
+  border-bottom: 1px solid var(--navbar-footer-border);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+/* =============================================== */
+/* =============== SCROLLBAR ===================== */
+/* =============================================== */
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--ui-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--primary-color);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  opacity: 0.8;
+}

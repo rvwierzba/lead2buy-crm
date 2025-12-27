@@ -1,51 +1,39 @@
-using Lead2Buy.API.DTOs.Task;
-using Lead2Buy.API.Services;
+using System;
+using Lead2Buy.API.DTOs.Calendar;
+using Lead2Buy.API.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Lead2Buy.API.Models;
-
 
 namespace Lead2Buy.API.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
-    [Authorize]
+    [Route("api/calendar")]
+    [Authorize(Policy = "UserOrAdmin")]
     public class CalendarController : ControllerBase
     {
-        private readonly ICalendarService _service;
+        private readonly ICalendarService _calendar;
 
-        public CalendarController(ICalendarService service)
+        public CalendarController(ICalendarService calendar)
         {
-            _service = service;
+            _calendar = calendar;
         }
 
-        [HttpGet("{userId}")]
-        public async Task<IActionResult> GetUserCalendar(Guid userId, [FromQuery] DateTime from, [FromQuery] DateTime to)
+        [HttpGet("daily")]
+        public async Task<IActionResult> GetDaily(
+            [FromQuery] DateTime date,
+            [FromQuery] Guid? responsibleId)
         {
-            var tasks = await _service.GetUserCalendarAsync(userId, from, to);
-            return Ok(tasks);
+            var result = await _calendar.GetDailyCalendarAsync(date, responsibleId);
+            return Ok(result);
         }
 
-        [HttpPost]
-        public async Task<IActionResult> CreateTask([FromBody] CrmTask task)
+        [HttpGet("overdue")]
+        public async Task<IActionResult> GetOverdue(
+            [FromQuery] Guid? responsibleId,
+            [FromQuery] DateTime? until)
         {
-            var newTask = await _service.CreateTaskAsync(task);
-            return CreatedAtAction(nameof(GetUserCalendar),
-                new { userId = newTask.UserId, from = newTask.DueDate, to = newTask.DueDate }, newTask);
-        }
-
-        [HttpPut("{taskId}/complete")]
-        public async Task<IActionResult> CompleteTask(Guid taskId)
-        {
-            var task = await _service.CompleteTaskAsync(taskId);
-            return task == null ? NotFound() : Ok(task);
-        }
-
-        [HttpDelete("{taskId}")]
-        public async Task<IActionResult> DeleteTask(Guid taskId)
-        {
-            var deleted = await _service.DeleteTaskAsync(taskId);
-            return deleted ? NoContent() : NotFound();
+            var list = await _calendar.GetOverdueActionsAsync(responsibleId, until);
+            return Ok(list);
         }
     }
 }

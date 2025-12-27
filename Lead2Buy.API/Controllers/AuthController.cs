@@ -1,69 +1,41 @@
-using Lead2Buy.API.DTOs.User;
-using Lead2Buy.API.Services;
+using Lead2Buy.API.DTOs.Auth;
+using Lead2Buy.API.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Lead2Buy.API.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("api/auth")]
     public class AuthController : ControllerBase
     {
-        private readonly IAuthService _service;
+        private readonly IAuthService _auth;
 
-        public AuthController(IAuthService service)
+        public AuthController(IAuthService auth)
         {
-            _service = service;
+            _auth = auth;
         }
 
         [HttpPost("register")]
-        public async Task<IActionResult> Register([FromBody] RegisterUserDto dto)
+        public async Task<IActionResult> Register(RegisterDto dto)
         {
-            if (dto == null || string.IsNullOrWhiteSpace(dto.Email) || string.IsNullOrWhiteSpace(dto.Password))
-            {
-                return BadRequest(new
-                {
-                    message = "Dados inválidos: e-mail e senha são obrigatórios.",
-                    developerHint = "Verifique o payload do request. Campos: name, email, password."
-                });
-            }
+            var result = await _auth.RegisterAsync(dto);
+            return Ok(result);
+        }
 
-            var (success, error) = await _service.RegisterAsync(dto);
-            if (!success)
-            {
-                return BadRequest(new
-                {
-                    message = error ?? "Não foi possível registrar o usuário.",
-                    developerHint = "Usuário duplicado ou erro ao persistir no banco."
-                });
-            }
-
-            return Ok(new { message = "Usuário registrado com sucesso." });
+        // ✅ Rota secreta para criar administradores
+        [Authorize(Policy = "AdminOnly")]
+        [HttpPost("register-admin")]
+        public async Task<IActionResult> RegisterAdmin(RegisterDto dto)
+        {
+            var result = await _auth.RegisterAsync(dto, isAdmin: true);
+            return Ok(result);
         }
 
         [HttpPost("login")]
-        public async Task<IActionResult> Login([FromBody] LoginUserDto dto)
+        public async Task<IActionResult> Login(LoginDto dto)
         {
-            if (dto == null || string.IsNullOrWhiteSpace(dto.Email) || string.IsNullOrWhiteSpace(dto.Password))
-            {
-                return BadRequest(new
-                {
-                    message = "Dados inválidos: e-mail e senha são obrigatórios.",
-                    developerHint = "Verifique o payload do request. Campos: email, password."
-                });
-            }
-
-            var result = await _service.LoginAsync(dto);
-
-            if (result == null || string.IsNullOrEmpty(result.Token))
-            {
-                return Unauthorized(new
-                {
-                    message = "E-mail ou senha inválidos.",
-                    developerHint = "Login falhou: usuário não encontrado ou senha incorreta."
-                });
-            }
-
-            // Retorna token + dados básicos do usuário
+            var result = await _auth.LoginAsync(dto);
             return Ok(result);
         }
     }

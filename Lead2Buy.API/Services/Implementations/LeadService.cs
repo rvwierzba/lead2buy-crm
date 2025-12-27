@@ -1,0 +1,215 @@
+using Lead2Buy.API.Data;
+using Lead2Buy.API.Domain;
+using Lead2Buy.API.DTOs.Leads;
+using Lead2Buy.API.Enums;
+using Lead2Buy.API.Services.Interfaces;
+using Microsoft.EntityFrameworkCore;
+
+namespace Lead2Buy.API.Services.Implementations
+{
+    public class LeadService : ILeadService
+    {
+        private readonly AppDbContext _db;
+
+        public LeadService(AppDbContext db)
+        {
+            _db = db;
+        }
+
+        public async Task<LeadDetailDto> CreateAsync(LeadCreateDto dto)
+        {
+            var lead = new Lead
+            {
+                Name = dto.Name,
+                Phone = dto.Phone,
+                Email = dto.Email,
+                Gender = dto.Gender,
+                BirthDate = dto.BirthDate,
+                SourceId = dto.SourceId,
+                ResponsibleUserId = dto.ResponsibleUserId,
+                Status = dto.Status,
+                Temperature = dto.Temperature,
+                NextActionDate = dto.NextActionDate,
+                Notes = dto.Notes,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            if (!string.IsNullOrWhiteSpace(dto.Cep) ||
+                !string.IsNullOrWhiteSpace(dto.Street) ||
+                !string.IsNullOrWhiteSpace(dto.City))
+            {
+                lead.Address = new Address
+                {
+                    Cep = dto.Cep,
+                    Street = dto.Street,
+                    Number = dto.Number,
+                    Neighborhood = dto.Neighborhood,
+                    City = dto.City,
+                    State = dto.State
+                };
+            }
+
+            _db.Leads.Add(lead);
+            await _db.SaveChangesAsync();
+
+            return await MapToDetailDtoAsync(lead.Id);
+        }
+
+        public async Task<LeadDetailDto> UpdateAsync(Guid id, LeadUpdateDto dto)
+        {
+            var lead = await _db.Leads
+                .Include(l => l.Address)
+                .Include(l => l.Source)
+                .Include(l => l.ResponsibleUser)
+                .FirstOrDefaultAsync(l => l.Id == id);
+
+            if (lead == null)
+                throw new Exception("Lead não encontrado.");
+
+            lead.Name = dto.Name;
+            lead.Phone = dto.Phone;
+            lead.Email = dto.Email;
+            lead.Gender = dto.Gender;
+            lead.BirthDate = dto.BirthDate;
+            lead.SourceId = dto.SourceId;
+            lead.ResponsibleUserId = dto.ResponsibleUserId;
+            lead.Status = dto.Status;
+            lead.Temperature = dto.Temperature;
+            lead.NextActionDate = dto.NextActionDate;
+            lead.Notes = dto.Notes;
+            lead.UpdatedAt = DateTime.UtcNow;
+
+            if (lead.Address == null &&
+                (!string.IsNullOrWhiteSpace(dto.Cep) ||
+                 !string.IsNullOrWhiteSpace(dto.Street) ||
+                 !string.IsNullOrWhiteSpace(dto.City)))
+            {
+                lead.Address = new Address
+                {
+                    LeadId = lead.Id,
+                    Cep = dto.Cep,
+                    Street = dto.Street,
+                    Number = dto.Number,
+                    Neighborhood = dto.Neighborhood,
+                    City = dto.City,
+                    State = dto.State
+                };
+            }
+            else if (lead.Address != null)
+            {
+                lead.Address.Cep = dto.Cep;
+                lead.Address.Street = dto.Street;
+                lead.Address.Number = dto.Number;
+                lead.Address.Neighborhood = dto.Neighborhood;
+                lead.Address.City = dto.City;
+                lead.Address.State = dto.State;
+            }
+
+            await _db.SaveChangesAsync();
+
+            return await MapToDetailDtoAsync(lead.Id);
+        }
+
+        public async Task DeleteAsync(Guid id)
+        {
+            var lead = await _db.Leads.FirstOrDefaultAsync(l => l.Id == id);
+
+            if (lead == null)
+                throw new Exception("Lead não encontrado.");
+
+            _db.Leads.Remove(lead);
+            await _db.SaveChangesAsync();
+        }
+
+        public async Task<LeadDetailDto?> GetByIdAsync(Guid id)
+        {
+            return await MapToDetailDtoAsync(id);
+        }
+
+        public async Task<IReadOnlyList<LeadListItemDto>> GetAllAsync(
+            LeadStatus? status = null,
+            Guid? responsibleId = null,
+            Guid? sourceId = null,
+            string? search = null)
+        {
+            var query = _db.Leads
+                .Include(l => l.Source)
+                .Include(l => l.ResponsibleUser)
+                .AsQueryable();
+
+            if (status.HasValue)
+                query = query.Where(l => l.Status == status.Value);
+
+            if (responsibleId.HasValue)
+                query = query.Where(l => l.ResponsibleUserId == responsibleId.Value);
+
+            if (sourceId.HasValue)
+                query = query.Where(l => l.SourceId == sourceId.Value);
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var term = search.Trim().ToLower();
+                query = query.Where(l =>
+                    l.Name.ToLower().Contains(term) ||
+                    (l.Phone != null && l.Phone.Contains(term)) ||
+                    (l.Email != null && l.Email.ToLower().Contains(term)));
+            }
+
+            var results = await query
+                .OrderByDescending(l => l.CreatedAt)
+                .ToListAsync();
+
+            return results.Select(l => new LeadListItemDto
+            {
+                Id = l.Id,
+                Name = l.Name,
+                Phone = l.Phone,
+                Email = l.Email,
+                SourceName = l.Source?.Name,
+                ResponsibleName = l.ResponsibleUser?.FullName,
+                Status = l.Status,
+                Temperature = l.Temperature,
+                CreatedAt = l.CreatedAt,
+                NextActionDate = l.NextActionDate
+            }).ToList();
+        }
+
+        private async Task<LeadDetailDto?> MapToDetailDtoAsync(Guid id)
+        {
+            var lead = await _db.Leads
+                .Include(l => l.Address)
+                .Include(l => l.Source)
+                .Include(l => l.ResponsibleUser)
+                .FirstOrDefaultAsync(l => l.Id == id);
+
+            if (lead == null)
+                return null;
+
+            return new LeadDetailDto
+            {
+                Id = lead.Id,
+                Name = lead.Name,
+                Phone = lead.Phone,
+                Email = lead.Email,
+                Gender = lead.Gender,
+                BirthDate = lead.BirthDate,
+                SourceId = lead.SourceId,
+                SourceName = lead.Source?.Name,
+                ResponsibleUserId = lead.ResponsibleUserId,
+                ResponsibleName = lead.ResponsibleUser?.FullName,
+                Status = lead.Status,
+                Temperature = lead.Temperature,
+                CreatedAt = lead.CreatedAt,
+                UpdatedAt = lead.UpdatedAt,
+                NextActionDate = lead.NextActionDate,
+                Notes = lead.Notes,
+                Cep = lead.Address?.Cep,
+                Street = lead.Address?.Street,
+                Number = lead.Address?.Number,
+                Neighborhood = lead.Address?.Neighborhood,
+                City = lead.Address?.City,
+                State = lead.Address?.State
+            };
+        }
+    }
+}
