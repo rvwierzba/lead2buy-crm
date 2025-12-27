@@ -40,6 +40,8 @@
 </template>
 
 <script setup>
+import { computed } from 'vue'
+
 const props = defineProps({
   item: { type: Object, required: true },
   index: { type: Number, required: true }

@@ -8,8 +8,8 @@
 
     <!-- BOTÕES DE EXPORTAÇÃO -->
     <div class="export-buttons">
-      <button @click="exportPdf">Exportar PDF</button>
-      <button @click="exportExcel">Exportar Excel</button>
+      <button @click="handleExportPdf">Exportar PDF</button>
+      <button @click="handleExportExcel">Exportar Excel</button>
     </div>
 
     <!-- LOADING GLOBAL -->
@@ -52,6 +52,7 @@
 import { ref, onMounted, computed } from 'vue'
 import { useReportStore } from '@/stores/reportStore'
 import { exportPDF, exportExcel } from '@/services/exportService'
+import api from '@/services/apiService'
 
 /* ============================
    COMPONENTES DE FUNIL
@@ -111,13 +112,12 @@ function closeUserPanel() {
 /**============================
  * HISTÓRICO DO USUÁRIO
  =============================*/
- const userHistory = ref(null)
+const userHistory = ref(null)
 
 async function fetchUserHistory(userId) {
   const res = await api.get(`/reports/user-history/${userId}`)
   userHistory.value = res.data
 }
-
 
 /* ============================
    LOADING GLOBAL
@@ -127,7 +127,7 @@ const globalLoading = computed(() => reports.globalLoading)
 /* ============================
    EXPORTAÇÃO
 ============================ */
-function exportPdf() {
+function handleExportPdf() {
   exportPDF(
     reports.funnel,
     reports.funnelCompare,
@@ -137,7 +137,7 @@ function exportPdf() {
   )
 }
 
-function exportExcel() {
+function handleExportExcel() {
   exportExcel(
     reports.funnel,
     reports.funnelCompare,
