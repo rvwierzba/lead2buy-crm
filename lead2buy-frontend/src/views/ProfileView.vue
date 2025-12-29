@@ -37,7 +37,7 @@
 
 <script setup>
 import { ref } from 'vue'
-import api from '@/services/api'
+import api from '@/services/apiService'
 import { useAuthStore } from '@/stores/authStore'
 
 const auth = useAuthStore()
