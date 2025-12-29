@@ -9,7 +9,7 @@ import { setupRouterGuards } from './guards'
 adminRoutes.push({
   path: '/admin/goals/audit',
   name: 'GoalsAudit',
-  component: () => import('@/views/goals/GoalsAuditView.vue'),
+  component: () => import('@/views/Goals/GoalsAuditView.vue'),
   meta: { requiresAuth: true, role: 'Admin' }
 })
 
