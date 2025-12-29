@@ -112,7 +112,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { useGoalsStore } from '@/stores/goalStore'
+import { useGoalsStore } from '@/stores/goalsStore'
 import { useUserStore } from '@/stores/userStore'
 
 const router = useRouter()
