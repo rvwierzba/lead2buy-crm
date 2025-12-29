@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
-import axios from '@/services/axios'
+import api from '@/services/apiService'
+
 
 export const useGoalsStore = defineStore('goalsStore', {
     state: () => ({
@@ -30,7 +31,7 @@ export const useGoalsStore = defineStore('goalsStore', {
             this.clearErrors()
 
             try {
-                const { data } = await axios.get(`/goals/user/${userId}`, {
+                const { data } = await api.get(`/goals/user/${userId}`, {
                     params: { period }
                 })
 
@@ -50,7 +51,7 @@ export const useGoalsStore = defineStore('goalsStore', {
             this.clearErrors()
 
             try {
-                const { data } = await axios.get('/goals/team', {
+                const { data } = await api.get('/goals/team', {
                     params: { period }
                 })
 
@@ -70,7 +71,7 @@ export const useGoalsStore = defineStore('goalsStore', {
             this.clearErrors()
 
             try {
-                const { data } = await axios.get('/goals/user/list', {
+                const { data } = await api.get('/goals/user/list', {
                     params: { period }
                 })
 
@@ -92,7 +93,7 @@ export const useGoalsStore = defineStore('goalsStore', {
             this.clearErrors()
 
             try {
-                const { data } = await axios.get('/goals/team/list', {
+                const { data } = await api.get('/goals/team/list', {
                     params: { period }
                 })
 
@@ -114,7 +115,7 @@ export const useGoalsStore = defineStore('goalsStore', {
             this.clearErrors()
 
             try {
-                const { data } = await axios.get(`/goals/${id}`)
+                const { data } = await api.get(`/goals/${id}`)
                 return data ?? null
             } catch (err) {
                 this.error = 'Erro ao buscar meta.'
@@ -132,7 +133,7 @@ export const useGoalsStore = defineStore('goalsStore', {
             this.clearErrors()
 
             try {
-                const { data } = await axios.post('/goals/save', payload)
+                const { data } = await api.post('/goals/save', payload)
                 return data ?? null
             } catch (err) {
                 this.error = 'Erro ao salvar meta.'
@@ -150,7 +151,7 @@ export const useGoalsStore = defineStore('goalsStore', {
             this.clearErrors()
 
             try {
-                const { data } = await axios.put(`/goals/${id}`, payload)
+                const { data } = await api.put(`/goals/${id}`, payload)
                 return data ?? null
             } catch (err) {
                 this.error = 'Erro ao atualizar meta.'
@@ -168,7 +169,7 @@ export const useGoalsStore = defineStore('goalsStore', {
             this.clearErrors()
 
             try {
-                await axios.delete(`/goals/${id}`)
+                await api.delete(`/goals/${id}`)
                 return true
             } catch (err) {
                 this.error = 'Erro ao excluir meta.'
