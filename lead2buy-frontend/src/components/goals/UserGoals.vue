@@ -46,7 +46,6 @@ import { ref, onMounted, computed } from 'vue'
 import { useGoalsStore } from '@/stores/goalsStore'
 import { useUserStore } from '@/stores/userStore'
 import GoalEditor from './GoalEditor.vue'
-import { computed } from 'vue'
 
 
 const props = defineProps({
