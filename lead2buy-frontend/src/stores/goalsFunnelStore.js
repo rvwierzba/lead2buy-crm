@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import axios from '@/services/axios'
+import api from '@/services/apiService'
 
 export const useGoalsFunnelStore = defineStore('goalsFunnelStore', {
     state: () => ({
@@ -19,7 +19,7 @@ export const useGoalsFunnelStore = defineStore('goalsFunnelStore', {
             this.error = null
 
             try {
-                const { data } = await axios.get('/goals/funnel', {
+                const { data } = await api.get('/goals/funnel', {
                     params: { period, userId }
                 })
 
