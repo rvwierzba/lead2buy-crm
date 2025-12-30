@@ -196,4 +196,5 @@ const apiService = {
   }
 }
 
+export { apiClient }
 export default apiService
