@@ -31,7 +31,7 @@ export const useGoalsStore = defineStore('goalsStore', {
             this.clearErrors()
 
             try {
-                const { data } = await api.get(`/goals/user/${userId}`, {
+                const { data } = await apiClient.get(`/goals/user/${userId}`, {
                     params: { period }
                 })
 
@@ -42,6 +42,7 @@ export const useGoalsStore = defineStore('goalsStore', {
                 this.setLoading(false)
             }
         },
+
 
         // ============================================================
         // GET — META DO TIME POR PERÍODO
