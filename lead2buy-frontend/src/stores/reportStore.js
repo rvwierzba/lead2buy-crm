@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import api from '@/api'
+import { apiClient } from '@/services/apiService'
 import { useFilterStore } from './filterStore'
 
 export const useReportStore = defineStore('reports', () => {
@@ -54,7 +54,7 @@ export const useReportStore = defineStore('reports', () => {
     async function fetchFunnel() {
         loading.value = true
         try {
-            const { data } = await api.get('/reports/funnel', { params: buildParams() })
+            const { data } = await apiClient.get('/reports/funnel', { params: buildParams() })
             funnel.value = data
         } finally {
             loading.value = false
@@ -64,7 +64,7 @@ export const useReportStore = defineStore('reports', () => {
     async function fetchFunnelCompare() {
         loading.value = true
         try {
-            const { data } = await api.get('/reports/funnel/compare', { params: buildParams() })
+            const { data } = await apiClient.get('/reports/funnel/compare', { params: buildParams() })
             funnelCompare.value = data
         } finally {
             loading.value = false
@@ -74,7 +74,7 @@ export const useReportStore = defineStore('reports', () => {
     async function fetchSalesByCity() {
         loading.value = true
         try {
-            const { data } = await api.get('/reports/sales-by-city', { params: buildParams() })
+            const { data } = await apiClient.get('/reports/sales-by-city', { params: buildParams() })
             salesByCity.value = data
         } finally {
             loading.value = false
@@ -84,7 +84,7 @@ export const useReportStore = defineStore('reports', () => {
     async function fetchPerformanceBySource() {
         loading.value = true
         try {
-            const { data } = await api.get('/reports/performance-by-source', { params: buildParams() })
+            const { data } = await apiClient.get('/reports/performance-by-source', { params: buildParams() })
             performanceBySource.value = data
         } finally {
             loading.value = false
@@ -94,7 +94,7 @@ export const useReportStore = defineStore('reports', () => {
     async function fetchPerformanceByUser() {
         loading.value = true
         try {
-            const { data } = await api.get('/reports/performance-by-user', { params: buildParams() })
+            const { data } = await apiClient.get('/reports/performance-by-user', { params: buildParams() })
             performanceByUser.value = data
         } finally {
             loading.value = false
@@ -104,7 +104,7 @@ export const useReportStore = defineStore('reports', () => {
     async function fetchInsights() {
         loading.value = true
         try {
-            const { data } = await api.get('/reports/insights', { params: buildParams() })
+            const { data } = await apiClient.get('/reports/insights', { params: buildParams() })
             insights.value = data
         } finally {
             loading.value = false
@@ -114,7 +114,7 @@ export const useReportStore = defineStore('reports', () => {
     async function fetchGeoMap() {
         loading.value = true
         try {
-            const { data } = await api.get('/reports/map', { params: buildParams() })
+            const { data } = await apiClient.get('/reports/map', { params: buildParams() })
             geoMap.value = data
         } finally {
             loading.value = false
@@ -124,7 +124,7 @@ export const useReportStore = defineStore('reports', () => {
     async function fetchTimeline() {
         loading.value = true
         try {
-            const { data } = await api.get('/reports/timeline', { params: buildParams() })
+            const { data } = await apiClient.get('/reports/timeline', { params: buildParams() })
             timeline.value = data
         } finally {
             loading.value = false
@@ -137,7 +137,7 @@ export const useReportStore = defineStore('reports', () => {
     async function fetchUserHistory(userId) {
         loading.value = true
         try {
-            const { data } = await api.get(`/reports/user-history/${userId}`)
+            const { data } = await apiClient.get(`/reports/user-history/${userId}`)
             userHistory.value = data
         } finally {
             loading.value = false
@@ -150,7 +150,7 @@ export const useReportStore = defineStore('reports', () => {
     async function fetchUserSources(userId) {
         loading.value = true
         try {
-            const { data } = await api.get(`/reports/user-sources/${userId}`)
+            const { data } = await apiClient.get(`/reports/user-sources/${userId}`)
             userSources.value = data
         } finally {
             loading.value = false

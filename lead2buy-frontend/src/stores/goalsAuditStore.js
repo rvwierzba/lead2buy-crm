@@ -1,5 +1,5 @@
 import { defineStore } from "pinia";
-import api from "@/services/apiService"
+import { apiClient } from "@/services/apiService"
 
 export const useGoalsAuditStore = defineStore("goalsAudit", {
     state: () => ({
@@ -19,7 +19,7 @@ export const useGoalsAuditStore = defineStore("goalsAudit", {
                 if (filters.type) params.type = filters.type;
                 if (filters.action) params.action = filters.action;
 
-                const { data } = await api.get("/goals/audit", { params });
+                const { data } = await apiClient.get("/goals/audit", { params });
                 this.audits = data;
             } finally {
                 this.loading = false;

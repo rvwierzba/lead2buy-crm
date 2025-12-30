@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import api from '@/services/apiService'
+import { apiClient } from '@/services/apiService'
 
 
 export const useGoalsStore = defineStore('goalsStore', {
@@ -51,7 +51,7 @@ export const useGoalsStore = defineStore('goalsStore', {
             this.clearErrors()
 
             try {
-                const { data } = await api.get('/goals/team', {
+                const { data } = await apiClient.get('/goals/team', {
                     params: { period }
                 })
 
@@ -71,7 +71,7 @@ export const useGoalsStore = defineStore('goalsStore', {
             this.clearErrors()
 
             try {
-                const { data } = await api.get('/goals/user/list', {
+                const { data } = await apiClient.get('/goals/user/list', {
                     params: { period }
                 })
 
@@ -93,7 +93,7 @@ export const useGoalsStore = defineStore('goalsStore', {
             this.clearErrors()
 
             try {
-                const { data } = await api.get('/goals/team/list', {
+                const { data } = await apiClient.get('/goals/team/list', {
                     params: { period }
                 })
 
@@ -115,7 +115,7 @@ export const useGoalsStore = defineStore('goalsStore', {
             this.clearErrors()
 
             try {
-                const { data } = await api.get(`/goals/${id}`)
+                const { data } = await apiClient.get(`/goals/${id}`)
                 return data ?? null
             } catch (err) {
                 this.error = 'Erro ao buscar meta.'
@@ -133,7 +133,7 @@ export const useGoalsStore = defineStore('goalsStore', {
             this.clearErrors()
 
             try {
-                const { data } = await api.post('/goals/save', payload)
+                const { data } = await apiClient.post('/goals/save', payload)
                 return data ?? null
             } catch (err) {
                 this.error = 'Erro ao salvar meta.'
@@ -151,7 +151,7 @@ export const useGoalsStore = defineStore('goalsStore', {
             this.clearErrors()
 
             try {
-                const { data } = await api.put(`/goals/${id}`, payload)
+                const { data } = await apiClient.put(`/goals/${id}`, payload)
                 return data ?? null
             } catch (err) {
                 this.error = 'Erro ao atualizar meta.'
@@ -169,7 +169,7 @@ export const useGoalsStore = defineStore('goalsStore', {
             this.clearErrors()
 
             try {
-                await api.delete(`/goals/${id}`)
+                await apiClient.delete(`/goals/${id}`)
                 return true
             } catch (err) {
                 this.error = 'Erro ao excluir meta.'
