@@ -1,11 +1,11 @@
-import api from './api'
+import { apiClient } from '@/services/apiService'
 
 export default {
     getCompany() {
-        return api.get('/company')
+        return apiClient.get('/company')
     },
 
     updateCompany(data) {
-        return api.put('/company', data)
+        return apiClient.put('/company', data)
     }
 }
