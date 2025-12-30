@@ -63,7 +63,7 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/userStore'
-import { useGoalsStore } from '@/stores/goalStore'
+import { useGoalsStore } from '@/stores/goalsStore'
 
 const router = useRouter()
 const userStore = useUserStore()
