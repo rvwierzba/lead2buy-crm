@@ -1,15 +1,28 @@
-import api from './api'
+import { apiClient } from '@/services/apiService'
 
 export default {
-    getAll() {
-        return api.get('/users')
+    async getUsers() {
+        const { data } = await apiClient.get('/users')
+        return data
     },
 
-    create(data) {
-        return api.post('/users', data)
+    async getUserById(id) {
+        const { data } = await apiClient.get(`/users/${id}`)
+        return data
     },
 
-    update(id, data) {
-        return api.put(`/users/${id}`, data)
+    async createUser(payload) {
+        const { data } = await apiClient.post('/users', payload)
+        return data
+    },
+
+    async updateUser(id, payload) {
+        const { data } = await apiClient.put(`/users/${id}`, payload)
+        return data
+    },
+
+    async deleteUser(id) {
+        const { data } = await apiClient.delete(`/users/${id}`)
+        return data
     }
 }
