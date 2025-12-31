@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { auditApi } from '@/api'
+import { apiClient } from '@/services/apiService'
 
 export const useAuditStore = defineStore('audit', () => {
     const logs = ref([])
@@ -12,8 +12,8 @@ export const useAuditStore = defineStore('audit', () => {
         error.value = null
 
         try {
-            const { data } = await auditApi.getLogsForLead(leadId)
-            logs.value = data
+            const { data } = await apiClient.get(`/audit/logs/${leadId}`)
+            logs.value = data ?? []
         } catch (err) {
             console.error('Erro ao carregar auditoria:', err)
             error.value = 'Erro ao carregar histórico'
@@ -22,7 +22,7 @@ export const useAuditStore = defineStore('audit', () => {
         }
     }
 
-    // ✅ Atualização em tempo real via SignalR
+    // Atualização em tempo real via SignalR
     function addLog(entry) {
         logs.value.unshift(entry)
     }

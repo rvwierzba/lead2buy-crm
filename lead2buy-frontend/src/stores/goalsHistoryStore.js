@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import api from '@/services/apiService'
+import { apiClient } from '@/services/apiService'
 
 export const useGoalsHistoryStore = defineStore('goalsHistoryStore', {
     state: () => ({
@@ -22,7 +22,7 @@ export const useGoalsHistoryStore = defineStore('goalsHistoryStore', {
             this.clearErrors()
 
             try {
-                const { data } = await api.get('/goals/history', {
+                const { data } = await apiClient.get('/goals/history', {
                     params: { period }
                 })
 

@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { notificationApi } from '@/api'
+import { apiClient } from '@/services/apiService'
 
 export const useNotificationStore = defineStore('notifications', () => {
     const items = ref([])
@@ -10,9 +10,9 @@ export const useNotificationStore = defineStore('notifications', () => {
     async function fetchNotifications() {
         loading.value = true
         try {
-            const { data } = await notificationApi.getAll()
-            items.value = data
-            unread.value = data.filter(n => !n.read).length
+            const { data } = await apiClient.get('/notifications')
+            items.value = data ?? []
+            unread.value = items.value.filter(n => !n.read).length
         } finally {
             loading.value = false
         }

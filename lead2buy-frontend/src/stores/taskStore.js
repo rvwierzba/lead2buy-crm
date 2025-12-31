@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { tasksApi } from '@/api'
+import { apiClient } from '@/services/apiService'
 import signalRService from '@/services/signalRService'
 
 export const useTaskStore = defineStore('tasks', () => {
@@ -12,8 +12,8 @@ export const useTaskStore = defineStore('tasks', () => {
         loading.value = true
         error.value = null
         try {
-            const { data } = await tasksApi.getTasksForLead(leadId)
-            tasks.value = data
+            const { data } = await apiClient.get(`/tasks/lead/${leadId}`)
+            tasks.value = data ?? []
         } catch (err) {
             console.error('Erro ao buscar tarefas:', err)
             error.value = 'Não foi possível carregar as tarefas.'
@@ -26,7 +26,7 @@ export const useTaskStore = defineStore('tasks', () => {
         loading.value = true
         error.value = null
         try {
-            const { data } = await tasksApi.createTask(payload)
+            const { data } = await apiClient.post('/tasks', payload)
             tasks.value.push(data)
             return data
         } catch (err) {
@@ -42,7 +42,7 @@ export const useTaskStore = defineStore('tasks', () => {
         loading.value = true
         error.value = null
         try {
-            const { data } = await tasksApi.updateTask(id, payload)
+            const { data } = await apiClient.put(`/tasks/${id}`, payload)
             const idx = tasks.value.findIndex((t) => t.id === id)
             if (idx !== -1) tasks.value[idx] = data
             return data
@@ -59,7 +59,7 @@ export const useTaskStore = defineStore('tasks', () => {
         loading.value = true
         error.value = null
         try {
-            await tasksApi.deleteTask(id)
+            await apiClient.delete(`/tasks/${id}`)
             tasks.value = tasks.value.filter((t) => t.id !== id)
         } catch (err) {
             console.error('Erro ao excluir tarefa:', err)
@@ -70,7 +70,7 @@ export const useTaskStore = defineStore('tasks', () => {
         }
     }
 
-    // ✅ INTEGRAÇÃO COM SIGNALR (CORRIGIDA)
+    // INTEGRAÇÃO COM SIGNALR
     function registerSignalREvents() {
         if (registerSignalREvents._registered) return
         registerSignalREvents._registered = true

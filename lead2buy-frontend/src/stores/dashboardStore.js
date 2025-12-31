@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import { dashboardApi, goalsApi } from '@/api'
+import { apiClient } from '@/services/apiService'
 import signalRService from '@/services/signalRService'
 
 export const useDashboardStore = defineStore('dashboard', () => {
@@ -10,7 +10,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
     const recentLeads = ref([])
     const upcomingTasks = ref([])
 
-    // 🟦 Metas
+    // Metas
     const userGoal = ref(null)
     const teamGoal = ref(null)
 
@@ -32,11 +32,11 @@ export const useDashboardStore = defineStore('dashboard', () => {
                 recentRes,
                 tasksRes
             ] = await Promise.all([
-                dashboardApi.getDashboardStats(),
-                dashboardApi.getLeadsOverTime(),
-                dashboardApi.getPerformanceBySource(),
-                dashboardApi.getRecentLeads(),
-                dashboardApi.getUpcomingTasks()
+                apiClient.get('/dashboard/statistics'),
+                apiClient.get('/dashboard/leads-over-time'),
+                apiClient.get('/dashboard/performance-by-source'),
+                apiClient.get('/dashboard/recent-leads'),
+                apiClient.get('/dashboard/upcoming-tasks')
             ])
 
             stats.value = statsRes.data
@@ -57,7 +57,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
     // ============================================================
     async function fetchUserGoal(userId, period) {
         try {
-            const res = await goalsApi.getUserGoal(userId, period)
+            const res = await apiClient.get(`/goals/user/${userId}?period=${period}`)
             userGoal.value = res.data
         } catch (err) {
             console.error('Erro ao carregar meta individual:', err)
@@ -66,7 +66,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
 
     async function fetchTeamGoal(period) {
         try {
-            const res = await goalsApi.getTeamGoal(period)
+            const res = await apiClient.get(`/goals/team?period=${period}`)
             teamGoal.value = res.data
         } catch (err) {
             console.error('Erro ao carregar meta do time:', err)
@@ -117,7 +117,6 @@ export const useDashboardStore = defineStore('dashboard', () => {
         recentLeads,
         upcomingTasks,
 
-        // metas
         userGoal,
         teamGoal,
 

@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { networkApi } from '@/api'
+import { apiClient } from '@/services/apiService'
 
 export const useNetworkStore = defineStore('network', () => {
     const contacts = ref([])
@@ -11,8 +11,8 @@ export const useNetworkStore = defineStore('network', () => {
         loading.value = true
         error.value = null
         try {
-            const { data } = await networkApi.getNetworkContacts()
-            contacts.value = data
+            const { data } = await apiClient.get('/network')
+            contacts.value = data ?? []
         } catch (err) {
             console.error('Erro ao carregar network:', err)
             error.value = 'Não foi possível carregar os contatos.'
@@ -25,7 +25,7 @@ export const useNetworkStore = defineStore('network', () => {
         loading.value = true
         error.value = null
         try {
-            const { data } = await networkApi.createNetworkContact(payload)
+            const { data } = await apiClient.post('/network', payload)
             contacts.value.push(data)
             return data
         } catch (err) {
@@ -41,7 +41,7 @@ export const useNetworkStore = defineStore('network', () => {
         loading.value = true
         error.value = null
         try {
-            const { data } = await networkApi.updateNetworkContact(id, payload)
+            const { data } = await apiClient.put(`/network/${id}`, payload)
             const idx = contacts.value.findIndex((c) => c.id === id)
             if (idx !== -1) contacts.value[idx] = data
             return data
@@ -58,7 +58,7 @@ export const useNetworkStore = defineStore('network', () => {
         loading.value = true
         error.value = null
         try {
-            await networkApi.deleteNetworkContact(id)
+            await apiClient.delete(`/network/${id}`)
             contacts.value = contacts.value.filter((c) => c.id !== id)
         } catch (err) {
             console.error('Erro ao excluir contato:', err)

@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { leadsApi } from '@/api'
+import { apiClient } from '@/services/apiService'
 import signalRService from '@/services/signalRService'
 
 export const useLeadStore = defineStore('leads', () => {
@@ -13,8 +13,10 @@ export const useLeadStore = defineStore('leads', () => {
         loading.value = true
         error.value = null
         try {
-            const { data } = await leadsApi.getLeads(search, status)
-            leads.value = data
+            const { data } = await apiClient.get('/leads', {
+                params: { search, status }
+            })
+            leads.value = data ?? []
         } catch (err) {
             console.error('Erro ao buscar leads:', err)
             error.value = 'Não foi possível carregar os leads.'
@@ -27,7 +29,7 @@ export const useLeadStore = defineStore('leads', () => {
         loading.value = true
         error.value = null
         try {
-            const { data } = await leadsApi.getLeadById(id)
+            const { data } = await apiClient.get(`/leads/${id}`)
             selectedLead.value = data
         } catch (err) {
             console.error('Erro ao buscar lead:', err)
@@ -41,7 +43,7 @@ export const useLeadStore = defineStore('leads', () => {
         loading.value = true
         error.value = null
         try {
-            const { data } = await leadsApi.createLead(payload)
+            const { data } = await apiClient.post('/leads', payload)
             leads.value.push(data)
             return data
         } catch (err) {
@@ -57,7 +59,7 @@ export const useLeadStore = defineStore('leads', () => {
         loading.value = true
         error.value = null
         try {
-            const { data } = await leadsApi.updateLead(id, payload)
+            const { data } = await apiClient.put(`/leads/${id}`, payload)
             const idx = leads.value.findIndex((l) => l.id === id)
             if (idx !== -1) leads.value[idx] = data
             if (selectedLead.value?.id === id) selectedLead.value = data
@@ -75,7 +77,7 @@ export const useLeadStore = defineStore('leads', () => {
         loading.value = true
         error.value = null
         try {
-            await leadsApi.deleteLead(id)
+            await apiClient.delete(`/leads/${id}`)
             leads.value = leads.value.filter((l) => l.id !== id)
             if (selectedLead.value?.id === id) selectedLead.value = null
         } catch (err) {
@@ -87,9 +89,8 @@ export const useLeadStore = defineStore('leads', () => {
         }
     }
 
-    // ✅ INTEGRAÇÃO COM SIGNALR (CORRIGIDA)
+    // INTEGRAÇÃO COM SIGNALR
     function registerSignalREvents() {
-        // Evita registrar duas vezes
         if (registerSignalREvents._registered) return
         registerSignalREvents._registered = true
 
@@ -112,7 +113,6 @@ export const useLeadStore = defineStore('leads', () => {
         })
     }
 
-    // ✅ Registra eventos assim que a store é criada
     registerSignalREvents()
 
     return {

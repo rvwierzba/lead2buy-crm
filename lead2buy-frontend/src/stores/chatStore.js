@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { chatbotApi } from '@/api'
+import { apiClient } from '@/services/apiService'
 
 export const useChatStore = defineStore('chat', () => {
     const conversations = ref([])
@@ -11,8 +11,8 @@ export const useChatStore = defineStore('chat', () => {
     async function fetchConversations() {
         loading.value = true
         try {
-            const { data } = await chatbotApi.getConversations()
-            conversations.value = data
+            const { data } = await apiClient.get('/chatbot/conversations')
+            conversations.value = data ?? []
         } finally {
             loading.value = false
         }
@@ -22,8 +22,8 @@ export const useChatStore = defineStore('chat', () => {
         activeConversationId.value = conversationId
         loading.value = true
         try {
-            const { data } = await chatbotApi.getMessages(conversationId)
-            messages.value = data
+            const { data } = await apiClient.get(`/chatbot/messages/${conversationId}`)
+            messages.value = data ?? []
         } finally {
             loading.value = false
         }
@@ -32,7 +32,7 @@ export const useChatStore = defineStore('chat', () => {
     async function sendMessage(text) {
         if (!activeConversationId.value) return
 
-        const { data } = await chatbotApi.sendMessage({
+        const { data } = await apiClient.post('/chatbot/send', {
             conversationId: activeConversationId.value,
             text
         })
@@ -40,13 +40,12 @@ export const useChatStore = defineStore('chat', () => {
         messages.value.push(data)
     }
 
-    // ✅ Recebimento em tempo real via SignalR
+    // Recebimento em tempo real via SignalR
     function receiveMessage(msg) {
         if (msg.conversationId === activeConversationId.value) {
             messages.value.push(msg)
         }
 
-        // Atualiza lista de conversas
         const conv = conversations.value.find(c => c.id === msg.conversationId)
         if (conv) {
             conv.lastMessage = msg.text
