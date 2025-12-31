@@ -3,7 +3,7 @@
     <h3>{{ title }}</h3>
 
     <!-- Drag & Drop apenas para gestor/admin -->
-    <VueDraggableNext
+    <VueDraggable
       v-if="canDrag"
       v-model="items"
       group="leads"
@@ -14,7 +14,7 @@
       <template #item="{ element }">
         <LeadCard :lead="element" @edit="openEditModal(element)" />
       </template>
-    </VueDraggableNext>
+    </VueDraggable>
 
     <!-- Lista estática para vendedores -->
     <template v-else>
@@ -29,7 +29,7 @@
 
 <script setup>
 import { computed, h } from 'vue'
-import { VueDraggableNext } from 'vue-draggable-plus'
+import VueDraggable from 'vue-draggable-plus'
 import LeadCard from './LeadCard.vue'
 import { useLeadStore } from '@/stores/leadStore'
 import { useModalStore } from '@/stores/modalStore'
