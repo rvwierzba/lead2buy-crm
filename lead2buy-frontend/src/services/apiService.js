@@ -2,8 +2,9 @@ import axios from 'axios'
 import { useAuthStore } from '../stores/authStore'
 
 const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '/api', // ✅ agora dinâmico
-  timeout: 15000, // ✅ evita travamentos
+  // Em produção, defina VITE_API_URL, senão ele usa a URL pública da API
+  baseURL: import.meta.env.VITE_API_URL || 'https://crm.rvwtech.com.br/api',
+  timeout: 15000,
   headers: {
     'Content-Type': 'application/json'
   }
@@ -30,7 +31,7 @@ apiClient.interceptors.response.use(
   async (error) => {
     const authStore = useAuthStore()
 
-    // Token expirado
+    // Token expirado ou inválido
     if (error.response?.status === 401) {
       console.warn('Token inválido ou expirado')
       authStore.logout()
@@ -184,15 +185,15 @@ const apiService = {
     return apiClient.get('/reports/conversion-indicators')
   },
 
-  // 👤 USERS
+  // 👤 USERS (fluxo novo SaaS)
   getUsers() {
-    return apiClient.get('/user')
+    return apiClient.get('/users')
   },
   deleteUser(id) {
-    return apiClient.delete(`/user/${id}`)
+    return apiClient.delete(`/users/${id}`)
   },
   createAdmin(data) {
-    return apiClient.post('/user/create-admin', data)
+    return apiClient.post('/auth/register-admin', data)
   }
 }
 
