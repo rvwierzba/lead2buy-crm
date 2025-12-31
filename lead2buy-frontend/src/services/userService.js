@@ -1,4 +1,5 @@
-import api from '@/services/api'
+import api from './apiService'
+
 
 export default {
     // Lista todos os usuários da empresa do admin logado
