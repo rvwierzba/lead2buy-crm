@@ -6,5 +6,7 @@ namespace Lead2Buy.API.Services.Interfaces
     {
        Task<List<UserListDto>> GetUsersByCompanyAsync(Guid companyId);
        Task UpdateUserAsync(Guid companyId, Guid userId, UpdateUserDto dto);
+       
+
     }
 }

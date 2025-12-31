@@ -18,7 +18,11 @@ namespace Lead2Buy.API.Services.Implementations
         private readonly ICompanyService _companies;
         private readonly IHttpContextAccessor _http;
 
-        public AuthService(AppDbContext db, IConfiguration config, ICompanyService companies, IHttpContextAccessor http)
+        public AuthService(
+            AppDbContext db,
+            IConfiguration config,
+            ICompanyService companies,
+            IHttpContextAccessor http)
         {
             _db = db;
             _config = config;
@@ -27,7 +31,7 @@ namespace Lead2Buy.API.Services.Implementations
         }
 
         // ============================================================
-        // REGISTRO (PÚBLICO OU INTERNO)
+        // REGISTRO
         // ============================================================
         public async Task<AuthResponseDto> RegisterAsync(RegisterDto dto, bool isAdmin = false)
         {
@@ -37,34 +41,26 @@ namespace Lead2Buy.API.Services.Implementations
             if (await _db.Users.AnyAsync(u => u.Email == dto.Email))
                 throw new Exception("Email já está em uso.");
 
-            // Verifica se existe empresa com esse nome
             var normalized = dto.CompanyName.Trim().ToLowerInvariant();
             var existingCompany = await _db.Companies
                 .Include(c => c.Users)
                 .FirstOrDefaultAsync(c => c.NormalizedName == normalized);
 
-            // Verifica se existe usuário logado
             var loggedUserId = _http.HttpContext?.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             User? loggedUser = null;
 
             if (loggedUserId != null)
-            {
                 loggedUser = await _db.Users.FirstOrDefaultAsync(u => u.Id.ToString() == loggedUserId);
-            }
 
             Company company;
 
-            // ============================================================
-            // 1. CADASTRO PÚBLICO (SEM USUÁRIO LOGADO)
-            // ============================================================
+            // CADASTRO PÚBLICO
             if (loggedUser == null)
             {
                 if (existingCompany == null)
                 {
-                    // Criar empresa nova
                     company = await _companies.GetOrCreateByNameAsync(dto.CompanyName, dto.Email);
 
-                    // Primeiro usuário da empresa = ADMIN
                     var adminUser = new User
                     {
                         FullName = dto.FullName,
@@ -82,7 +78,6 @@ namespace Lead2Buy.API.Services.Implementations
                 }
                 else
                 {
-                    // Empresa já existe → funcionário se cadastrando sozinho
                     var newUser = new User
                     {
                         FullName = dto.FullName,
@@ -100,9 +95,7 @@ namespace Lead2Buy.API.Services.Implementations
                 }
             }
 
-            // ============================================================
-            // 2. CADASTRO INTERNO (ADMIN LOGADO)
-            // ============================================================
+            // CADASTRO INTERNO
             if (loggedUser.Role != UserRole.Admin)
                 throw new Exception("Apenas administradores podem criar novos usuários.");
 
@@ -143,7 +136,38 @@ namespace Lead2Buy.API.Services.Implementations
         }
 
         // ============================================================
-        // GERAÇÃO DO TOKEN JWT
+        // USUÁRIO ATUAL (/api/auth/me)
+        // ============================================================
+        public async Task<AuthResponseDto> GetCurrentUserAsync()
+        {
+            var userId = _http.HttpContext?.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (string.IsNullOrWhiteSpace(userId))
+                throw new Exception("Usuário não autenticado.");
+
+            var guid = Guid.Parse(userId);
+
+            var user = await _db.Users
+                .Include(u => u.Company)
+                .FirstOrDefaultAsync(u => u.Id == guid);
+
+            if (user == null)
+                throw new Exception("Usuário não encontrado.");
+
+            return new AuthResponseDto
+            {
+                Token = null!, // não renova token
+                UserId = user.Id,
+                CompanyId = user.CompanyId,
+                FullName = user.FullName,
+                CompanyName = user.CompanyName,
+                Email = user.Email,
+                Role = user.Role.ToString()
+            };
+        }
+
+        // ============================================================
+        // TOKEN JWT
         // ============================================================
         private AuthResponseDto GenerateToken(User user)
         {

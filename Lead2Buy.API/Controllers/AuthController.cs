@@ -16,6 +16,7 @@ namespace Lead2Buy.API.Controllers
             _auth = auth;
         }
 
+        // 🔐 Registro normal
         [HttpPost("register")]
         public async Task<IActionResult> Register(RegisterDto dto)
         {
@@ -23,7 +24,7 @@ namespace Lead2Buy.API.Controllers
             return Ok(result);
         }
 
-        // ✅ Rota secreta para criar administradores
+        // 🔐 Registro de administrador
         [Authorize(Policy = "AdminOnly")]
         [HttpPost("register-admin")]
         public async Task<IActionResult> RegisterAdmin(RegisterDto dto)
@@ -32,10 +33,20 @@ namespace Lead2Buy.API.Controllers
             return Ok(result);
         }
 
+        // 🔐 Login
         [HttpPost("login")]
         public async Task<IActionResult> Login(LoginDto dto)
         {
             var result = await _auth.LoginAsync(dto);
+            return Ok(result);
+        }
+
+        // 🔥 ESSENCIAL PARA O FRONTEND — /auth/me
+        [Authorize]
+        [HttpGet("me")]
+        public async Task<IActionResult> GetCurrentUser()
+        {
+            var result = await _auth.GetCurrentUserAsync();
             return Ok(result);
         }
     }

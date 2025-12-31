@@ -15,5 +15,8 @@ namespace Lead2Buy.API.Services.Interfaces
         /// Realiza login e retorna o token JWT.
         /// </summary>
         Task<AuthResponseDto> LoginAsync(LoginDto dto);
+
+        Task<AuthResponseDto> GetCurrentUserAsync();
+
     }
 }
