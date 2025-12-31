@@ -19,52 +19,61 @@
       <!-- ========================= -->
       <div class="group-title">Metas & Performance</div>
 
-      <RouterLink to="/admin/goals" class="link" active-class="link-active">
-        Metas
-      </RouterLink>
+      <!-- Apenas ADMIN vê essas rotas -->
+      <template v-if="isAdmin">
+        <RouterLink to="/admin/goals" class="link" active-class="link-active">
+          Metas
+        </RouterLink>
 
-      <RouterLink to="/admin/goals/report" class="link" active-class="link-active">
-        Relatório de Metas
-      </RouterLink>
+        <RouterLink to="/admin/goals/report" class="link" active-class="link-active">
+          Relatório de Metas
+        </RouterLink>
 
-      <RouterLink to="/admin/goals/origin" class="link" active-class="link-active">
-        Origens
-      </RouterLink>
+        <RouterLink to="/admin/goals/origin" class="link" active-class="link-active">
+          Origens
+        </RouterLink>
 
-      <RouterLink to="/admin/goals/ranking" class="link" active-class="link-active">
-        Ranking
-      </RouterLink>
+        <RouterLink to="/admin/goals/ranking" class="link" active-class="link-active">
+          Ranking
+        </RouterLink>
 
-      <RouterLink to="/admin/goals/funnel" class="link" active-class="link-active">
-        Funil de Metas
-      </RouterLink>
+        <RouterLink to="/admin/goals/funnel" class="link" active-class="link-active">
+          Funil de Metas
+        </RouterLink>
 
-      <RouterLink to="/admin/goals/insights" class="link" active-class="link-active">
-        Insights de Metas
-      </RouterLink>
+        <RouterLink to="/admin/goals/insights" class="link" active-class="link-active">
+          Insights de Metas
+        </RouterLink>
 
-      <RouterLink to="/admin/insights/ia" class="link" active-class="link-active">
-        Insights IA
-      </RouterLink>
+        <RouterLink to="/admin/insights/ia" class="link" active-class="link-active">
+          Insights IA
+        </RouterLink>
+      </template>
 
       <!-- ========================= -->
       <!-- GRUPO: ADMINISTRAÇÃO -->
       <!-- ========================= -->
-      <div class="group-title">Administração</div>
+      <template v-if="isAdmin">
+        <div class="group-title">Administração</div>
 
-      <RouterLink to="/admin/users" class="link" active-class="link-active">
-        Usuários
-      </RouterLink>
+        <RouterLink to="/admin/users" class="link" active-class="link-active">
+          Usuários
+        </RouterLink>
 
-      <RouterLink to="/admin/create-admin" class="link" active-class="link-active">
-        Criar Admin
-      </RouterLink>
+        <RouterLink to="/admin/create-admin" class="link" active-class="link-active">
+          Criar Admin
+        </RouterLink>
+      </template>
 
     </nav>
   </aside>
 </template>
 
 <script setup>
+import { useAuthStore } from '@/stores/authStore'
+
+const auth = useAuthStore()
+const isAdmin = auth.isAdmin
 </script>
 
 <style scoped>

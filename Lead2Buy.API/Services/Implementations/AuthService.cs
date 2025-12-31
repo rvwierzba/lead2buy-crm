@@ -16,16 +16,18 @@ namespace Lead2Buy.API.Services.Implementations
         private readonly AppDbContext _db;
         private readonly IConfiguration _config;
         private readonly ICompanyService _companies;
+        private readonly IHttpContextAccessor _http;
 
-        public AuthService(AppDbContext db, IConfiguration config, ICompanyService companies)
+        public AuthService(AppDbContext db, IConfiguration config, ICompanyService companies, IHttpContextAccessor http)
         {
             _db = db;
             _config = config;
             _companies = companies;
+            _http = http;
         }
 
         // ============================================================
-        // REGISTRO DE USUÁRIO
+        // REGISTRO (PÚBLICO OU INTERNO)
         // ============================================================
         public async Task<AuthResponseDto> RegisterAsync(RegisterDto dto, bool isAdmin = false)
         {
@@ -35,24 +37,91 @@ namespace Lead2Buy.API.Services.Implementations
             if (await _db.Users.AnyAsync(u => u.Email == dto.Email))
                 throw new Exception("Email já está em uso.");
 
-            // 1. Criar ou recuperar empresa (case-insensitive)
-            var company = await _companies.GetOrCreateByNameAsync(dto.CompanyName, dto.Email);
+            // Verifica se existe empresa com esse nome
+            var normalized = dto.CompanyName.Trim().ToLowerInvariant();
+            var existingCompany = await _db.Companies
+                .Include(c => c.Users)
+                .FirstOrDefaultAsync(c => c.NormalizedName == normalized);
 
-            // 2. Criar usuário vinculado à empresa
-            var user = new User
+            // Verifica se existe usuário logado
+            var loggedUserId = _http.HttpContext?.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            User? loggedUser = null;
+
+            if (loggedUserId != null)
+            {
+                loggedUser = await _db.Users.FirstOrDefaultAsync(u => u.Id.ToString() == loggedUserId);
+            }
+
+            Company company;
+
+            // ============================================================
+            // 1. CADASTRO PÚBLICO (SEM USUÁRIO LOGADO)
+            // ============================================================
+            if (loggedUser == null)
+            {
+                if (existingCompany == null)
+                {
+                    // Criar empresa nova
+                    company = await _companies.GetOrCreateByNameAsync(dto.CompanyName, dto.Email);
+
+                    // Primeiro usuário da empresa = ADMIN
+                    var adminUser = new User
+                    {
+                        FullName = dto.FullName,
+                        CompanyName = dto.CompanyName,
+                        Email = dto.Email,
+                        PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password),
+                        Role = UserRole.Admin,
+                        CompanyId = company.Id
+                    };
+
+                    _db.Users.Add(adminUser);
+                    await _db.SaveChangesAsync();
+
+                    return GenerateToken(adminUser);
+                }
+                else
+                {
+                    // Empresa já existe → funcionário se cadastrando sozinho
+                    var newUser = new User
+                    {
+                        FullName = dto.FullName,
+                        CompanyName = existingCompany.Name,
+                        Email = dto.Email,
+                        PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password),
+                        Role = UserRole.User,
+                        CompanyId = existingCompany.Id
+                    };
+
+                    _db.Users.Add(newUser);
+                    await _db.SaveChangesAsync();
+
+                    return GenerateToken(newUser);
+                }
+            }
+
+            // ============================================================
+            // 2. CADASTRO INTERNO (ADMIN LOGADO)
+            // ============================================================
+            if (loggedUser.Role != UserRole.Admin)
+                throw new Exception("Apenas administradores podem criar novos usuários.");
+
+            company = await _db.Companies.FirstAsync(c => c.Id == loggedUser.CompanyId);
+
+            var internalUser = new User
             {
                 FullName = dto.FullName,
-                CompanyName = dto.CompanyName,
+                CompanyName = company.Name,
                 Email = dto.Email,
                 PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password),
                 Role = isAdmin ? UserRole.Admin : UserRole.User,
                 CompanyId = company.Id
             };
 
-            _db.Users.Add(user);
+            _db.Users.Add(internalUser);
             await _db.SaveChangesAsync();
 
-            return GenerateToken(user);
+            return GenerateToken(internalUser);
         }
 
         // ============================================================

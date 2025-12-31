@@ -1,28 +1,23 @@
-import { apiClient } from '@/services/apiService'
+import api from '@/services/api'
 
 export default {
-    async getUsers() {
-        const { data } = await apiClient.get('/users')
-        return data
+    // Lista todos os usuários da empresa do admin logado
+    getAll() {
+        return api.get('/users')
     },
 
-    async getUserById(id) {
-        const { data } = await apiClient.get(`/users/${id}`)
-        return data
+    // Cria um usuário comum (funcionário)
+    createUser(payload) {
+        return api.post('/auth/register', payload)
     },
 
-    async createUser(payload) {
-        const { data } = await apiClient.post('/users', payload)
-        return data
+    // Cria um administrador interno
+    createAdmin(payload) {
+        return api.post('/auth/register-admin', payload)
     },
 
-    async updateUser(id, payload) {
-        const { data } = await apiClient.put(`/users/${id}`, payload)
-        return data
-    },
-
-    async deleteUser(id) {
-        const { data } = await apiClient.delete(`/users/${id}`)
-        return data
+    // Atualiza usuário
+    update(id, payload) {
+        return api.put(`/users/${id}`, payload)
     }
 }

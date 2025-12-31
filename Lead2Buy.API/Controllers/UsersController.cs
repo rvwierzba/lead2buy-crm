@@ -2,7 +2,6 @@ using Lead2Buy.API.DTOs.Users;
 using Lead2Buy.API.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.Security.Claims;
 
 namespace Lead2Buy.API.Controllers
 {
@@ -24,6 +23,9 @@ namespace Lead2Buy.API.Controllers
             return Guid.Parse(claim!.Value);
         }
 
+        // ============================================================
+        // LISTAR USUÁRIOS DA EMPRESA
+        // ============================================================
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
@@ -32,14 +34,9 @@ namespace Lead2Buy.API.Controllers
             return Ok(users);
         }
 
-        [HttpPost]
-        public async Task<IActionResult> Create([FromBody] CreateUserDto dto)
-        {
-            var companyId = GetCompanyId();
-            await _users.CreateUserAsync(companyId, dto);
-            return Ok(new { message = "Usuário criado com sucesso." });
-        }
-
+        // ============================================================
+        // ATUALIZAR USUÁRIO
+        // ============================================================
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(Guid id, [FromBody] UpdateUserDto dto)
         {

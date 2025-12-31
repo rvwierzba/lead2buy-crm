@@ -10,14 +10,14 @@ export const useAuthStore = defineStore('auth', () => {
   // Autenticação básica
   const isAuthenticated = computed(() => !!token.value)
 
-  // Roles diretas
+  // Roles vindas do backend: "Admin" ou "User"
   const role = computed(() => user.value?.role || null)
-  const isAdmin = computed(() => role.value === 'admin')
-  const isGestor = computed(() => role.value === 'gestor')
-  const isVendedor = computed(() => role.value === 'vendedor')
 
-  // Hierarquia de permissões
-  const hierarchy = ['vendedor', 'gestor', 'admin']
+  const isAdmin = computed(() => role.value === 'Admin')
+  const isUser = computed(() => role.value === 'User')
+
+  // Hierarquia de permissões (se quiser expandir no futuro)
+  const hierarchy = ['User', 'Admin']
 
   function can(requiredRole) {
     if (!role.value) return false
@@ -51,7 +51,7 @@ export const useAuthStore = defineStore('auth', () => {
     loading.value = true
     try {
       const { data } = await apiService.login(credentials)
-      setSession(data.token, data.user)
+      setSession(data.token, data)
     } finally {
       loading.value = false
     }
@@ -81,8 +81,7 @@ export const useAuthStore = defineStore('auth', () => {
 
     isAuthenticated,
     isAdmin,
-    isGestor,
-    isVendedor,
+    isUser,
 
     can,
 

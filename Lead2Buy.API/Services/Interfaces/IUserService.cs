@@ -4,8 +4,7 @@ namespace Lead2Buy.API.Services.Interfaces
 {
     public interface IUserService
     {
-        Task<List<UserListDto>> GetUsersByCompanyAsync(Guid companyId);
-        Task CreateUserAsync(Guid companyId, CreateUserDto dto);
-        Task UpdateUserAsync(Guid companyId, Guid userId, UpdateUserDto dto);
+       Task<List<UserListDto>> GetUsersByCompanyAsync(Guid companyId);
+       Task UpdateUserAsync(Guid companyId, Guid userId, UpdateUserDto dto);
     }
 }

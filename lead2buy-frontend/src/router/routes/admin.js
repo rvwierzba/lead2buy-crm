@@ -12,7 +12,8 @@ export const adminRoutes = [
             {
                 path: 'reports',
                 name: 'admin-reports',
-                component: () => import('@/views/Admin/AdminReportsView.vue')
+                component: () => import('@/views/Admin/AdminReportsView.vue'),
+                meta: { requiresAdmin: true }
             },
 
             // ============================================================
@@ -21,17 +22,20 @@ export const adminRoutes = [
             {
                 path: 'users',
                 name: 'admin-users',
-                component: () => import('@/views/Users/UsersListView.vue')
+                component: () => import('@/views/Users/UsersListView.vue'),
+                meta: { requiresAdmin: true }
             },
             {
                 path: 'users/create',
                 name: 'admin-users-create',
-                component: () => import('@/views/Users/UserCreateView.vue')
+                component: () => import('@/views/Users/UserCreateView.vue'),
+                meta: { requiresAdmin: true }
             },
             {
                 path: 'users/:id',
                 name: 'admin-users-edit',
-                component: () => import('@/views/Users/UserEditView.vue')
+                component: () => import('@/views/Users/UserEditView.vue'),
+                meta: { requiresAdmin: true }
             },
 
             // ============================================================
@@ -40,7 +44,8 @@ export const adminRoutes = [
             {
                 path: 'create-admin',
                 name: 'admin-create-admin',
-                component: () => import('@/views/Admin/AdminCreateAdminView.vue')
+                component: () => import('@/views/Admin/AdminCreateAdminView.vue'),
+                meta: { requiresAdmin: true }
             },
 
             // ============================================================
@@ -49,17 +54,20 @@ export const adminRoutes = [
             {
                 path: 'goals',
                 name: 'admin-goals',
-                component: () => import('@/views/Goals/GoalsAdminView.vue')
+                component: () => import('@/views/Goals/GoalsAdminView.vue'),
+                meta: { requiresAdmin: true }
             },
             {
                 path: 'goals/create',
                 name: 'admin-goals-create',
-                component: () => import('@/views/Goals/GoalCreateView.vue')
+                component: () => import('@/views/Goals/GoalCreateView.vue'),
+                meta: { requiresAdmin: true }
             },
             {
                 path: 'goals/:id',
                 name: 'admin-goals-edit',
-                component: () => import('@/views/Goals/GoalEditView.vue')
+                component: () => import('@/views/Goals/GoalEditView.vue'),
+                meta: { requiresAdmin: true }
             },
 
             // ============================================================
@@ -68,16 +76,18 @@ export const adminRoutes = [
             {
                 path: 'goals/history',
                 name: 'admin-goals-history',
-                component: () => import('@/views/Goals/GoalsHistoryView.vue')
+                component: () => import('@/views/Goals/GoalsHistoryView.vue'),
+                meta: { requiresAdmin: true }
             },
 
             // ============================================================
-            // RELATÓRIO DE METAS (GRÁFICOS + TABELAS)
+            // RELATÓRIO DE METAS
             // ============================================================
             {
                 path: 'goals/report',
                 name: 'admin-goals-report',
-                component: () => import('@/views/Goals/GoalsReportView.vue')
+                component: () => import('@/views/Goals/GoalsReportView.vue'),
+                meta: { requiresAdmin: true }
             },
 
             // ============================================================
@@ -86,7 +96,8 @@ export const adminRoutes = [
             {
                 path: 'goals/audit',
                 name: 'admin-goals-audit',
-                component: () => import('@/views/Goals/GoalsAuditView.vue')
+                component: () => import('@/views/Goals/GoalsAuditView.vue'),
+                meta: { requiresAdmin: true }
             },
 
             // ============================================================
@@ -95,7 +106,8 @@ export const adminRoutes = [
             {
                 path: 'goals/origin',
                 name: 'admin-goals-origin',
-                component: () => import('@/views/Goals/GoalsOriginView.vue')
+                component: () => import('@/views/Goals/GoalsOriginView.vue'),
+                meta: { requiresAdmin: true }
             },
 
             // ============================================================
@@ -104,7 +116,8 @@ export const adminRoutes = [
             {
                 path: 'goals/ranking',
                 name: 'admin-goals-ranking',
-                component: () => import('@/views/Goals/GoalsRankingView.vue')
+                component: () => import('@/views/Goals/GoalsRankingView.vue'),
+                meta: { requiresAdmin: true }
             },
 
             // ============================================================
@@ -113,7 +126,8 @@ export const adminRoutes = [
             {
                 path: 'goals/funnel',
                 name: 'admin-goals-funnel',
-                component: () => import('@/views/Goals/GoalsFunnelView.vue')
+                component: () => import('@/views/Goals/GoalsFunnelView.vue'),
+                meta: { requiresAdmin: true }
             },
 
             // ============================================================
@@ -122,7 +136,8 @@ export const adminRoutes = [
             {
                 path: 'goals/insights',
                 name: 'admin-goals-insights',
-                component: () => import('@/views/Goals/GoalsInsightsView.vue')
+                component: () => import('@/views/Goals/GoalsInsightsView.vue'),
+                meta: { requiresAdmin: true }
             },
 
             // ============================================================
@@ -131,7 +146,8 @@ export const adminRoutes = [
             {
                 path: 'insights/ia',
                 name: 'admin-insights-ia',
-                component: () => import('@/views/Insights/InsightsIaView.vue')
+                component: () => import('@/views/Insights/InsightsIaView.vue'),
+                meta: { requiresAdmin: true }
             }
 
         ]
