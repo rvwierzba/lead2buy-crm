@@ -86,7 +86,8 @@ async function submit() {
       name: name.value,
       company: company.value,
       email: email.value,
-      password: password.value
+      password: password.value,
+      confirmPassword: confirmPassword.value
     })
 
     router.push('/login')
