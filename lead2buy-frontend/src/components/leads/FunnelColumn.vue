@@ -28,7 +28,7 @@
 
 <script setup>
 import { computed, h } from 'vue'
-import { Draggable } from 'vue-draggable-plus'
+import Draggable from 'vue-draggable-plus'
 import LeadCard from './LeadCard.vue'
 import { useLeadStore } from '@/stores/leadStore'
 import { useModalStore } from '@/stores/modalStore'
