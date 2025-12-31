@@ -50,4 +50,119 @@ Ela oferece um fluxo completo de acompanhamento de leads, oportunidades e client
 ---
 
 # Estrutura do Projeto
+/backend
+/Controllers
+/Services
+/Repositories
+/Domain
+/DTOs
+/Enums
+/Migrations
+Program.cs
+appsettings.json
+
+/frontend
+/src
+/components
+/views
+/stores
+/services
+/router
+App.vue
+main.js
+
+Código
+
+---
+
+# Funcionalidades do CRM
+
+## Gestão de Leads
+- Cadastro completo  
+- Origem dinâmica  
+- Temperatura (Frio, Morno, Quente)  
+- Tipo de interação  
+- Observações  
+- Histórico  
+
+## Oportunidades
+- Data da proposta  
+- Ticket médio  
+- Observações  
+- Agendamento  
+- Endereço  
+
+## Clientes Convertidos
+- Data de fechamento  
+- Valor pago  
+- Ticket  
+- Observações  
+
+## Ações e Follow‑ups
+- Conclusão de ação em 3 etapas  
+- Agendamento da próxima ação  
+- Mudança de responsável  
+- Follow‑up automático  
+- Registro de comparecimento  
+
+## Calendário de Ações
+- Visão por dia  
+- Ações por responsável  
+- Temperatura  
+- Status  
+- Atrasados  
+
+## Dashboard
+- Total de contatos  
+- Leads  
+- Oportunidades  
+- Convertidos  
+- Gráficos  
+- Insights  
+
+---
+
+# Como Rodar Localmente
+
+## Back‑end
+```bash
+cd backend
+dotnet restore
+dotnet run
+API disponível em: http://localhost:5000
+```
+##Front‑end
+```bash
+cd frontend
+npm install
+npm run dev
+Front disponível em: http://localhost:5173
+```
+##CI/CD (GitHub Actions)
+Build e testes automáticos do back‑end
+
+-Build e testes do front‑end
+
+-Deploy automatizado para VPS
+
+-Deploy em Produção (VPS + Nginx + SSL)
+API rodando como serviço systemd
+
+-Front‑end servido via Nginx
+
+-Certificado SSL via Let’s Encrypt
+
+-Proxy reverso para API e SignalR
+
+##Contribuição
+-Commits seguindo Conventional Commits
+
+-Pull requests com descrição clara
+
+-Issues organizadas por módulo
+
+##Licença
+-Projeto privado — uso interno.
+
+
 
