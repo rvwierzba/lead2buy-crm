@@ -2,8 +2,7 @@
   <div class="column">
     <h3>{{ title }}</h3>
 
-    <!-- Drag & Drop apenas para gestor/admin -->
-    <VueDraggable
+    <draggable
       v-if="canDrag"
       v-model="items"
       group="leads"
@@ -14,9 +13,8 @@
       <template #item="{ element }">
         <LeadCard :lead="element" @edit="openEditModal(element)" />
       </template>
-    </VueDraggable>
+    </draggable>
 
-    <!-- Lista estática para vendedores -->
     <template v-else>
       <div v-for="lead in items" :key="lead.id">
         <LeadCard :lead="lead" />
@@ -29,7 +27,7 @@
 
 <script setup>
 import { computed, h } from 'vue'
-import VueDraggable from 'vue-draggable-plus'
+import draggable from 'vuedraggable'
 import LeadCard from './LeadCard.vue'
 import { useLeadStore } from '@/stores/leadStore'
 import { useModalStore } from '@/stores/modalStore'
@@ -46,10 +44,8 @@ const leadStore = useLeadStore()
 const modal = useModalStore()
 const auth = useAuthStore()
 
-// Permissão para mover leads
 const canDrag = computed(() => auth.can('gestor'))
 
-// v-model do Draggable precisa de um computed
 const items = computed({
   get: () => props.leads,
   set: () => {}
@@ -64,7 +60,6 @@ async function onChange(evt) {
   await leadStore.updateLead(lead.id, { status: props.status })
 }
 
-// Abrir modal de edição — só gestor/admin
 function openEditModal(lead) {
   if (!auth.can('gestor')) return
 
