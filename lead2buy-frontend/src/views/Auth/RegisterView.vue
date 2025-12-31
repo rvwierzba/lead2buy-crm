@@ -3,14 +3,14 @@
     <form @submit.prevent="submit">
       <div class="form">
         <input
-          v-model="name"
+          v-model="fullName"
           class="input"
           placeholder="Nome completo"
           required
         />
 
         <input
-          v-model="company"
+          v-model="companyName"
           class="input"
           placeholder="Nome da empresa"
           required
@@ -63,8 +63,9 @@ import AuthLayout from '@/layouts/AuthLayout.vue'
 
 const router = useRouter()
 
-const name = ref('')
-const company = ref('')
+// 🔥 NOMES CORRETOS PARA O BACKEND
+const fullName = ref('')
+const companyName = ref('')
 const email = ref('')
 const password = ref('')
 const confirmPassword = ref('')
@@ -83,8 +84,8 @@ async function submit() {
 
   try {
     await authApi.register({
-      name: name.value,
-      company: company.value,
+      fullName: fullName.value,
+      companyName: companyName.value,
       email: email.value,
       password: password.value,
       confirmPassword: confirmPassword.value
