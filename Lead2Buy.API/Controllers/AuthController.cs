@@ -48,6 +48,24 @@ namespace Lead2Buy.API.Controllers
         {
             var result = await _auth.GetCurrentUserAsync();
             return Ok(result);
+            
         }
+
+        // ESQUECEU A SENHA
+
+        [HttpPost("forgot-password")]
+        public async Task<IActionResult> ForgotPassword(ForgotPasswordDto dto)
+        {
+            await _auth.ForgotPasswordAsync(dto);
+            return Ok(new { message = "Se o email existir, enviaremos instruções." });
+        }
+
+        [HttpPost("reset-password")]
+        public async Task<IActionResult> ResetPassword(ResetPasswordDto dto)
+        {
+            await _auth.ResetPasswordAsync(dto);
+            return Ok(new { message = "Senha redefinida com sucesso." });
+        }
+
     }
 }

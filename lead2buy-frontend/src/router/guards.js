@@ -7,17 +7,17 @@ export function setupRouterGuards(router) {
         const isAuthenticated = authStore.isAuthenticated
         const isAdmin = authStore.isAdmin
 
-        // 1. Rota exige login
+        // 1. Rotas que exigem autenticação
         if (to.meta.requiresAuth && !isAuthenticated) {
             return { name: 'login' }
         }
 
-        // 2. Rota só para visitantes (login, register)
+        // 2. Rotas exclusivas para visitantes (login, register, forgot/reset password)
         if (to.meta.guestOnly && isAuthenticated) {
             return { name: 'dashboard' }
         }
 
-        // 3. Rota exige admin
+        // 3. Rotas que exigem permissão de administrador
         if (to.meta.requiresAdmin && !isAdmin) {
             return { name: 'dashboard' }
         }

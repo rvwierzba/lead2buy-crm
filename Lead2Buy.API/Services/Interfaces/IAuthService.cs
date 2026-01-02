@@ -18,5 +18,9 @@ namespace Lead2Buy.API.Services.Interfaces
 
         Task<AuthResponseDto> GetCurrentUserAsync();
 
+
+        Task ForgotPasswordAsync(ForgotPasswordDto dto);
+        Task ResetPasswordAsync(ResetPasswordDto dto);
+
     }
 }

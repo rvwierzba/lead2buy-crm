@@ -2,7 +2,6 @@ import axios from 'axios'
 import { useAuthStore } from '../stores/authStore'
 
 const apiClient = axios.create({
-  // Em produção, defina VITE_API_URL, senão ele usa a URL pública da API
   baseURL: import.meta.env.VITE_API_URL || 'https://crm.rvwtech.com.br/api',
   timeout: 15000,
   headers: {
@@ -10,11 +9,13 @@ const apiClient = axios.create({
   }
 })
 
-// ✅ Interceptor de Request — adiciona token
+// ===============================
+// REQUEST INTERCEPTOR
+// ===============================
 apiClient.interceptors.request.use(
   (config) => {
     const authStore = useAuthStore()
-    const token = authStore.getToken()
+    const token = authStore.token
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`
@@ -25,19 +26,20 @@ apiClient.interceptors.request.use(
   (error) => Promise.reject(error)
 )
 
-// ✅ Interceptor de Response — trata 401 e erros globais
+// ===============================
+// RESPONSE INTERCEPTOR
+// ===============================
 apiClient.interceptors.response.use(
   (response) => response,
   async (error) => {
     const authStore = useAuthStore()
 
-    // Token expirado ou inválido
-    if (error.response?.status === 401) {
+    // Evita loop infinito ao validar token
+    if (error.response?.status === 401 && error.config?.url !== '/auth/me') {
       console.warn('Token inválido ou expirado')
       authStore.logout()
     }
 
-    // Erros de rede
     if (!error.response) {
       console.error('Erro de rede ou servidor offline')
     }
@@ -51,8 +53,21 @@ const apiService = {
   register(data) {
     return apiClient.post('/auth/register', data)
   },
+
   login(credentials) {
     return apiClient.post('/auth/login', credentials)
+  },
+
+  forgotPassword(data) {
+    return apiClient.post('/auth/forgot-password', data)
+  },
+
+  resetPassword(data) {
+    return apiClient.post('/auth/reset-password', data)
+  },
+
+  me() {
+    return apiClient.get('/auth/me')
   },
 
   // 👥 LEADS
@@ -79,7 +94,9 @@ const apiService = {
   importLeads(file) {
     const formData = new FormData()
     formData.append('file', file)
-    return apiClient.post('/leads/import', formData)
+    return apiClient.post('/leads/import', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    })
   },
   downloadLeadImportTemplate() {
     return apiClient.get('/leads/import-template', { responseType: 'blob' })
@@ -138,7 +155,9 @@ const apiService = {
     formData.append('prompt', prompt)
     formData.append('file', file)
     formData.append('userId', userId)
-    return apiClient.post('/chatbot/converse-with-attachment', formData)
+    return apiClient.post('/chatbot/converse-with-attachment', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    })
   },
 
   // 🌐 NETWORK

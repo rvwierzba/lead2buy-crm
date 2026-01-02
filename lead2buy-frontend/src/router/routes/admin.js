@@ -2,7 +2,7 @@ export const adminRoutes = [
     {
         path: '/admin',
         component: () => import('@/layouts/AdminLayout.vue'),
-        meta: { requiresAuth: true, requiresAdmin: true },
+        meta: { requiresAuth: true }, // 🔥 apenas login aqui
 
         children: [
 

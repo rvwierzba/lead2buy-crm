@@ -4,34 +4,43 @@ import apiService from '@/services/apiService'
 
 export const useAuthStore = defineStore('auth', () => {
   const token = ref(localStorage.getItem('token') || null)
-  const user = ref(JSON.parse(localStorage.getItem('user') || 'null'))
+  const user = ref(null)
   const loading = ref(false)
 
-  // Autenticação básica
-  const isAuthenticated = computed(() => !!token.value)
+  // ============================
+  // AUTENTICAÇÃO
+  // ============================
+  const isAuthenticated = computed(() => {
+    // Evita considerar "null", "undefined" ou strings inválidas como token válido
+    return typeof token.value === 'string' && token.value.trim().length > 10
+  })
 
-  // Roles vindas do backend: "Admin" ou "User"
-  const role = computed(() => user.value?.role || null)
+  // ============================
+  // ROLE NORMALIZADA
+  // ============================
+  const role = computed(() => {
+    const r = user.value?.role
+
+    if (!r || typeof r !== 'string') return null
+
+    // Normaliza: admin → Admin, ADMIN → Admin, etc.
+    return r.charAt(0).toUpperCase() + r.slice(1).toLowerCase()
+  })
 
   const isAdmin = computed(() => role.value === 'Admin')
   const isUser = computed(() => role.value === 'User')
 
-  // Hierarquia de permissões (se quiser expandir no futuro)
+  // Hierarquia de permissões
   const hierarchy = ['User', 'Admin']
 
   function can(requiredRole) {
     if (!role.value) return false
-
-    const userIndex = hierarchy.indexOf(role.value)
-    const requiredIndex = hierarchy.indexOf(requiredRole)
-
-    return userIndex >= requiredIndex
+    return hierarchy.indexOf(role.value) >= hierarchy.indexOf(requiredRole)
   }
 
-  function getToken() {
-    return token.value
-  }
-
+  // ============================
+  // SESSÃO
+  // ============================
   function setSession(jwt, userData) {
     token.value = jwt
     user.value = userData
@@ -43,32 +52,53 @@ export const useAuthStore = defineStore('auth', () => {
   function clearSession() {
     token.value = null
     user.value = null
+
     localStorage.removeItem('token')
     localStorage.removeItem('user')
   }
 
+  // ============================
+  // LOGIN
+  // ============================
   async function login(credentials) {
     loading.value = true
     try {
       const { data } = await apiService.login(credentials)
-      setSession(data.token, data)
+      setSession(data.token, data.user)
     } finally {
       loading.value = false
     }
   }
 
+  // ============================
+  // LOGOUT
+  // ============================
   function logout() {
     clearSession()
   }
 
+  // ============================
+  // CHECK AUTH (VALIDAÇÃO DO TOKEN)
+  // ============================
   async function checkAuth() {
     const storedToken = localStorage.getItem('token')
     const storedUser = localStorage.getItem('user')
 
-    if (storedToken && storedUser) {
+    if (!storedToken || !storedUser) {
+      clearSession()
+      return
+    }
+
+    try {
+      // Valida token chamando /auth/me
+      const { data } = await apiService.me()
+
       token.value = storedToken
-      user.value = JSON.parse(storedUser)
-    } else {
+      user.value = data
+
+      localStorage.setItem('user', JSON.stringify(data))
+    } catch {
+      // Token expirado ou inválido
       clearSession()
     }
   }
@@ -85,7 +115,6 @@ export const useAuthStore = defineStore('auth', () => {
 
     can,
 
-    getToken,
     login,
     logout,
     checkAuth

@@ -5,14 +5,6 @@ import { privateRoutes } from './routes/private'
 import { adminRoutes } from './routes/admin'
 import { setupRouterGuards } from './guards'
 
-// 🔥 Adiciona a rota da auditoria dentro do adminRoutes
-adminRoutes.push({
-  path: '/admin/goals/audit',
-  name: 'GoalsAudit',
-  component: () => import('@/views/Goals/GoalsAuditView.vue'),
-  meta: { requiresAuth: true, role: 'Admin' }
-})
-
 const routes = [
   ...publicRoutes,
   ...privateRoutes,

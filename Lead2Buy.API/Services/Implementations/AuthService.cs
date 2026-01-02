@@ -207,5 +207,54 @@ namespace Lead2Buy.API.Services.Implementations
                 Role = user.Role.ToString()
             };
         }
+
+
+        public async Task ForgotPasswordAsync(ForgotPasswordDto dto)
+        {
+            var user = await _db.Users.FirstOrDefaultAsync(u => u.Email == dto.Email);
+
+            if (user == null)
+                return; // não revela se existe ou não
+
+            var token = Convert.ToBase64String(Guid.NewGuid().ToByteArray())
+                .Replace("=", "")
+                .Replace("+", "")
+                .Replace("/", "");
+
+            var reset = new PasswordResetToken
+            {
+                UserId = user.Id,
+                Token = token,
+                ExpiresAt = DateTime.UtcNow.AddHours(1)
+            };
+
+            _db.PasswordResetTokens.Add(reset);
+            await _db.SaveChangesAsync();
+
+            // Aqui você envia o email
+            Console.WriteLine($"LINK DE RESET: https://crm.rvwtech.com.br/reset-password?token={token}");
+        }
+
+        public async Task ResetPasswordAsync(ResetPasswordDto dto)
+        {
+            if (dto.NewPassword != dto.ConfirmPassword)
+                throw new Exception("As senhas não coincidem.");
+
+            var token = await _db.PasswordResetTokens
+                .Include(t => t.User)
+                .FirstOrDefaultAsync(t => t.Token == dto.Token && !t.Used);
+
+            if (token == null || token.ExpiresAt < DateTime.UtcNow)
+                throw new Exception("Token inválido ou expirado.");
+
+            token.Used = true;
+
+            token.User.PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.NewPassword);
+
+            await _db.SaveChangesAsync();
+        }
+
+
+        
     }
 }

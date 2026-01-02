@@ -24,6 +24,8 @@ namespace Lead2Buy.API.Data
         public DbSet<GoalAudit> GoalAudits { get; set; }
         public DbSet<Company> Companies { get; set; } = null!;
         public DbSet<Goal> Goals => Set<Goal>();
+        public DbSet<PasswordResetToken> PasswordResetTokens { get; set; }
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

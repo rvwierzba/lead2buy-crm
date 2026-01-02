@@ -4,7 +4,6 @@
       <h2>Dashboard</h2>
 
       <div class="actions">
-        <!-- BOTÃO VISÃO EXECUTIVA -->
         <button class="btn" @click="executiveMode = !executiveMode">
           {{ executiveMode ? 'Modo Detalhado' : 'Visão Executiva' }}
         </button>
@@ -15,7 +14,6 @@
       </div>
     </div>
 
-    <!-- LOADING COM SPINNER -->
     <div v-if="dashboardStore.loading" class="loading">
       <span class="spinner"></span> Carregando dashboard...
     </div>
@@ -24,11 +22,10 @@
       {{ dashboardStore.error }}
     </div>
 
-    <!-- GRID PRINCIPAL -->
     <div v-if="!dashboardStore.loading" class="grid">
 
       <!-- ========================= -->
-      <!-- VISÃO EXECUTIVA (NOVO)   -->
+      <!-- VISÃO EXECUTIVA          -->
       <!-- ========================= -->
       <template v-if="executiveMode">
         <DashboardKpis :report="reportStore.report" />
@@ -39,181 +36,211 @@
       </template>
 
       <!-- ========================= -->
-      <!-- MODO DETALHADO (SEU)     -->
+      <!-- MODO DETALHADO           -->
       <!-- ========================= -->
       <template v-else>
 
         <!-- METAS INDIVIDUAIS -->
-        <div class="card">
-          <h3>Meta Individual ({{ period }})</h3>
+        <div class="card collapsible">
+          <h3 @click="toggle('userGoal')">
+            Meta Individual ({{ period }})
+            <span class="arrow">{{ open.userGoal ? '▲' : '▼' }}</span>
+          </h3>
 
-          <div v-if="!userGoal">
-            Nenhuma meta definida.
-          </div>
+          <div v-show="open.userGoal">
+            <div v-if="!userGoal">
+              Nenhuma meta definida.
+            </div>
 
-          <div v-else class="goal-box">
-            <p><strong>Leads:</strong> {{ userGoal.leads }}</p>
-            <p><strong>Oportunidades:</strong> {{ userGoal.opportunities }}</p>
-            <p><strong>Convertidos:</strong> {{ userGoal.converted }}</p>
-            <p><strong>Receita:</strong> R$ {{ userGoal.revenue }}</p>
-            <p><strong>Taxa Conversão:</strong> {{ userGoal.conversionRate }}%</p>
+            <div v-else class="goal-box">
+              <p><strong>Leads:</strong> {{ userGoal.leads }}</p>
+              <p><strong>Oportunidades:</strong> {{ userGoal.opportunities }}</p>
+              <p><strong>Convertidos:</strong> {{ userGoal.converted }}</p>
+              <p><strong>Receita:</strong> R$ {{ userGoal.revenue }}</p>
+              <p><strong>Taxa Conversão:</strong> {{ userGoal.conversionRate }}%</p>
+            </div>
           </div>
         </div>
 
         <!-- METAS DO TIME -->
-        <div class="card">
-          <h3>Meta do Time ({{ period }})</h3>
+        <div class="card collapsible">
+          <h3 @click="toggle('teamGoal')">
+            Meta do Time ({{ period }})
+            <span class="arrow">{{ open.teamGoal ? '▲' : '▼' }}</span>
+          </h3>
 
-          <div v-if="!teamGoal">
-            Nenhuma meta definida.
-          </div>
+          <div v-show="open.teamGoal">
+            <div v-if="!teamGoal">
+              Nenhuma meta definida.
+            </div>
 
-          <div v-else class="goal-box">
-            <p><strong>Leads:</strong> {{ teamGoal.leads }}</p>
-            <p><strong>Oportunidades:</strong> {{ teamGoal.opportunities }}</p>
-            <p><strong>Convertidos:</strong> {{ teamGoal.converted }}</p>
-            <p><strong>Receita:</strong> R$ {{ teamGoal.revenue }}</p>
-            <p><strong>Taxa Conversão:</strong> {{ teamGoal.conversionRate }}%</p>
-          </div>
-        </div>
-
-        <!-- PROGRESSO DA META (USER) -->
-        <div class="card">
-          <h3>Progresso da meta — você</h3>
-
-          <div v-if="!userGoal">
-            Nenhuma meta individual definida.
-          </div>
-
-          <div v-else class="progress-col">
-            <GoalProgress
-              label="Leads"
-              :current="metrics.leads"
-              :goal="userGoal.leads"
-            />
-            <GoalProgress
-              label="Oportunidades"
-              :current="metrics.opportunities"
-              :goal="userGoal.opportunities"
-            />
-            <GoalProgress
-              label="Convertidos"
-              :current="metrics.converted"
-              :goal="userGoal.converted"
-            />
-            <GoalProgress
-              label="Receita"
-              :current="metrics.revenue"
-              :goal="userGoal.revenue"
-              :isCurrency="true"
-            />
+            <div v-else class="goal-box">
+              <p><strong>Leads:</strong> {{ teamGoal.leads }}</p>
+              <p><strong>Oportunidades:</strong> {{ teamGoal.opportunities }}</p>
+              <p><strong>Convertidos:</strong> {{ teamGoal.converted }}</p>
+              <p><strong>Receita:</strong> R$ {{ teamGoal.revenue }}</p>
+              <p><strong>Taxa Conversão:</strong> {{ teamGoal.conversionRate }}%</p>
+            </div>
           </div>
         </div>
 
-        <!-- PROGRESSO DA META (TIME) -->
-        <div class="card">
-          <h3>Progresso da meta — time</h3>
+        <!-- PROGRESSO USER -->
+        <div class="card collapsible">
+          <h3 @click="toggle('progressUser')">
+            Progresso da meta — você
+            <span class="arrow">{{ open.progressUser ? '▲' : '▼' }}</span>
+          </h3>
 
-          <div v-if="!teamGoal">
-            Nenhuma meta de time definida.
+          <div v-show="open.progressUser">
+            <div v-if="!userGoal">
+              Nenhuma meta individual definida.
+            </div>
+
+            <div v-else class="progress-col">
+              <GoalProgress label="Leads" :current="metrics.leads" :goal="userGoal.leads" />
+              <GoalProgress label="Oportunidades" :current="metrics.opportunities" :goal="userGoal.opportunities" />
+              <GoalProgress label="Convertidos" :current="metrics.converted" :goal="userGoal.converted" />
+              <GoalProgress label="Receita" :current="metrics.revenue" :goal="userGoal.revenue" :isCurrency="true" />
+            </div>
           </div>
+        </div>
 
-          <div v-else class="progress-col">
-            <GoalProgress
-              label="Leads"
-              :current="metrics.leads"
-              :goal="teamGoal.leads"
-            />
-            <GoalProgress
-              label="Convertidos"
-              :current="metrics.converted"
-              :goal="teamGoal.converted"
-            />
-            <GoalProgress
-              label="Receita"
-              :current="metrics.revenue"
-              :goal="teamGoal.revenue"
-              :isCurrency="true"
-            />
+        <!-- PROGRESSO TIME -->
+        <div class="card collapsible">
+          <h3 @click="toggle('progressTeam')">
+            Progresso da meta — time
+            <span class="arrow">{{ open.progressTeam ? '▲' : '▼' }}</span>
+          </h3>
+
+          <div v-show="open.progressTeam">
+            <div v-if="!teamGoal">
+              Nenhuma meta de time definida.
+            </div>
+
+            <div v-else class="progress-col">
+              <GoalProgress label="Leads" :current="metrics.leads" :goal="teamGoal.leads" />
+              <GoalProgress label="Convertidos" :current="metrics.converted" :goal="teamGoal.converted" />
+              <GoalProgress label="Receita" :current="metrics.revenue" :goal="teamGoal.revenue" :isCurrency="true" />
+            </div>
           </div>
         </div>
 
         <!-- META X REALIZADO — VOCÊ -->
-        <GoalPerformanceChart
-          title="Meta x Realizado — Você"
-          v-if="userGoal"
-          :goal-leads="userGoal.leads"
-          :goal-converted="userGoal.converted"
-          :goal-revenue="userGoal.revenue"
-          :current-leads="metrics.leads"
-          :current-converted="metrics.converted"
-          :current-revenue="metrics.revenue"
-        />
+        <div class="card collapsible">
+          <h3 @click="toggle('performanceUser')">
+            Meta x Realizado — Você
+            <span class="arrow">{{ open.performanceUser ? '▲' : '▼' }}</span>
+          </h3>
+
+          <div v-show="open.performanceUser">
+            <GoalPerformanceChart
+              v-if="userGoal"
+              title="Meta x Realizado — Você"
+              :goal-leads="userGoal.leads"
+              :goal-converted="userGoal.converted"
+              :goal-revenue="userGoal.revenue"
+              :current-leads="metrics.leads"
+              :current-converted="metrics.converted"
+              :current-revenue="metrics.revenue"
+            />
+          </div>
+        </div>
 
         <!-- META X REALIZADO — TIME -->
-        <GoalPerformanceChart
-          title="Meta x Realizado — Time"
-          v-if="teamGoal"
-          :goal-leads="teamGoal.leads"
-          :goal-converted="teamGoal.converted"
-          :goal-revenue="teamGoal.revenue"
-          :current-leads="metrics.leads"
-          :current-converted="metrics.converted"
-          :current-revenue="metrics.revenue"
-        />
+        <div class="card collapsible">
+          <h3 @click="toggle('performanceTeam')">
+            Meta x Realizado — Time
+            <span class="arrow">{{ open.performanceTeam ? '▲' : '▼' }}</span>
+          </h3>
+
+          <div v-show="open.performanceTeam">
+            <GoalPerformanceChart
+              v-if="teamGoal"
+              title="Meta x Realizado — Time"
+              :goal-leads="teamGoal.leads"
+              :goal-converted="teamGoal.converted"
+              :goal-revenue="teamGoal.revenue"
+              :current-leads="metrics.leads"
+              :current-converted="metrics.converted"
+              :current-revenue="metrics.revenue"
+            />
+          </div>
+        </div>
 
         <!-- RESUMO -->
-        <div class="card">
-          <h3>Resumo</h3>
-          <p>Total de leads: {{ dashboardStore.stats?.totalLeads ?? '-' }}</p>
-          <p>Leads convertidos: {{ dashboardStore.stats?.convertedLeads ?? '-' }}</p>
-          <p>Tarefas pendentes: {{ dashboardStore.stats?.pendingTasks ?? '-' }}</p>
+        <div class="card collapsible">
+          <h3 @click="toggle('summary')">
+            Resumo
+            <span class="arrow">{{ open.summary ? '▲' : '▼' }}</span>
+          </h3>
+
+          <div v-show="open.summary">
+            <p>Total de leads: {{ dashboardStore.stats?.totalLeads ?? '-' }}</p>
+            <p>Leads convertidos: {{ dashboardStore.stats?.convertedLeads ?? '-' }}</p>
+            <p>Tarefas pendentes: {{ dashboardStore.stats?.pendingTasks ?? '-' }}</p>
+          </div>
         </div>
 
         <!-- LEADS AO LONGO DO TEMPO -->
-        <div class="card">
-          <h3>Leads ao longo do tempo</h3>
-          <BaseChart
-            type="line"
-            :options="chartLeads.options"
-            :series="chartLeads.series"
-          />
+        <div class="card collapsible">
+          <h3 @click="toggle('leadsOverTime')">
+            Leads ao longo do tempo
+            <span class="arrow">{{ open.leadsOverTime ? '▲' : '▼' }}</span>
+          </h3>
+
+          <div v-show="open.leadsOverTime">
+            <BaseChart type="line" :options="chartLeads.options" :series="chartLeads.series" />
+          </div>
         </div>
 
         <!-- PERFORMANCE POR ORIGEM -->
-        <div class="card">
-          <h3>Performance por origem</h3>
-          <BaseChart
-            type="bar"
-            :options="chartSources.options"
-            :series="chartSources.series"
-          />
+        <div class="card collapsible">
+          <h3 @click="toggle('sources')">
+            Performance por origem
+            <span class="arrow">{{ open.sources ? '▲' : '▼' }}</span>
+          </h3>
+
+          <div v-show="open.sources">
+            <BaseChart type="bar" :options="chartSources.options" :series="chartSources.series" />
+          </div>
         </div>
 
         <!-- LEADS RECENTES -->
-        <div class="card">
-          <h3>Leads recentes</h3>
-          <ul class="list">
-            <li v-for="lead in dashboardStore.recentLeads" :key="lead.id">
-              <strong>{{ lead.name }}</strong> — {{ lead.email }}
-            </li>
-            <li v-if="dashboardStore.recentLeads.length === 0" class="empty">
-              Nenhum lead recente.
-            </li>
-          </ul>
+        <div class="card collapsible">
+          <h3 @click="toggle('recentLeads')">
+            Leads recentes
+            <span class="arrow">{{ open.recentLeads ? '▲' : '▼' }}</span>
+          </h3>
+
+          <div v-show="open.recentLeads">
+            <ul class="list">
+              <li v-for="lead in dashboardStore.recentLeads" :key="lead.id">
+                <strong>{{ lead.name }}</strong> — {{ lead.email }}
+              </li>
+              <li v-if="dashboardStore.recentLeads.length === 0" class="empty">
+                Nenhum lead recente.
+              </li>
+            </ul>
+          </div>
         </div>
 
         <!-- PRÓXIMAS TAREFAS -->
-        <div class="card">
-          <h3>Próximas tarefas</h3>
-          <ul class="list">
-            <li v-for="task in dashboardStore.upcomingTasks" :key="task.id">
-              <strong>{{ task.title }}</strong> — {{ formatDate(task.dueDate) }}
-            </li>
-            <li v-if="dashboardStore.upcomingTasks.length === 0" class="empty">
-              Nenhuma tarefa agendada.
-            </li>
-          </ul>
+        <div class="card collapsible">
+          <h3 @click="toggle('upcomingTasks')">
+            Próximas tarefas
+            <span class="arrow">{{ open.upcomingTasks ? '▲' : '▼' }}</span>
+          </h3>
+
+          <div v-show="open.upcomingTasks">
+            <ul class="list">
+              <li v-for="task in dashboardStore.upcomingTasks" :key="task.id">
+                <strong>{{ task.title }}</strong> — {{ formatDate(task.dueDate) }}
+              </li>
+              <li v-if="dashboardStore.upcomingTasks.length === 0" class="empty">
+                Nenhuma tarefa agendada.
+              </li>
+            </ul>
+          </div>
         </div>
 
       </template>
@@ -221,8 +248,9 @@
   </DefaultLayout>
 </template>
 
+
 <script setup>
-import { onMounted, computed, ref } from 'vue'
+import { onMounted, computed, ref, reactive } from 'vue'
 
 import { useDashboardStore } from '@/stores/dashboardStore'
 import { useGoalsStore } from '@/stores/goalsStore'
@@ -245,8 +273,14 @@ import DashboardRankingMini from '@/components/goals/dashboard/DashboardRankingM
 import DashboardOriginsMini from '@/components/goals/dashboard/DashboardOriginsMini.vue'
 import DashboardInsightsMini from '@/components/goals/dashboard/DashboardInsightsMini.vue'
 
+/* ============================================================
+   MODO EXECUTIVO
+============================================================ */
 const executiveMode = ref(false)
 
+/* ============================================================
+   STORES
+============================================================ */
 const dashboardStore = useDashboardStore()
 const goalsStore = useGoalsStore()
 const userStore = useUserStore()
@@ -257,12 +291,21 @@ const rankingStore = useGoalsRankingStore()
 const funnelStore = useGoalsFunnelStore()
 const insightsStore = useGoalsInsightsStore()
 
+/* ============================================================
+   PERÍODO
+============================================================ */
 const period = ref(new Date().toISOString().slice(0, 7))
 
+/* ============================================================
+   COMPUTEDS
+============================================================ */
 const userGoal = computed(() => goalsStore.userGoal)
 const teamGoal = computed(() => goalsStore.teamGoal)
 const metrics = computed(() => dashboardStore.dashboardMetrics)
 
+/* ============================================================
+   FUNÇÃO DE RELOAD
+============================================================ */
 async function reload() {
   await Promise.all([
     dashboardStore.fetchDashboard(),
@@ -281,11 +324,17 @@ onMounted(async () => {
   await reload()
 })
 
+/* ============================================================
+   FORMATADOR DE DATA
+============================================================ */
 function formatDate(date) {
   if (!date) return '-'
   return new Date(date).toLocaleString('pt-BR')
 }
 
+/* ============================================================
+   GRÁFICOS
+============================================================ */
 const chartLeads = computed(() => {
   const labels = dashboardStore.leadsOverTime.map(i => i.date)
   const values = dashboardStore.leadsOverTime.map(i => i.count)
@@ -317,6 +366,27 @@ const chartSources = computed(() => {
     series: [{ name: 'Leads', data: values }]
   }
 })
+
+/* ============================================================
+   COLAPSÁVEIS (ACCORDION)
+============================================================ */
+const open = reactive({
+  userGoal: true,
+  teamGoal: true,
+  progressUser: true,
+  progressTeam: true,
+  performanceUser: true,
+  performanceTeam: true,
+  summary: true,
+  leadsOverTime: true,
+  sources: true,
+  recentLeads: true,
+  upcomingTasks: true
+})
+
+function toggle(section) {
+  open[section] = !open[section]
+}
 </script>
 
 <style scoped>
@@ -387,4 +457,34 @@ const chartSources = computed(() => {
   opacity: 0.6;
   font-style: italic;
 }
+
+/* ============================================================
+   ESTILOS PARA OS COLAPSÁVEIS (ACCORDION)
+============================================================ */
+
+.collapsible h3 {
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  user-select: none;
+  margin-bottom: 0.75rem;
+}
+
+.collapsible h3:hover {
+  color: var(--primary-color);
+}
+
+.arrow {
+  font-size: 0.9rem;
+  opacity: 0.7;
+  transition: transform 0.2s ease;
+}
+
+/* animação suave ao abrir/fechar */
+.collapsible > div {
+  transition: all 0.25s ease;
+}
 </style>
+
+

@@ -42,7 +42,7 @@
       </div>
 
       <button class="btn" type="submit" :disabled="loading">
-        Criar minha conta
+        {{ loading ? 'Criando conta...' : 'Criar minha conta' }}
       </button>
 
       <p class="helper">
@@ -56,14 +56,13 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { authApi } from '@/api'
+import apiService from '@/services/apiService'
 import AuthLayout from '@/layouts/AuthLayout.vue'
 
 const router = useRouter()
 
-// 🔥 NOMES CORRETOS PARA O BACKEND
 const fullName = ref('')
 const companyName = ref('')
 const email = ref('')
@@ -71,6 +70,11 @@ const password = ref('')
 const confirmPassword = ref('')
 const loading = ref(false)
 const error = ref(null)
+
+// Limpa erro ao digitar
+watch([fullName, companyName, email, password, confirmPassword], () => {
+  error.value = null
+})
 
 async function submit() {
   error.value = null
@@ -83,7 +87,7 @@ async function submit() {
   loading.value = true
 
   try {
-    await authApi.register({
+    await apiService.register({
       fullName: fullName.value,
       companyName: companyName.value,
       email: email.value,
@@ -94,7 +98,7 @@ async function submit() {
     router.push('/login')
   } catch (err) {
     console.error(err)
-    error.value = 'Não foi possível realizar o cadastro.'
+    error.value = err.response?.data?.message || 'Não foi possível realizar o cadastro.'
   } finally {
     loading.value = false
   }

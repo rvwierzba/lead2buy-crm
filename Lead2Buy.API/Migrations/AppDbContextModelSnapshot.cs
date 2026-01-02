@@ -426,6 +426,32 @@ namespace Lead2Buy.API.Migrations
                     b.ToTable("Opportunities");
                 });
 
+            modelBuilder.Entity("Lead2Buy.API.Domain.PasswordResetToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("Used")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("PasswordResetTokens");
+                });
+
             modelBuilder.Entity("Lead2Buy.API.Domain.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -578,6 +604,17 @@ namespace Lead2Buy.API.Migrations
                         .IsRequired();
 
                     b.Navigation("Lead");
+                });
+
+            modelBuilder.Entity("Lead2Buy.API.Domain.PasswordResetToken", b =>
+                {
+                    b.HasOne("Lead2Buy.API.Domain.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Lead2Buy.API.Domain.User", b =>

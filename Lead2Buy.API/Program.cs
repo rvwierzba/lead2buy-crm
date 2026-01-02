@@ -14,16 +14,13 @@ var isEfCli = AppDomain.CurrentDomain.FriendlyName == "ef";
 
 if (isEfCli)
 {
-    // Quando rodar comandos do EF (migrations), usamos configs dummy
     Environment.SetEnvironmentVariable("DB_CONNECTION", null);
-
     Environment.SetEnvironmentVariable("JWT_KEY", "dummy-key");
     Environment.SetEnvironmentVariable("JWT_ISSUER", "dummy");
     Environment.SetEnvironmentVariable("JWT_AUDIENCE", "dummy");
 }
 else
 {
-    // Carrega variáveis do .env se existir
     Env.Load();
 }
 
@@ -72,12 +69,12 @@ builder.Services.AddHttpClient("OllamaClient", client =>
     client.BaseAddress = new Uri("http://ollama:11434");
 });
 
-// Se no futuro você recriar serviços hosted, adiciona aqui
-// builder.Services.AddHostedService<AlgumHostedService>();
-
 #endregion
 
 #region Application Services
+
+// 🔥 ESSENCIAL PARA O AuthService FUNCIONAR
+builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ILeadService, LeadService>();
@@ -102,8 +99,7 @@ builder.Services
     .AddControllers()
     .AddJsonOptions(opts =>
     {
-        // Configurações JSON se precisar (nullable, enums como string etc.)
-        // opts.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+        // Configurações JSON se precisar
     });
 
 #endregion
@@ -161,9 +157,6 @@ builder.Services
             RoleClaimType = ClaimTypes.Role,
             NameClaimType = ClaimTypes.Name
         };
-
-        // Removemos o trecho que dependia do /hubs/notifications
-        // Se no futuro você reativar SignalR, volta a lógica aqui.
     });
 
 #endregion
@@ -172,12 +165,10 @@ builder.Services
 
 builder.Services.AddAuthorization(options =>
 {
-    // AdminOnly: usado para Responsáveis, BI, Configurações, cadastro de admin, etc.
     options.AddPolicy("AdminOnly", policy =>
         policy.RequireAssertion(ctx =>
             ctx.User.IsInRole("Admin") || ctx.User.IsInRole("admin")));
 
-    // UserOrAdmin: usado para Dashboard, Contatos, Calendário, Ações etc.
     options.AddPolicy("UserOrAdmin", policy =>
         policy.RequireAssertion(ctx =>
             ctx.User.IsInRole("Admin") ||
@@ -254,9 +245,6 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-// Removido: app.MapHub<NotificationHub>("/hubs/notifications");
-
-// Health check
 app.MapGet("/api/health", () => Results.Ok(new
 {
     status = "Healthy",
@@ -265,11 +253,9 @@ app.MapGet("/api/health", () => Results.Ok(new
 
 #endregion
 
-// URL de escuta (Docker/VPS)
 app.Urls.Clear();
 app.Urls.Add("http://0.0.0.0:8080");
 
 app.Run();
 
-// Necessário para WebApplicationFactory em testes
 public partial class Program { }
