@@ -84,7 +84,9 @@ services:
   # ✅ NGINX (SERVE FRONTEND + PROXY PARA API)
   # ------------------------------------------------------
   lead2buy-nginx:
-    image: nginx:1.29-alpine
+    build:
+      context: .
+      dockerfile: Dockerfile
     container_name: lead2buy-nginx
     restart: always
     ports:
@@ -94,11 +96,11 @@ services:
       - ./nginx.conf:/etc/nginx/nginx.conf:ro
       - ./lead2buy-frontend/dist:/usr/share/nginx/html
       - /etc/letsencrypt:/etc/letsencrypt:ro
-    depends_on:
-      lead2buy-api:
-        condition: service_started
-    networks:
-      - lead2buy-net
+  depends_on:
+    lead2buy-api:
+      condition: service_started
+  networks:
+    - lead2buy-net
 
 # ------------------------------------------------------
 # ✅ VOLUMES
