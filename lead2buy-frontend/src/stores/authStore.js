@@ -8,10 +8,16 @@ export const useAuthStore = defineStore('auth', () => {
   const loading = ref(false)
 
   // ============================
+  // MÉTODO FALTANTE — ESSENCIAL
+  // ============================
+  function getToken() {
+    return token.value
+  }
+
+  // ============================
   // AUTENTICAÇÃO
   // ============================
   const isAuthenticated = computed(() => {
-    // Evita considerar "null", "undefined" ou strings inválidas como token válido
     return typeof token.value === 'string' && token.value.trim().length > 10
   })
 
@@ -20,17 +26,13 @@ export const useAuthStore = defineStore('auth', () => {
   // ============================
   const role = computed(() => {
     const r = user.value?.role
-
     if (!r || typeof r !== 'string') return null
-
-    // Normaliza: admin → Admin, ADMIN → Admin, etc.
     return r.charAt(0).toUpperCase() + r.slice(1).toLowerCase()
   })
 
   const isAdmin = computed(() => role.value === 'Admin')
   const isUser = computed(() => role.value === 'User')
 
-  // Hierarquia de permissões
   const hierarchy = ['User', 'Admin']
 
   function can(requiredRole) {
@@ -78,7 +80,7 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   // ============================
-  // CHECK AUTH (VALIDAÇÃO DO TOKEN)
+  // CHECK AUTH
   // ============================
   async function checkAuth() {
     const storedToken = localStorage.getItem('token')
@@ -90,7 +92,6 @@ export const useAuthStore = defineStore('auth', () => {
     }
 
     try {
-      // Valida token chamando /auth/me
       const { data } = await apiService.me()
 
       token.value = storedToken
@@ -98,7 +99,6 @@ export const useAuthStore = defineStore('auth', () => {
 
       localStorage.setItem('user', JSON.stringify(data))
     } catch {
-      // Token expirado ou inválido
       clearSession()
     }
   }
@@ -117,6 +117,8 @@ export const useAuthStore = defineStore('auth', () => {
 
     login,
     logout,
-    checkAuth
+    checkAuth,
+
+    getToken // <-- AGORA EXISTE
   }
 })
