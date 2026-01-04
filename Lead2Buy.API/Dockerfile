@@ -1,21 +1,17 @@
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
 WORKDIR /app
 
-# instala cliente psql para o start.sh poder rodar ALTER USER
 RUN apt-get update && apt-get install -y postgresql-client && rm -rf /var/lib/apt/lists/*
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
-# Copia apenas o csproj primeiro (boa prática para cache)
-COPY Lead2Buy.API/Lead2Buy.API.csproj Lead2Buy.API/
+# Copia o csproj corretamente dentro do contexto Lead2Buy.API
+COPY Lead2Buy.API.csproj .
+RUN dotnet restore Lead2Buy.API.csproj
 
-RUN dotnet restore Lead2Buy.API/Lead2Buy.API.csproj
-
-# Agora copia TODO o código da API
-COPY Lead2Buy.API/ Lead2Buy.API/
-
-WORKDIR /src/Lead2Buy.API
+# Copia todo o código da API
+COPY . .
 RUN dotnet build -c Release -o /app/build
 
 FROM build AS publish
