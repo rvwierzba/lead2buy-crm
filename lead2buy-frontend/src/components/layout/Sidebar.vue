@@ -1,7 +1,6 @@
 <template>
   <aside class="sidebar">
     <nav class="sidebar-nav">
-
       <!-- ========================= -->
       <!-- GRUPO: OPERAÇÃO -->
       <!-- ========================= -->
@@ -21,9 +20,7 @@
 
       <!-- Apenas ADMIN vê essas rotas -->
       <template v-if="isAdmin">
-        <RouterLink to="/admin/goals" class="link" active-class="link-active">
-          Metas
-        </RouterLink>
+        <RouterLink to="/admin/goals" class="link" active-class="link-active"> Metas </RouterLink>
 
         <RouterLink to="/admin/goals/report" class="link" active-class="link-active">
           Relatório de Metas
@@ -56,6 +53,8 @@
       <template v-if="isAdmin">
         <div class="group-title">Administração</div>
 
+        <RouterLink to="/admin" class="link" active-class="link-active"> Painel </RouterLink>
+
         <RouterLink to="/admin/users" class="link" active-class="link-active">
           Usuários
         </RouterLink>
@@ -64,7 +63,6 @@
           Criar Admin
         </RouterLink>
       </template>
-
     </nav>
   </aside>
 </template>
