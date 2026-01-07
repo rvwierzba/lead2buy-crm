@@ -24,6 +24,18 @@ export const privateRoutes = [
         meta: { requiresAuth: true }
     },
     {
+        path: '/leads/novo',
+        name: 'leads-create',
+        component: () => import('@/views/Leads/CreateLeadView.vue'),
+        meta: { requiresAuth: true }
+    },
+    {
+        path: '/pipeline',
+        name: 'pipeline',
+        component: () => import('@/views/Leads/PipelineView.vue'),
+        meta: { requiresAuth: true }
+    },
+    {
         path: '/network',
         name: 'network',
         component: () => import('@/views/Network/NetworkView.vue'),

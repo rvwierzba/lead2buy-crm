@@ -24,7 +24,7 @@ namespace Lead2Buy.API.Services.Implementations
                 throw new Exception("Lead não encontrado.");
 
             // ✅ Atualiza o status do Lead automaticamente
-            lead.Status = LeadStatus.Opportunity;
+            lead.Status = LeadStatus.Oportunidade;
 
             var opportunity = new Opportunity
             {

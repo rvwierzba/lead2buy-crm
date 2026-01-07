@@ -25,7 +25,9 @@ namespace Lead2Buy.API.Domain
 
         public User? ResponsibleUser { get; set; }
 
-        public LeadStatus Status { get; set; } = LeadStatus.Lead;
+        public string? Company { get; set; }
+
+        public LeadStatus Status { get; set; } = LeadStatus.Novo;
 
         public LeadTemperature? Temperature { get; set; }
 

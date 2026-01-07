@@ -7,6 +7,7 @@ namespace Lead2Buy.API.DTOs.Leads
         public string Name { get; set; } = null!;
         public string Phone { get; set; } = null!;
         public string? Email { get; set; }
+        public string? Company { get; set; }
 
         public string? Gender { get; set; }          // "Masculino", "Feminino", etc.
         public DateTime? BirthDate { get; set; }
@@ -14,7 +15,7 @@ namespace Lead2Buy.API.DTOs.Leads
         public Guid? SourceId { get; set; }          // Origem (Facebook, Instagram, etc.)
         public Guid? ResponsibleUserId { get; set; } // Responsável
 
-        public LeadStatus Status { get; set; } = LeadStatus.Lead;
+        public LeadStatus Status { get; set; } = LeadStatus.Novo;
         public LeadTemperature? Temperature { get; set; }
 
         public DateTime? NextActionDate { get; set; }

@@ -23,8 +23,8 @@ namespace Lead2Buy.API.Services.Implementations
 
             // Contadores principais
             var totalLeads = await _db.Leads.CountAsync();
-            var totalOpportunities = await _db.Leads.CountAsync(l => l.Status == LeadStatus.Opportunity);
-            var totalConverted = await _db.Leads.CountAsync(l => l.Status == LeadStatus.Converted);
+            var totalOpportunities = await _db.Leads.CountAsync(l => l.Status == LeadStatus.Oportunidade);
+            var totalConverted = await _db.Leads.CountAsync(l => l.Status == LeadStatus.Venda);
 
             // Ações pendentes hoje
             var actionsPendingToday = await _db.Actions.CountAsync(a =>

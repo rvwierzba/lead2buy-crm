@@ -27,3 +27,6 @@ packages/
 # Arquivos do sistema operacional
 [Tt]humbs.db
 .DS_Store
+
+# Gemini CLI
+.gemini/

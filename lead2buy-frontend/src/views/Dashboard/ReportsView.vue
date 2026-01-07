@@ -7,7 +7,7 @@
         <h3>Leads por status</h3>
         <ul>
           <li v-for="(count, status) in stats.leadsByStatus" :key="status">
-            <strong>{{ formatStatus(status) }}:</strong> {{ count }}
+            <strong>{{ formatLeadStatus(status) }}:</strong> {{ count }}
           </li>
         </ul>
       </div>
@@ -26,6 +26,7 @@
 
 <script setup>
 import { onMounted, ref } from 'vue'
+import { formatLeadStatus } from '@/utils/enum-formatters'
 import DefaultLayout from '@/layouts/DefaultLayout.vue'
 import { dashboardApi } from '@/api'
 
@@ -45,13 +46,7 @@ onMounted(async () => {
 })
 
 function formatStatus(s) {
-  const map = {
-    novo: 'Novo',
-    em_andamento: 'Em andamento',
-    convertido: 'Convertido',
-    perdido: 'Perdido'
-  }
-  return map[s] || s
+  return formatLeadStatus(s)
 }
 </script>
 

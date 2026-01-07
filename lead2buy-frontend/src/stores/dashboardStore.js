@@ -87,7 +87,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
         return {
             leads: stats.value.totalLeads ?? 0,
             opportunities: stats.value.totalOpportunities ?? 0,
-            converted: stats.value.convertedLeads ?? 0,
+            converted: stats.value.totalConvertedClients ?? 0,
             revenue: stats.value.totalRevenue ?? 0
         }
     })

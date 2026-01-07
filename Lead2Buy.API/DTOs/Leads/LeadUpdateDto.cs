@@ -1,4 +1,5 @@
 using Lead2Buy.API.Enums;
+using System;
 
 namespace Lead2Buy.API.DTOs.Leads
 {
@@ -7,20 +8,15 @@ namespace Lead2Buy.API.DTOs.Leads
         public string Name { get; set; } = null!;
         public string Phone { get; set; } = null!;
         public string? Email { get; set; }
-
+        public string? Company { get; set; }
         public string? Gender { get; set; }
         public DateTime? BirthDate { get; set; }
-
         public Guid? SourceId { get; set; }
         public Guid? ResponsibleUserId { get; set; }
-
         public LeadStatus Status { get; set; }
         public LeadTemperature? Temperature { get; set; }
-
         public DateTime? NextActionDate { get; set; }
-
         public string? Notes { get; set; }
-
         public string? Cep { get; set; }
         public string? Street { get; set; }
         public string? Number { get; set; }

@@ -3,6 +3,9 @@
     <div class="lead-info">
       <strong>{{ lead.name }}</strong>
       <p class="muted">{{ lead.email }}</p>
+      <p class="muted responsible" v-if="lead.responsibleName">
+        <i class="fas fa-user"></i> {{ lead.responsibleName }}
+      </p>
     </div>
 
     <!-- ✅ Botão de editar (somente gestor/admin) -->
@@ -45,6 +48,14 @@ defineEmits(['edit'])
 .lead-info {
   display: flex;
   flex-direction: column;
+}
+
+.responsible {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
 }
 
 .muted {

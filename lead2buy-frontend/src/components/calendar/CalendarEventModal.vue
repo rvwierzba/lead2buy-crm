@@ -30,27 +30,39 @@
 <script setup>
 import { reactive, onMounted } from 'vue'
 import { useCalendarStore } from '@/stores/calendarStore'
+import { useLeadStore } from '@/stores/leadStore'
 
 const props = defineProps({
   event: Object,
-  date: String
+  date: String,
+  leadId: String
 })
 
 const emit = defineEmits(['saved', 'deleted'])
 
 const calendar = useCalendarStore()
+const leadStore = useLeadStore()
 
 const form = reactive({
   title: '',
   date: '',
-  description: ''
+  description: '',
+  leadId: null
 })
 
-onMounted(() => {
+onMounted(async () => {
   if (props.event) {
     Object.assign(form, props.event)
   } else if (props.date) {
     form.date = props.date
+  }
+
+  if (props.leadId) {
+    form.leadId = props.leadId
+    await leadStore.fetchLeadById(props.leadId)
+    if (leadStore.selectedLead) {
+      form.title = `Ação para: ${leadStore.selectedLead.name}`
+    }
   }
 })
 

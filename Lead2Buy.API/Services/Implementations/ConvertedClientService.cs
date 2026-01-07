@@ -24,7 +24,7 @@ namespace Lead2Buy.API.Services.Implementations
                 throw new Exception("Lead não encontrado.");
 
             // ✅ Atualiza o status do Lead automaticamente
-            lead.Status = LeadStatus.Converted;
+            lead.Status = LeadStatus.Venda;
 
             var client = new ConvertedClient
             {

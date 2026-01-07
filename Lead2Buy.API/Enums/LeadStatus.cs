@@ -2,8 +2,11 @@ namespace Lead2Buy.API.Enums
 {
     public enum LeadStatus
     {
-        Lead = 0,
-        Opportunity = 1,
-        Converted = 2
+        Novo = 0,
+        Contato = 1,
+        Oportunidade = 2,
+        FollowUp = 3,
+        Venda = 4,
+        Perdido = 5
     }
 }

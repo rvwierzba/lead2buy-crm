@@ -26,7 +26,7 @@ namespace Lead2Buy.API.Controllers
             var query = _context.Leads
                 .Include(l => l.Address)
                 .Include(l => l.ConvertedClient)
-                .Where(l => l.Status == LeadStatus.Converted);
+                .Where(l => l.Status == LeadStatus.Venda);
 
             if (start.HasValue)
                 query = query.Where(l => l.ConvertedClient!.ClosedAt >= start.Value);
@@ -73,7 +73,7 @@ namespace Lead2Buy.API.Controllers
                 .CountAsync();
 
             var converted = await leads
-                .Where(l => l.Status == LeadStatus.Converted)
+                .Where(l => l.Status == LeadStatus.Venda)
                 .CountAsync();
 
             var revenue = await leads
@@ -122,7 +122,7 @@ namespace Lead2Buy.API.Controllers
                 {
                     source = g.Key,
                     leads = g.Count(),
-                    converted = g.Count(x => x.Status == LeadStatus.Converted),
+                    converted = g.Count(x => x.Status == LeadStatus.Venda),
                     revenue = g.Where(x => x.ConvertedClient != null)
                                .Sum(x => (decimal?)x.ConvertedClient!.PaidValue) ?? 0
                 })
@@ -183,7 +183,7 @@ namespace Lead2Buy.API.Controllers
                     user = g.Key,
                     leads = g.Count(),
                     opportunities = g.Count(x => x.Opportunity != null),
-                    converted = g.Count(x => x.Status == LeadStatus.Converted),
+                    converted = g.Count(x => x.Status == LeadStatus.Venda),
                     revenue = g.Where(x => x.ConvertedClient != null)
                                .Sum(x => (decimal?)x.ConvertedClient!.PaidValue) ?? 0
                 })
@@ -246,7 +246,7 @@ namespace Lead2Buy.API.Controllers
 
             int totalLeads = list.Count;
             int opportunities = list.Count(l => l.Opportunity != null);
-            int converted = list.Count(l => l.Status == LeadStatus.Converted);
+            int converted = list.Count(l => l.Status == LeadStatus.Venda);
 
             double convLeadToOpp = totalLeads > 0 ? (double)opportunities / totalLeads * 100 : 0;
             double convOppToSale = opportunities > 0 ? (double)converted / opportunities * 100 : 0;
@@ -264,7 +264,7 @@ namespace Lead2Buy.API.Controllers
                 .Select(g => new
                 {
                     Source = g.Key,
-                    Conversion = g.Count(x => x.Status == LeadStatus.Converted) * 100.0 / g.Count()
+                    Conversion = g.Count(x => x.Status == LeadStatus.Venda) * 100.0 / g.Count()
                 })
                 .ToList();
 
@@ -272,7 +272,7 @@ namespace Lead2Buy.API.Controllers
             var highSources = convBySource.Where(x => x.Conversion > 20).Select(x => x.Source).ToList();
 
             var lostByDay = list
-                .Where(l => l.Status != LeadStatus.Converted)
+                .Where(l => l.Status != LeadStatus.Venda)
                 .GroupBy(l => l.CreatedAt.DayOfWeek)
                 .Select(g => new { Day = g.Key, Count = g.Count() })
                 .OrderByDescending(x => x.Count)
@@ -350,7 +350,7 @@ namespace Lead2Buy.API.Controllers
                 leads = leads.Where(l => l.CreatedAt <= end.Value);
 
             var list = await leads
-                .Where(l => l.Status == LeadStatus.Converted && l.Address != null)
+                .Where(l => l.Status == LeadStatus.Venda && l.Address != null)
                 .ToListAsync();
 
             var states = list
@@ -418,7 +418,7 @@ namespace Lead2Buy.API.Controllers
                 {
                     date = g.Key,
                     leads = g.Count(),
-                    sales = g.Count(x => x.Status == LeadStatus.Converted)
+                    sales = g.Count(x => x.Status == LeadStatus.Venda)
                 })
                 .OrderBy(x => x.date)
                 .ToList();
@@ -478,7 +478,7 @@ namespace Lead2Buy.API.Controllers
                 .CountAsync();
 
             var converted = await leads
-                .Where(l => l.Status == LeadStatus.Converted)
+                .Where(l => l.Status == LeadStatus.Venda)
                 .CountAsync();
 
             var revenue = await leads

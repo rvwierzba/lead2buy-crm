@@ -7,10 +7,11 @@
 
     <label class="label">Status</label>
     <select v-model="form.status" class="select">
-      <option value="novo">Novo</option>
-      <option value="em_andamento">Em andamento</option>
-      <option value="convertido">Convertido</option>
-      <option value="perdido">Perdido</option>
+      <option value="0">Novo</option>
+      <option value="1">Contato</option>
+      <option value="2">Oportunidade</option>
+      <option value="3">FollowUp</option>
+      <option value="5">Perdido</option>
     </select>
 
     <BaseButton full variant="primary" type="submit">

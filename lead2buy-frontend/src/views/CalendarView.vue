@@ -26,6 +26,7 @@
       <CalendarEventModal
         :event="selectedEvent"
         :date="selectedDate"
+        :leadId="leadIdForModal"
         @saved="onSaved"
         @deleted="onDeleted"
       />
@@ -35,6 +36,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
 import DefaultLayout from '@/layouts/DefaultLayout.vue'
 import CalendarGrid from '@/components/calendar/CalendarGrid.vue'
 import CalendarEventModal from '@/components/calendar/CalendarEventModal.vue'
@@ -42,6 +44,7 @@ import Modal from '@/components/ui/Modal.vue'
 import { useCalendarStore } from '@/stores/calendarStore'
 
 const calendar = useCalendarStore()
+const route = useRoute()
 
 const today = new Date()
 const month = ref(today.getMonth() + 1)
@@ -50,6 +53,7 @@ const year = ref(today.getFullYear())
 const modalOpen = ref(false)
 const selectedEvent = ref(null)
 const selectedDate = ref(null)
+const leadIdForModal = ref(null)
 
 const monthName = computed(() =>
   new Date(year.value, month.value - 1).toLocaleString('pt-BR', {
@@ -59,6 +63,11 @@ const monthName = computed(() =>
 
 onMounted(() => {
   calendar.fetchEvents(month.value, year.value)
+  const leadId = route.query.leadId
+  if (leadId) {
+    leadIdForModal.value = leadId
+    openCreateModal()
+  }
 })
 
 function prevMonth() {
