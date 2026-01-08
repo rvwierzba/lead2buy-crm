@@ -223,21 +223,21 @@ namespace Lead2Buy.API.Services.Implementations
                 Gender = lead.Gender,
                 BirthDate = lead.BirthDate,
                 SourceId = lead.SourceId,
-                SourceName = lead.Source.Name,
+                SourceName = lead.Source?.Name, // Use null-conditional for Source
                 ResponsibleUserId = lead.ResponsibleUserId,
-                ResponsibleName = lead.ResponsibleUser.FullName,
+                ResponsibleName = lead.ResponsibleUser?.FullName, // Use null-conditional for ResponsibleUser
                 Status = lead.Status,
                 Temperature = lead.Temperature,
                 CreatedAt = lead.CreatedAt,
                 UpdatedAt = lead.UpdatedAt,
                 NextActionDate = lead.NextActionDate,
                 Notes = lead.Notes,
-                Cep = lead.Address.Cep,
-                Street = lead.Address.Street,
-                Number = lead.Address.Number,
-                Neighborhood = lead.Address.Neighborhood,
-                City = lead.Address.City,
-                State = lead.Address.State
+                Cep = lead.Address?.Cep,
+                Street = lead.Address?.Street,
+                Number = lead.Address?.Number,
+                Neighborhood = lead.Address?.Neighborhood,
+                City = lead.Address?.City,
+                State = lead.Address?.State
             };
         }
     }
