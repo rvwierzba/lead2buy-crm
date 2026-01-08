@@ -20,12 +20,8 @@ const dash = useDashboardStore()
 const net = useNetworkStore()
 const auth = useAuthStore()
 
-const visible = computed(() =>
-  lead.loading ||
-  task.loading ||
-  dash.loading ||
-  net.loading ||
-  auth.loading
+const visible = computed(
+  () => lead.loading || task.loading || dash.loading || net.loading || auth.loading,
 )
 </script>
 
@@ -33,7 +29,7 @@ const visible = computed(() =>
 .loader-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.35);
+  background: rgba(0, 0, 0, 0.35);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -50,12 +46,14 @@ const visible = computed(() =>
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .fade-enter-active,
 .fade-leave-active {
-  transition: opacity .2s;
+  transition: opacity 0.2s;
 }
 
 .fade-enter-from,

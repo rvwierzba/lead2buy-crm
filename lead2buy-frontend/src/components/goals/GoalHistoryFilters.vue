@@ -22,7 +22,7 @@ import { ref, watch } from 'vue'
 
 const props = defineProps({
   period: String,
-  users: Array
+  users: Array,
 })
 
 const emit = defineEmits(['update:filters'])
@@ -33,7 +33,7 @@ const localUser = ref('')
 function emitFilters() {
   emit('update:filters', {
     period: localPeriod.value,
-    userId: localUser.value || null
+    userId: localUser.value || null,
   })
 }
 </script>

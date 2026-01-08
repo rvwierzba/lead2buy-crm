@@ -16,13 +16,7 @@
     <div class="actions">
       <button class="btn" @click="save">Salvar</button>
 
-      <button
-        v-if="event"
-        class="btn-danger"
-        @click="remove"
-      >
-        Excluir
-      </button>
+      <button v-if="event" class="btn-danger" @click="remove">Excluir</button>
     </div>
   </div>
 </template>
@@ -35,7 +29,7 @@ import { useLeadStore } from '@/stores/leadStore'
 const props = defineProps({
   event: Object,
   date: String,
-  leadId: String
+  leadId: String,
 })
 
 const emit = defineEmits(['saved', 'deleted'])
@@ -47,7 +41,7 @@ const form = reactive({
   title: '',
   date: '',
   description: '',
-  leadId: null
+  leadId: null,
 })
 
 onMounted(async () => {

@@ -1,10 +1,6 @@
 <template>
   <div class="logo-wrapper">
-    <img
-      src="@/assets/img/l2b_logo.png"
-      alt="Lead2Buy Logo"
-      class="logo"
-    />
+    <img src="@/assets/img/l2b_logo.png" alt="Lead2Buy Logo" class="logo" />
   </div>
 </template>
 

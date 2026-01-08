@@ -59,8 +59,8 @@ import { computed } from 'vue'
 const props = defineProps({
   report: {
     type: Object,
-    required: true
-  }
+    required: true,
+  },
 })
 
 function percent(meta, real) {
@@ -146,35 +146,35 @@ const recommendations = computed(() => {
     list.push({
       title: 'Aumentar captação de leads',
       description: 'Invista em campanhas e canais que já demonstraram boa performance.',
-      priority: 9
+      priority: 9,
     })
 
   if (opps < 70)
     list.push({
       title: 'Melhorar qualificação de leads',
       description: 'Treine a equipe para identificar oportunidades reais mais cedo.',
-      priority: 8
+      priority: 8,
     })
 
   if (conv < 70)
     list.push({
       title: 'Otimizar processo de fechamento',
       description: 'Reveja objeções comuns e fortaleça o pitch de vendas.',
-      priority: 7
+      priority: 7,
     })
 
   if (rev < 70)
     list.push({
       title: 'Aumentar ticket médio',
       description: 'Considere upsell, cross-sell e ofertas de maior valor agregado.',
-      priority: 6
+      priority: 6,
     })
 
   if (list.length === 0)
     list.push({
       title: 'Desempenho excelente',
       description: 'Continue com a estratégia atual — os resultados estão acima da meta.',
-      priority: 1
+      priority: 1,
     })
 
   return list

@@ -1,11 +1,7 @@
 <template>
   <div class="layout">
-
     <!-- ✅ Navbar -->
-    <Navbar
-      @toggle-chat="toggleChat"
-      @toggle-notifications="toggleNotifications"
-    />
+    <Navbar @toggle-chat="toggleChat" @toggle-notifications="toggleNotifications" />
 
     <!-- ✅ Toggle de Tema (Light / Dark / System) -->
     <div class="theme-toggle-wrapper">
@@ -42,18 +38,10 @@
     </div>
 
     <!-- ✅ Overlay do Chat -->
-    <div
-      v-if="isChatOpen"
-      class="overlay"
-      @click="toggleChat"
-    ></div>
+    <div v-if="isChatOpen" class="overlay" @click="toggleChat"></div>
 
     <!-- ✅ Overlay das Notificações -->
-    <div
-      v-if="isNotificationsOpen"
-      class="overlay"
-      @click="toggleNotifications"
-    ></div>
+    <div v-if="isNotificationsOpen" class="overlay" @click="toggleNotifications"></div>
   </div>
 </template>
 

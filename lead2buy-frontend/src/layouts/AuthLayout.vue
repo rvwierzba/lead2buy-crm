@@ -1,7 +1,6 @@
 <template>
   <div class="auth-wrapper">
     <div class="auth-container">
-
       <div class="logo-container">
         <AppLogo />
       </div>
@@ -9,7 +8,6 @@
       <section class="auth-card">
         <slot />
       </section>
-
     </div>
   </div>
 </template>
@@ -50,7 +48,13 @@ import AppLogo from '@/components/base/AppLogo.vue'
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 </style>

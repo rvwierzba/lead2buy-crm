@@ -11,12 +11,8 @@
 
           <div>
             <strong>{{ u.user }}</strong>
-            <div class="muted">
-              {{ u.leads }} leads — {{ u.conversionRate.toFixed(1) }}%
-            </div>
-            <div class="muted">
-              Receita: R$ {{ u.revenue.toLocaleString('pt-BR') }}
-            </div>
+            <div class="muted">{{ u.leads }} leads — {{ u.conversionRate.toFixed(1) }}%</div>
+            <div class="muted">Receita: R$ {{ u.revenue.toLocaleString('pt-BR') }}</div>
           </div>
         </div>
 
@@ -31,9 +27,7 @@
         </div>
       </li>
 
-      <li v-if="ranked.length === 0" class="empty">
-        Nenhum responsável encontrado.
-      </li>
+      <li v-if="ranked.length === 0" class="empty">Nenhum responsável encontrado.</li>
     </ul>
   </div>
 </template>
@@ -49,18 +43,13 @@ const loading = computed(() => store.loading)
 const ranked = computed(() => {
   if (!store.performanceByUser.length) return []
 
-  const max = Math.max(...store.performanceByUser.map(u => u.score))
+  const max = Math.max(...store.performanceByUser.map((u) => u.score))
 
-  return store.performanceByUser.map(u => {
+  return store.performanceByUser.map((u) => {
     return {
       ...u,
       percent: max > 0 ? (u.score / max) * 100 : 0,
-      statusLabel:
-        u.status === 'bom'
-          ? 'Bom'
-          : u.status === 'ruim'
-          ? 'Ruim'
-          : 'Neutro'
+      statusLabel: u.status === 'bom' ? 'Bom' : u.status === 'ruim' ? 'Ruim' : 'Neutro',
     }
   })
 })

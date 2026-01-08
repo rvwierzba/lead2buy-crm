@@ -22,14 +22,14 @@
 </template>
 
 <script setup>
-import { reactive } from "vue";
+import { reactive } from 'vue'
 
 const filters = reactive({
-  period: "",
-  userId: "",
-  type: "",
-  action: "",
-});
+  period: '',
+  userId: '',
+  type: '',
+  action: '',
+})
 </script>
 
 <style scoped>

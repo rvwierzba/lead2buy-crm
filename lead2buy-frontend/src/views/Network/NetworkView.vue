@@ -4,21 +4,12 @@
       <h2>Network</h2>
 
       <div class="actions">
-        <input
-          v-model="search"
-          type="text"
-          placeholder="Buscar contato..."
-          class="input"
-        />
-        <button class="btn" @click="openCreate">
-          + Novo Contato
-        </button>
+        <input v-model="search" type="text" placeholder="Buscar contato..." class="input" />
+        <button class="btn" @click="openCreate">+ Novo Contato</button>
       </div>
     </div>
 
-    <div v-if="networkStore.loading" class="loading">
-      Carregando contatos...
-    </div>
+    <div v-if="networkStore.loading" class="loading">Carregando contatos...</div>
 
     <div v-if="networkStore.error" class="error">
       {{ networkStore.error }}
@@ -41,9 +32,7 @@
             <td>{{ c.company }}</td>
             <td>{{ c.email }}</td>
             <td>
-              <button class="btn-small-outline" @click="remove(c.id)">
-                Excluir
-              </button>
+              <button class="btn-small-outline" @click="remove(c.id)">Excluir</button>
             </td>
           </tr>
 
@@ -86,7 +75,7 @@ const showCreate = ref(false)
 const form = ref({
   name: '',
   company: '',
-  email: ''
+  email: '',
 })
 
 onMounted(() => {
@@ -100,7 +89,7 @@ const filteredContacts = computed(() => {
     (c) =>
       c.name?.toLowerCase().includes(s) ||
       c.company?.toLowerCase().includes(s) ||
-      c.email?.toLowerCase().includes(s)
+      c.email?.toLowerCase().includes(s),
   )
 })
 

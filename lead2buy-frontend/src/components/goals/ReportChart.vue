@@ -13,7 +13,7 @@ import {
   CategoryScale,
   LinearScale,
   Tooltip,
-  Legend
+  Legend,
 } from 'chart.js'
 
 Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip, Legend)
@@ -21,7 +21,7 @@ Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip, L
 const props = defineProps({
   meta: { type: Number, required: true },
   real: { type: Number, required: true },
-  currency: { type: Boolean, default: false }
+  currency: { type: Boolean, default: false },
 })
 
 const canvas = ref(null)
@@ -31,7 +31,7 @@ function formatValue(value) {
   if (!props.currency) return value
   return Number(value).toLocaleString('pt-BR', {
     minimumFractionDigits: 2,
-    maximumFractionDigits: 2
+    maximumFractionDigits: 2,
   })
 }
 
@@ -48,16 +48,16 @@ function renderChart() {
           data: [props.meta, null],
           backgroundColor: 'rgba(59, 130, 246, 0.4)',
           borderColor: 'rgba(59, 130, 246, 1)',
-          borderWidth: 1
+          borderWidth: 1,
         },
         {
           label: 'Realizado',
           data: [null, props.real],
           backgroundColor: 'rgba(16, 185, 129, 0.4)',
           borderColor: 'rgba(16, 185, 129, 1)',
-          borderWidth: 1
-        }
-      ]
+          borderWidth: 1,
+        },
+      ],
     },
     options: {
       responsive: true,
@@ -66,9 +66,9 @@ function renderChart() {
         y: {
           beginAtZero: true,
           ticks: {
-            callback: (value) => formatValue(value)
-          }
-        }
+            callback: (value) => formatValue(value),
+          },
+        },
       },
       plugins: {
         tooltip: {
@@ -77,11 +77,11 @@ function renderChart() {
               const label = ctx.dataset.label || ''
               const value = ctx.raw
               return `${label}: ${formatValue(value)}`
-            }
-          }
-        }
-      }
-    }
+            },
+          },
+        },
+      },
+    },
   })
 }
 

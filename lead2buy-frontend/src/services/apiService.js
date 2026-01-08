@@ -5,8 +5,8 @@ const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'https://crm.rvwtech.com.br/api',
   timeout: 15000,
   headers: {
-    'Content-Type': 'application/json'
-  }
+    'Content-Type': 'application/json',
+  },
 })
 
 // ===============================
@@ -23,7 +23,7 @@ apiClient.interceptors.request.use(
 
     return config
   },
-  (error) => Promise.reject(error)
+  (error) => Promise.reject(error),
 )
 
 // ===============================
@@ -45,7 +45,7 @@ apiClient.interceptors.response.use(
     }
 
     return Promise.reject(error)
-  }
+  },
 )
 
 const apiService = {
@@ -95,7 +95,7 @@ const apiService = {
     const formData = new FormData()
     formData.append('file', file)
     return apiClient.post('/leads/import', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' }
+      headers: { 'Content-Type': 'multipart/form-data' },
     })
   },
   downloadLeadImportTemplate() {
@@ -156,7 +156,7 @@ const apiService = {
     formData.append('file', file)
     formData.append('userId', userId)
     return apiClient.post('/chatbot/converse-with-attachment', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' }
+      headers: { 'Content-Type': 'multipart/form-data' },
     })
   },
 
@@ -213,7 +213,7 @@ const apiService = {
   },
   createAdmin(data) {
     return apiClient.post('/auth/register-admin', data)
-  }
+  },
 }
 
 export { apiClient }

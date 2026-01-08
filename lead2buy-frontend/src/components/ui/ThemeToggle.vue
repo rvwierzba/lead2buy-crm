@@ -14,7 +14,7 @@ const themeStore = useThemeStore()
 
 const selected = computed({
   get: () => themeStore.theme,
-  set: (val) => themeStore.setTheme(val)
+  set: (val) => themeStore.setTheme(val),
 })
 
 function onChange() {

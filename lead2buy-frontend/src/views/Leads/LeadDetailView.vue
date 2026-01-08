@@ -6,9 +6,7 @@
       <button class="btn-secondary" @click="goBack">Voltar</button>
     </div>
 
-    <div v-if="leadStore.loading" class="loading">
-      Carregando lead...
-    </div>
+    <div v-if="leadStore.loading" class="loading">Carregando lead...</div>
 
     <div v-if="leadStore.error" class="error">
       {{ leadStore.error }}
@@ -75,12 +73,7 @@
               class="input"
               v-can="'vendedor'"
             />
-            <input
-              v-model="taskDueDate"
-              type="date"
-              class="input"
-              v-can="'vendedor'"
-            />
+            <input v-model="taskDueDate" type="date" class="input" v-can="'vendedor'" />
 
             <button class="btn-small" @click="createTaskHandler" v-can="'vendedor'">
               Adicionar
@@ -101,7 +94,11 @@
                   Editar
                 </button>
 
-                <button class="btn-small-outline" @click="deleteTaskHandler(task.id)" v-can="'gestor'">
+                <button
+                  class="btn-small-outline"
+                  @click="deleteTaskHandler(task.id)"
+                  v-can="'gestor'"
+                >
                   Concluir
                 </button>
               </div>
@@ -173,14 +170,14 @@ function goBack() {
 function onEdit() {
   modal.open({
     title: 'Editar Lead',
-    content: () => h(LeadEditModal, { lead: lead.value })
+    content: () => h(LeadEditModal, { lead: lead.value }),
   })
 }
 
 function editTask(task) {
   modal.open({
     title: 'Editar Tarefa',
-    content: () => h(TaskEditModal, { task })
+    content: () => h(TaskEditModal, { task }),
   })
 }
 
@@ -196,7 +193,7 @@ async function createTaskHandler() {
   await taskStore.createTask({
     title: taskTitle.value,
     dueDate: taskDueDate.value || null,
-    leadId: leadId.value
+    leadId: leadId.value,
   })
 
   taskTitle.value = ''
@@ -221,12 +218,11 @@ function formatStatus(s) {
     novo: 'Novo',
     em_andamento: 'Em andamento',
     convertido: 'Convertido',
-    perdido: 'Perdido'
+    perdido: 'Perdido',
   }
   return map[s] || s
 }
 </script>
-
 
 <style scoped>
 .page-header {

@@ -1,10 +1,8 @@
 <template>
   <div class="goal-edit">
-
     <h1>Editar Meta</h1>
 
     <form v-if="loaded" @submit.prevent="save">
-
       <!-- Tipo de Meta -->
       <div class="form-group">
         <label>Tipo de Meta</label>
@@ -57,7 +55,6 @@
     </form>
 
     <p v-else>Carregando...</p>
-
   </div>
 </template>
 
@@ -93,7 +90,7 @@ onMounted(async () => {
     userId: goal.userId,
     type: goal.type,
     period: goal.period,
-    target: goal.target
+    target: goal.target,
   }
 
   loaded.value = true

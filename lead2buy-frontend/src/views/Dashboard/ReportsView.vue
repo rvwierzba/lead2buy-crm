@@ -32,13 +32,13 @@ import { dashboardApi } from '@/api'
 
 const stats = ref({
   leadsByStatus: {},
-  performanceBySource: []
+  performanceBySource: [],
 })
 
 onMounted(async () => {
   const [statusRes, perfRes] = await Promise.all([
     dashboardApi.getDashboardStats(),
-    dashboardApi.getPerformanceBySource()
+    dashboardApi.getPerformanceBySource(),
   ])
 
   stats.value.leadsByStatus = statusRes.data.leadsByStatus

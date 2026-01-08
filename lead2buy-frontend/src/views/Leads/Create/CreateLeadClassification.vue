@@ -23,15 +23,13 @@
 
     <div class="form-group">
       <label class="label">Responsável</label>
-       <select v-model="form.responsibleUserId" class="select">
+      <select v-model="form.responsibleUserId" class="select">
         <option :value="null">Sem responsável</option>
         <option v-for="user in users" :key="user.id" :value="user.id">{{ user.fullName }}</option>
       </select>
     </div>
 
-    <BaseButton full variant="primary" type="submit">
-      Finalizar
-    </BaseButton>
+    <BaseButton full variant="primary" type="submit"> Finalizar </BaseButton>
   </form>
 </template>
 
@@ -47,12 +45,12 @@ const users = ref([])
 const form = reactive({
   status: 0, // Novo
   temperature: null,
-  responsibleUserId: null
+  responsibleUserId: null,
 })
 
 onMounted(async () => {
-    await userStore.fetchUsers()
-    users.value = userStore.users
+  await userStore.fetchUsers()
+  users.value = userStore.users
 })
 
 function finish() {
@@ -62,7 +60,7 @@ function finish() {
 
 <style scoped>
 .form-group {
-    margin-bottom: 1rem;
+  margin-bottom: 1rem;
 }
 .label {
   font-size: 0.85rem;

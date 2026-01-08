@@ -21,15 +21,15 @@ const props = defineProps({
   placeholder: String,
   type: {
     type: String,
-    default: 'text'
-  }
+    default: 'text',
+  },
 })
 
 const emit = defineEmits(['update:modelValue'])
 
 const model = computed({
   get: () => props.modelValue,
-  set: (val) => emit('update:modelValue', val)
+  set: (val) => emit('update:modelValue', val),
 })
 </script>
 

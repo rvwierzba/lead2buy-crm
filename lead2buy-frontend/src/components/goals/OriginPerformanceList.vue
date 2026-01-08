@@ -1,10 +1,6 @@
 <template>
   <div class="origin-list">
-    <OriginPerformanceCard
-      v-for="o in origins"
-      :key="o.name"
-      :origin="o"
-    />
+    <OriginPerformanceCard v-for="o in origins" :key="o.name" :origin="o" />
   </div>
 </template>
 
@@ -12,7 +8,7 @@
 import OriginPerformanceCard from './OriginPerformanceCard.vue'
 
 const props = defineProps({
-  origins: { type: Array, required: true }
+  origins: { type: Array, required: true },
 })
 </script>
 

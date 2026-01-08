@@ -6,9 +6,7 @@
       <div class="actions">
         <input type="month" v-model="period" @change="reload" class="filter-input" />
 
-        <button class="btn" @click="reload" :disabled="store.loading">
-          Atualizar
-        </button>
+        <button class="btn" @click="reload" :disabled="store.loading">Atualizar</button>
       </div>
     </div>
 

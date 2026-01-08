@@ -4,19 +4,12 @@
       <h2>Histórico de Metas</h2>
     </div>
 
-    <GoalHistoryFilters
-      :period="period"
-      :users="users"
-      @update:filters="applyFilters"
-    />
+    <GoalHistoryFilters :period="period" :users="users" @update:filters="applyFilters" />
 
     <div v-if="store.loading" class="loading">Carregando...</div>
     <div v-if="store.error" class="error">{{ store.error }}</div>
 
-    <GoalHistoryTable
-      :history="filteredHistory"
-      :users="users"
-    />
+    <GoalHistoryTable :history="filteredHistory" :users="users" />
   </DefaultLayout>
 </template>
 
@@ -40,7 +33,7 @@ const filteredHistory = computed(() => {
   let list = store.history
 
   if (filters.value.userId) {
-    list = list.filter(h => h.userId === filters.value.userId)
+    list = list.filter((h) => h.userId === filters.value.userId)
   }
 
   return list

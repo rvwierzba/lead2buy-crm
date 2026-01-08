@@ -1,12 +1,5 @@
 <template>
-  <button
-    :class="[
-      'base-btn',
-      `base-btn--${variant}`,
-      { 'base-btn--full': full }
-    ]"
-    v-bind="$attrs"
-  >
+  <button :class="['base-btn', `base-btn--${variant}`, { 'base-btn--full': full }]" v-bind="$attrs">
     <slot />
   </button>
 </template>
@@ -20,7 +13,7 @@ defineProps({
   full: {
     type: Boolean,
     default: false,
-  }
+  },
 })
 </script>
 

@@ -31,7 +31,7 @@ const props = defineProps({
   opportunities: Array,
   converted: Array,
   revenue: Array,
-  conversionRate: Array
+  conversionRate: Array,
 })
 </script>
 

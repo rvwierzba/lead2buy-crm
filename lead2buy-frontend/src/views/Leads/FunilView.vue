@@ -3,29 +3,13 @@
     <h2>Funil de Vendas</h2>
 
     <div class="kanban">
-      <FunnelColumn
-        title="Novos"
-        status="novo"
-        :leads="filter('novo')"
-      />
+      <FunnelColumn title="Novos" status="novo" :leads="filter('novo')" />
 
-      <FunnelColumn
-        title="Em andamento"
-        status="em_andamento"
-        :leads="filter('em_andamento')"
-      />
+      <FunnelColumn title="Em andamento" status="em_andamento" :leads="filter('em_andamento')" />
 
-      <FunnelColumn
-        title="Convertidos"
-        status="convertido"
-        :leads="filter('convertido')"
-      />
+      <FunnelColumn title="Convertidos" status="convertido" :leads="filter('convertido')" />
 
-      <FunnelColumn
-        title="Perdidos"
-        status="perdido"
-        :leads="filter('perdido')"
-      />
+      <FunnelColumn title="Perdidos" status="perdido" :leads="filter('perdido')" />
     </div>
   </DefaultLayout>
 </template>

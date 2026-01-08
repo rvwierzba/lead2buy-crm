@@ -2,17 +2,11 @@
   <div class="goal-progress">
     <div class="header">
       <span class="label">{{ label }}</span>
-      <span class="value">
-        {{ currentLabel }} / {{ goalLabel }}
-      </span>
+      <span class="value"> {{ currentLabel }} / {{ goalLabel }} </span>
     </div>
 
     <div class="bar">
-      <div
-        class="fill"
-        :class="statusClass"
-        :style="{ width: percent + '%' }"
-      ></div>
+      <div class="fill" :class="statusClass" :style="{ width: percent + '%' }"></div>
     </div>
 
     <div class="footer">
@@ -31,7 +25,7 @@ const props = defineProps({
   label: { type: String, required: true },
   current: { type: Number, default: 0 },
   goal: { type: Number, default: 0 },
-  isCurrency: { type: Boolean, default: false }
+  isCurrency: { type: Boolean, default: false },
 })
 
 const percent = computed(() => {

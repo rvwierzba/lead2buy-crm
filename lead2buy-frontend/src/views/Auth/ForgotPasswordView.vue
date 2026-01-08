@@ -3,13 +3,7 @@
     <form @submit.prevent="submit">
       <h2>Recuperar senha</h2>
 
-      <input
-        v-model="email"
-        class="input"
-        type="email"
-        placeholder="Seu email"
-        required
-      />
+      <input v-model="email" class="input" type="email" placeholder="Seu email" required />
 
       <button class="btn" :disabled="loading">
         {{ loading ? 'Enviando...' : 'Enviar link de redefinição' }}
@@ -54,6 +48,12 @@ async function submit() {
 </script>
 
 <style scoped>
-.success { color: green; margin-top: 10px; }
-.error { color: red; margin-top: 10px; }
+.success {
+  color: green;
+  margin-top: 10px;
+}
+.error {
+  color: red;
+  margin-top: 10px;
+}
 </style>

@@ -8,9 +8,7 @@
       </li>
     </ul>
 
-    <p v-if="alerts.length === 0" class="empty">
-      Nenhum alerta encontrado. Tudo está estável.
-    </p>
+    <p v-if="alerts.length === 0" class="empty">Nenhum alerta encontrado. Tudo está estável.</p>
   </div>
 </template>
 
@@ -47,7 +45,7 @@ const alerts = computed(() => {
   if (convVar < -10) {
     list.push({
       type: 'danger',
-      message: `Conversão global caiu ${Math.abs(convVar)}% em relação ao período anterior`
+      message: `Conversão global caiu ${Math.abs(convVar)}% em relação ao período anterior`,
     })
   }
 
@@ -55,7 +53,7 @@ const alerts = computed(() => {
   if (revVar < -10) {
     list.push({
       type: 'danger',
-      message: `Receita caiu ${Math.abs(revVar)}% no período`
+      message: `Receita caiu ${Math.abs(revVar)}% no período`,
     })
   }
 
@@ -63,11 +61,11 @@ const alerts = computed(() => {
   // 2. ALERTAS POR FONTE
   // ============================
 
-  store.performanceBySource?.forEach(src => {
+  store.performanceBySource?.forEach((src) => {
     if (src.conversionRate < 5) {
       list.push({
         type: 'warning',
-        message: `Fonte "${src.source}" está com conversão muito baixa (${src.conversionRate.toFixed(1)}%)`
+        message: `Fonte "${src.source}" está com conversão muito baixa (${src.conversionRate.toFixed(1)}%)`,
       })
     }
   })
@@ -78,17 +76,16 @@ const alerts = computed(() => {
 
   const users = store.performanceByUser || []
   if (users.length > 0) {
-    const avgConv =
-      users.reduce((acc, u) => acc + u.conversionRate, 0) / users.length
+    const avgConv = users.reduce((acc, u) => acc + u.conversionRate, 0) / users.length
 
-    users.forEach(u => {
+    users.forEach((u) => {
       // Conversão muito baixa
       if (u.conversionRate < avgConv * 0.6) {
         list.push({
           type: 'danger',
           message: `Usuário "${u.user}" está com conversão muito abaixo da média (${u.conversionRate.toFixed(
-            1
-          )}% vs média ${avgConv.toFixed(1)}%)`
+            1,
+          )}% vs média ${avgConv.toFixed(1)}%)`,
         })
       }
 
@@ -96,7 +93,7 @@ const alerts = computed(() => {
       if (u.converted === 0) {
         list.push({
           type: 'warning',
-          message: `Usuário "${u.user}" não realizou nenhuma venda no período`
+          message: `Usuário "${u.user}" não realizou nenhuma venda no período`,
         })
       }
 
@@ -106,7 +103,7 @@ const alerts = computed(() => {
         if (ticket < curr.ticket * 0.5) {
           list.push({
             type: 'info',
-            message: `Usuário "${u.user}" está com ticket médio muito abaixo do esperado`
+            message: `Usuário "${u.user}" está com ticket médio muito abaixo do esperado`,
           })
         }
       }
@@ -117,21 +114,14 @@ const alerts = computed(() => {
   // 4. INSIGHTS DO BACKEND
   // ============================
 
-  store.insights?.gargalos?.forEach(g =>
-    list.push({ type: 'danger', message: g })
-  )
+  store.insights?.gargalos?.forEach((g) => list.push({ type: 'danger', message: g }))
 
-  store.insights?.anomalies?.forEach(a =>
-    list.push({ type: 'warning', message: a })
-  )
+  store.insights?.anomalies?.forEach((a) => list.push({ type: 'warning', message: a }))
 
-  store.insights?.recommendations?.forEach(r =>
-    list.push({ type: 'info', message: r })
-  )
+  store.insights?.recommendations?.forEach((r) => list.push({ type: 'info', message: r }))
 
   return list
 })
-
 </script>
 
 <style scoped>

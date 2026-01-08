@@ -10,7 +10,7 @@
 const props = defineProps({
   title: String,
   value: Number,
-  percent: Number
+  percent: Number,
 })
 </script>
 

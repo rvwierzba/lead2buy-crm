@@ -4,33 +4,21 @@
       <h2>Administração de Metas</h2>
 
       <div class="actions">
-        <input
-          type="month"
-          v-model="filterPeriod"
-          @change="reload"
-          class="filter-input"
-        />
+        <input type="month" v-model="filterPeriod" @change="reload" class="filter-input" />
 
-        <button class="btn" @click="reload" :disabled="goalsStore.loading">
-          Recarregar
-        </button>
+        <button class="btn" @click="reload" :disabled="goalsStore.loading">Recarregar</button>
 
-        <button class="btn" @click="goCreate">
-          Criar Meta
-        </button>
+        <button class="btn" @click="goCreate">Criar Meta</button>
       </div>
     </div>
 
-    <div v-if="goalsStore.loading" class="loading">
-      Carregando metas...
-    </div>
+    <div v-if="goalsStore.loading" class="loading">Carregando metas...</div>
 
     <div v-if="goalsStore.error" class="error">
       {{ goalsStore.error }}
     </div>
 
     <div class="grid">
-
       <!-- LISTA DE METAS INDIVIDUAIS -->
       <div class="card">
         <div class="card-header">
@@ -104,7 +92,6 @@
           </tbody>
         </table>
       </div>
-
     </div>
   </DefaultLayout>
 </template>
@@ -124,7 +111,7 @@ const userGoals = ref([])
 const teamGoals = ref([])
 
 function getUserName(id) {
-  const user = userStore.users.find(u => u.id === id)
+  const user = userStore.users.find((u) => u.id === id)
   return user ? user.name : '—'
 }
 
@@ -151,7 +138,6 @@ onMounted(async () => {
   reload()
 })
 </script>
-
 
 <style scoped>
 .page-header {

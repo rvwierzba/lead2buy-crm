@@ -11,9 +11,7 @@
       <option value="concluida">Concluída</option>
     </select>
 
-    <BaseButton full variant="primary" type="submit">
-      Salvar alterações
-    </BaseButton>
+    <BaseButton full variant="primary" type="submit"> Salvar alterações </BaseButton>
   </form>
 </template>
 
@@ -26,7 +24,7 @@ import { useModalStore } from '@/stores/modalStore'
 import { notifySuccess, notifyError } from '@/utils/toast'
 
 const props = defineProps({
-  task: Object
+  task: Object,
 })
 
 const taskStore = useTaskStore()
@@ -35,7 +33,7 @@ const modal = useModalStore()
 const form = reactive({
   title: props.task.title,
   dueDate: props.task.dueDate ? props.task.dueDate.split('T')[0] : '',
-  status: props.task.status
+  status: props.task.status,
 })
 
 async function save() {

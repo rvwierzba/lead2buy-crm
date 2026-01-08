@@ -1,11 +1,9 @@
 <template>
   <div class="layout">
-
     <!-- NAVBAR FIXA -->
     <Navbar class="navbar" />
 
     <div class="layout-body">
-
       <!-- SIDEBAR -->
       <aside class="sidebar" :class="{ collapsed: isCollapsed }">
         <div class="sidebar-logo">
@@ -25,12 +23,10 @@
       <main class="layout-content">
         <router-view />
       </main>
-
     </div>
 
     <!-- FOOTER -->
     <FooterComponent class="footer" />
-
   </div>
 </template>
 

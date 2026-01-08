@@ -18,9 +18,7 @@
         <span class="time">{{ formatDate(n.createdAt) }}</span>
       </li>
 
-      <li v-if="store.items.length === 0" class="empty">
-        Nenhuma notificação.
-      </li>
+      <li v-if="store.items.length === 0" class="empty">Nenhuma notificação.</li>
     </ul>
   </div>
 </template>

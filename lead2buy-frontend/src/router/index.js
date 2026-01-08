@@ -12,13 +12,13 @@ const routes = [
   {
     path: '/:catchAll(.*)',
     name: 'not-found',
-    component: () => import('@/views/NotFoundView.vue')
-  }
+    component: () => import('@/views/NotFoundView.vue'),
+  },
 ]
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
-  routes
+  routes,
 })
 
 setupRouterGuards(router)

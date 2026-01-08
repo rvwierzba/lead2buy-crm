@@ -13,9 +13,7 @@
           </option>
         </select>
 
-        <button class="btn" @click="reload" :disabled="store.loading">
-          Atualizar
-        </button>
+        <button class="btn" @click="reload" :disabled="store.loading">Atualizar</button>
       </div>
     </div>
 
@@ -23,7 +21,6 @@
     <div v-if="store.error" class="error">{{ store.error }}</div>
 
     <div v-if="!store.loading" class="content">
-
       <!-- FUNIL VISUAL -->
       <div class="card full-width">
         <h3>Funil Visual</h3>
@@ -32,11 +29,7 @@
 
       <!-- ETAPAS DO FUNIL -->
       <div class="grid">
-        <FunnelStage
-          title="Leads"
-          :value="store.funnel.leads"
-          :percent="leadToOpp"
-        />
+        <FunnelStage title="Leads" :value="store.funnel.leads" :percent="leadToOpp" />
 
         <FunnelStage
           title="Oportunidades"
@@ -44,18 +37,13 @@
           :percent="oppToConv"
         />
 
-        <FunnelStage
-          title="Convertidos"
-          :value="store.funnel.converted"
-          :percent="globalEff"
-        />
+        <FunnelStage title="Convertidos" :value="store.funnel.converted" :percent="globalEff" />
 
         <div class="card">
           <h4>Receita Total</h4>
           <strong class="value">R$ {{ format(store.funnel.revenue) }}</strong>
         </div>
       </div>
-
     </div>
   </DefaultLayout>
 </template>
@@ -80,22 +68,16 @@ function percent(a, b) {
   return Number(((b / a) * 100).toFixed(1))
 }
 
-const leadToOpp = computed(() =>
-  percent(store.funnel.leads, store.funnel.opportunities)
-)
+const leadToOpp = computed(() => percent(store.funnel.leads, store.funnel.opportunities))
 
-const oppToConv = computed(() =>
-  percent(store.funnel.opportunities, store.funnel.converted)
-)
+const oppToConv = computed(() => percent(store.funnel.opportunities, store.funnel.converted))
 
-const globalEff = computed(() =>
-  percent(store.funnel.leads, store.funnel.converted)
-)
+const globalEff = computed(() => percent(store.funnel.leads, store.funnel.converted))
 
 function format(value) {
   return Number(value).toLocaleString('pt-BR', {
     minimumFractionDigits: 2,
-    maximumFractionDigits: 2
+    maximumFractionDigits: 2,
   })
 }
 

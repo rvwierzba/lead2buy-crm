@@ -1,7 +1,6 @@
 <template>
   <div class="filters">
     <div class="row">
-
       <!-- Período -->
       <select v-model="period" @change="applyPeriod">
         <option value="">Período</option>

@@ -37,7 +37,7 @@ import LeadEditModal from '@/components/leads/LeadEditModal.vue'
 const props = defineProps({
   title: String,
   status: String,
-  leads: Array
+  leads: Array,
 })
 
 const leadStore = useLeadStore()
@@ -48,7 +48,7 @@ const canDrag = computed(() => auth.can('gestor'))
 
 const items = computed({
   get: () => props.leads,
-  set: () => {}
+  set: () => {},
 })
 
 async function onChange(evt) {
@@ -65,7 +65,7 @@ function openEditModal(lead) {
 
   modal.open({
     title: 'Editar Lead',
-    content: () => h(LeadEditModal, { lead })
+    content: () => h(LeadEditModal, { lead }),
   })
 }
 </script>

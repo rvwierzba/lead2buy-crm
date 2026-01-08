@@ -3,13 +3,7 @@
     <form @submit.prevent="submit">
       <h2>Redefinir senha</h2>
 
-      <input
-        v-model="password"
-        class="input"
-        type="password"
-        placeholder="Nova senha"
-        required
-      />
+      <input v-model="password" class="input" type="password" placeholder="Nova senha" required />
 
       <input
         v-model="confirmPassword"
@@ -69,7 +63,7 @@ async function submit() {
     await apiService.resetPassword({
       token,
       newPassword: password.value,
-      confirmPassword: confirmPassword.value
+      confirmPassword: confirmPassword.value,
     })
 
     message.value = 'Senha redefinida com sucesso.'
@@ -83,6 +77,12 @@ async function submit() {
 </script>
 
 <style scoped>
-.success { color: green; margin-top: 10px; }
-.error { color: red; margin-top: 10px; }
+.success {
+  color: green;
+  margin-top: 10px;
+}
+.error {
+  color: red;
+  margin-top: 10px;
+}
 </style>

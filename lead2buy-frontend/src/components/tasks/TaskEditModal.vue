@@ -6,6 +6,6 @@
 import TaskEditForm from './TaskEditForm.vue'
 
 defineProps({
-  task: Object
+  task: Object,
 })
 </script>

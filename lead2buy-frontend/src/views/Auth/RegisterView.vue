@@ -2,35 +2,13 @@
   <AuthLayout>
     <form @submit.prevent="submit">
       <div class="form">
-        <input
-          v-model="fullName"
-          class="input"
-          placeholder="Nome completo"
-          required
-        />
+        <input v-model="fullName" class="input" placeholder="Nome completo" required />
 
-        <input
-          v-model="companyName"
-          class="input"
-          placeholder="Nome da empresa"
-          required
-        />
+        <input v-model="companyName" class="input" placeholder="Nome da empresa" required />
 
-        <input
-          v-model="email"
-          class="input"
-          type="email"
-          placeholder="Email"
-          required
-        />
+        <input v-model="email" class="input" type="email" placeholder="Email" required />
 
-        <input
-          v-model="password"
-          class="input"
-          type="password"
-          placeholder="Senha"
-          required
-        />
+        <input v-model="password" class="input" type="password" placeholder="Senha" required />
 
         <input
           v-model="confirmPassword"
@@ -92,7 +70,7 @@ async function submit() {
       companyName: companyName.value,
       email: email.value,
       password: password.value,
-      confirmPassword: confirmPassword.value
+      confirmPassword: confirmPassword.value,
     })
 
     router.push('/login')

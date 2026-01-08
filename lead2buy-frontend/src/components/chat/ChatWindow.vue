@@ -1,20 +1,11 @@
 <template>
   <div class="chat-window">
     <div class="messages" ref="msgList">
-      <ChatMessage
-        v-for="m in messages"
-        :key="m.id"
-        :message="m"
-      />
+      <ChatMessage v-for="m in messages" :key="m.id" :message="m" />
     </div>
 
     <div class="input-area">
-      <input
-        v-model="text"
-        type="text"
-        placeholder="Digite uma mensagem..."
-        @keyup.enter="send"
-      />
+      <input v-model="text" type="text" placeholder="Digite uma mensagem..." @keyup.enter="send" />
       <button @click="send">Enviar</button>
     </div>
   </div>

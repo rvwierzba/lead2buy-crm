@@ -30,13 +30,13 @@
 import { computed } from 'vue'
 
 const props = defineProps({
-  origin: { type: Object, required: true }
+  origin: { type: Object, required: true },
 })
 
 function format(value) {
   return Number(value).toLocaleString('pt-BR', {
     minimumFractionDigits: 2,
-    maximumFractionDigits: 2
+    maximumFractionDigits: 2,
   })
 }
 

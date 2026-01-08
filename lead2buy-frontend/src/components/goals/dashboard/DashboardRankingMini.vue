@@ -13,7 +13,7 @@
 
 <script setup>
 const props = defineProps({
-  ranking: { type: Array, required: true }
+  ranking: { type: Array, required: true },
 })
 </script>
 

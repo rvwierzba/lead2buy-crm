@@ -30,7 +30,7 @@
     <div class="footer">
       <span class="badge" :class="statusClass">{{ statusLabel }}</span>
       <span class="compare">
-        vs média do time: 
+        vs média do time:
         <strong :class="compareClass">
           {{ item.diffTeam > 0 ? '+' : '' }}{{ item.diffTeam }}%
         </strong>
@@ -44,13 +44,13 @@ import { computed } from 'vue'
 
 const props = defineProps({
   item: { type: Object, required: true },
-  index: { type: Number, required: true }
+  index: { type: Number, required: true },
 })
 
 function format(value) {
   return Number(value).toLocaleString('pt-BR', {
     minimumFractionDigits: 2,
-    maximumFractionDigits: 2
+    maximumFractionDigits: 2,
   })
 }
 

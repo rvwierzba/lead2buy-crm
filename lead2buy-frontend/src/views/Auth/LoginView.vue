@@ -2,21 +2,9 @@
   <AuthLayout>
     <form @submit.prevent="submit">
       <div class="form">
-        <input
-          v-model="email"
-          class="input"
-          type="email"
-          placeholder="Email"
-          required
-        />
+        <input v-model="email" class="input" type="email" placeholder="Email" required />
 
-        <input
-          v-model="password"
-          class="input"
-          type="password"
-          placeholder="Senha"
-          required
-        />
+        <input v-model="password" class="input" type="password" placeholder="Senha" required />
       </div>
 
       <button class="btn" type="submit" :disabled="loading">
@@ -63,7 +51,7 @@ async function submit() {
   try {
     await authStore.login({
       email: email.value,
-      password: password.value
+      password: password.value,
     })
 
     router.push({ name: 'dashboard' })

@@ -3,25 +3,13 @@
     <h2>Relatórios (Admin)</h2>
 
     <div class="tabs">
-      <RouterLink
-        :to="{ name: 'admin-reports-users' }"
-        class="tab"
-        active-class="tab-active"
-      >
+      <RouterLink :to="{ name: 'admin-reports-users' }" class="tab" active-class="tab-active">
         Usuários
       </RouterLink>
-      <RouterLink
-        :to="{ name: 'admin-reports-system' }"
-        class="tab"
-        active-class="tab-active"
-      >
+      <RouterLink :to="{ name: 'admin-reports-system' }" class="tab" active-class="tab-active">
         Sistema
       </RouterLink>
-      <RouterLink
-        :to="{ name: 'admin-reports-performance' }"
-        class="tab"
-        active-class="tab-active"
-      >
+      <RouterLink :to="{ name: 'admin-reports-performance' }" class="tab" active-class="tab-active">
         Performance
       </RouterLink>
     </div>
@@ -32,8 +20,7 @@
   </div>
 </template>
 
-<script setup>
-</script>
+<script setup></script>
 
 <style scoped>
 .tabs {

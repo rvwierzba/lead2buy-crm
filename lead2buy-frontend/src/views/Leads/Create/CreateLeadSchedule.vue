@@ -2,16 +2,10 @@
   <div>
     <p class="text-center mb-4">Deseja agendar uma ação para este lead?</p>
     <!-- Placeholder for a calendar component -->
-    <div class="calendar-placeholder">
-        Calendário aqui
-    </div>
+    <div class="calendar-placeholder">Calendário aqui</div>
     <div class="actions">
-        <BaseButton full variant="secondary" @click="skip">
-            Pular
-        </BaseButton>
-        <BaseButton full variant="primary" @click="next">
-            Agendar e avançar
-        </BaseButton>
+      <BaseButton full variant="secondary" @click="skip"> Pular </BaseButton>
+      <BaseButton full variant="primary" @click="next"> Agendar e avançar </BaseButton>
     </div>
   </div>
 </template>
@@ -32,16 +26,16 @@ function skip() {
 
 <style scoped>
 .calendar-placeholder {
-    height: 200px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 2px dashed #ccc;
-    border-radius: 8px;
-    margin-bottom: 1rem;
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed #ccc;
+  border-radius: 8px;
+  margin-bottom: 1rem;
 }
 .actions {
-    display: flex;
-    gap: 1rem;
+  display: flex;
+  gap: 1rem;
 }
 </style>

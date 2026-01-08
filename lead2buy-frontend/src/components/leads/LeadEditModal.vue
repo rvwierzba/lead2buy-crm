@@ -6,6 +6,6 @@
 import LeadEditForm from './LeadEditForm.vue'
 
 defineProps({
-  lead: Object
+  lead: Object,
 })
 </script>

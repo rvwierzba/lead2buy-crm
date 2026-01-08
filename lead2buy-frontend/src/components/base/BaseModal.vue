@@ -19,7 +19,7 @@
 
 <script setup>
 const props = defineProps({
-  title: String
+  title: String,
 })
 
 const emit = defineEmits(['close'])
@@ -33,7 +33,7 @@ function close() {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.45);
+  background: rgba(0, 0, 0, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;

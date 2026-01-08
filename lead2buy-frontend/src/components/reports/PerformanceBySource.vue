@@ -8,12 +8,8 @@
       <li v-for="(s, index) in ranked" :key="index" class="item">
         <div class="left">
           <strong>{{ s.source }}</strong>
-          <div class="muted">
-            {{ s.leads }} leads — {{ s.conversionRate.toFixed(1) }}%
-          </div>
-          <div class="muted">
-            Receita: R$ {{ s.revenue.toLocaleString('pt-BR') }}
-          </div>
+          <div class="muted">{{ s.leads }} leads — {{ s.conversionRate.toFixed(1) }}%</div>
+          <div class="muted">Receita: R$ {{ s.revenue.toLocaleString('pt-BR') }}</div>
         </div>
 
         <div class="right">
@@ -27,9 +23,7 @@
         </div>
       </li>
 
-      <li v-if="ranked.length === 0" class="empty">
-        Nenhuma origem encontrada.
-      </li>
+      <li v-if="ranked.length === 0" class="empty">Nenhuma origem encontrada.</li>
     </ul>
   </div>
 </template>
@@ -45,22 +39,19 @@ const loading = computed(() => store.loading)
 const ranked = computed(() => {
   if (!store.performanceBySource.length) return []
 
-  const max = Math.max(...store.performanceBySource.map(s => s.converted))
-  const avg = store.performanceBySource.reduce((a, b) => a + b.converted, 0) / store.performanceBySource.length
+  const max = Math.max(...store.performanceBySource.map((s) => s.converted))
+  const avg =
+    store.performanceBySource.reduce((a, b) => a + b.converted, 0) /
+    store.performanceBySource.length
 
-  return store.performanceBySource.map(s => {
+  return store.performanceBySource.map((s) => {
     let status = s.status
 
     return {
       ...s,
       percent: max > 0 ? (s.converted / max) * 100 : 0,
       status,
-      statusLabel:
-        status === 'bom'
-          ? 'Bom'
-          : status === 'ruim'
-          ? 'Ruim'
-          : 'Neutro'
+      statusLabel: status === 'bom' ? 'Bom' : status === 'ruim' ? 'Ruim' : 'Neutro',
     }
   })
 })

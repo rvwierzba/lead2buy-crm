@@ -13,7 +13,7 @@
 
 <script setup>
 const props = defineProps({
-  origins: { type: Array, required: true }
+  origins: { type: Array, required: true },
 })
 </script>
 

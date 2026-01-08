@@ -4,18 +4,13 @@
       <h3>{{ user?.user }}</h3>
 
       <div class="header-actions">
-        <button class="export-btn" @click="handleExportPdf">
-          Exportar PDF
-        </button>
-        <button class="export-btn" @click="handleExportExcel">
-          Exportar Excel
-        </button>
+        <button class="export-btn" @click="handleExportPdf">Exportar PDF</button>
+        <button class="export-btn" @click="handleExportExcel">Exportar Excel</button>
         <button class="close-btn" @click="$emit('close')">Fechar</button>
       </div>
     </div>
 
     <div class="content">
-
       <!-- ============================
            SCORE DE PERFORMANCE
       ============================ -->
@@ -34,9 +29,7 @@
           {{ a }}
         </div>
       </div>
-      <div v-else class="no-alerts">
-        Nenhum alerta no momento.
-      </div>
+      <div v-else class="no-alerts">Nenhum alerta no momento.</div>
 
       <!-- ============================
            DADOS PRINCIPAIS
@@ -53,11 +46,7 @@
       <h4>Ticket Médio</h4>
       <p>
         R$
-        {{
-          user?.converted > 0
-            ? (user.revenue / user.converted).toLocaleString('pt-BR')
-            : '0'
-        }}
+        {{ user?.converted > 0 ? (user.revenue / user.converted).toLocaleString('pt-BR') : '0' }}
       </p>
 
       <!-- ============================
@@ -104,10 +93,12 @@
       <div class="forecast" v-if="store.userForecast">
         <p><strong>Leads previstos:</strong> {{ store.userForecast.leads }}</p>
         <p><strong>Vendas previstas:</strong> {{ store.userForecast.converted }}</p>
-        <p><strong>Receita prevista:</strong> R$ {{ store.userForecast.revenue.toLocaleString('pt-BR') }}</p>
+        <p>
+          <strong>Receita prevista:</strong> R$
+          {{ store.userForecast.revenue.toLocaleString('pt-BR') }}
+        </p>
         <p><strong>Conversão prevista:</strong> {{ store.userForecast.conversionRate }}%</p>
       </div>
-
     </div>
   </div>
 </template>
@@ -124,7 +115,7 @@ import { exportUserPDF, exportUserExcel } from '@/services/exportUserService'
 
 const props = defineProps({
   user: Object,
-  open: Boolean
+  open: Boolean,
 })
 
 const store = useReportStore()
@@ -143,7 +134,7 @@ watch(
       store.generateUserAlerts(u.userId)
     }
   },
-  { immediate: true }
+  { immediate: true },
 )
 
 const chartOptions = computed(() => ({
@@ -156,12 +147,12 @@ const chartOptions = computed(() => ({
       dataLabels: {
         name: { color: 'var(--text-color)' },
         value: {
-          formatter: val => `${val.toFixed(1)}%`,
-          color: 'var(--text-color)'
-        }
-      }
-    }
-  }
+          formatter: (val) => `${val.toFixed(1)}%`,
+          color: 'var(--text-color)',
+        },
+      },
+    },
+  },
 }))
 
 // ============================
@@ -192,7 +183,7 @@ function handleExportPdf() {
     forecast: store.userForecast,
     score: store.userScore,
     alerts: store.userAlerts,
-    teamPerformance: store.performanceByUser
+    teamPerformance: store.performanceByUser,
   })
 }
 
@@ -207,7 +198,7 @@ function handleExportExcel() {
     forecast: store.userForecast,
     score: store.userScore,
     alerts: store.userAlerts,
-    teamPerformance: store.performanceByUser
+    teamPerformance: store.performanceByUser,
   })
 }
 </script>
@@ -236,13 +227,13 @@ function handleExportExcel() {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: .5rem;
+  gap: 0.5rem;
 }
 
 .header-actions {
   display: flex;
   align-items: center;
-  gap: .4rem;
+  gap: 0.4rem;
 }
 
 .close-btn {
@@ -291,37 +282,37 @@ function handleExportExcel() {
 .score-value {
   font-size: 2.4rem;
   font-weight: bold;
-  margin: .3rem 0;
+  margin: 0.3rem 0;
 }
 
 .score-label {
-  font-size: .9rem;
-  opacity: .8;
+  font-size: 0.9rem;
+  opacity: 0.8;
 }
 
 /* ALERTAS */
 .alerts-box {
   margin: 1rem 0;
-  padding: .8rem;
+  padding: 0.8rem;
   border-radius: 8px;
   background: #fff3cd;
   border: 1px solid #ffeeba;
 }
 
 .alert-item {
-  margin-bottom: .4rem;
-  font-size: .9rem;
+  margin-bottom: 0.4rem;
+  font-size: 0.9rem;
   color: #856404;
 }
 
 .no-alerts {
   margin: 1rem 0;
-  padding: .8rem;
+  padding: 0.8rem;
   border-radius: 8px;
   background: #e8f9f0;
   border: 1px solid #2ecc71;
   color: #2ecc71;
-  font-size: .9rem;
+  font-size: 0.9rem;
 }
 
 .insights {
@@ -337,7 +328,7 @@ function handleExportExcel() {
 
 .forecast {
   margin-top: 1rem;
-  padding: .8rem;
+  padding: 0.8rem;
   border-radius: 8px;
   background: var(--ui-bg-alt);
   border: 1px solid var(--ui-border);

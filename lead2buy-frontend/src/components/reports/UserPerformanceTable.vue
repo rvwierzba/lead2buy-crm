@@ -25,19 +25,13 @@
           <td>R$ {{ u.revenue.toLocaleString('pt-BR') }}</td>
           <td>
             R$
-            {{
-              u.converted > 0
-                ? (u.revenue / u.converted).toLocaleString('pt-BR')
-                : '0'
-            }}
+            {{ u.converted > 0 ? (u.revenue / u.converted).toLocaleString('pt-BR') : '0' }}
           </td>
         </tr>
       </tbody>
     </table>
 
-    <p v-if="sorted.length === 0" class="empty">
-      Nenhum dado encontrado para este período.
-    </p>
+    <p v-if="sorted.length === 0" class="empty">Nenhum dado encontrado para este período.</p>
   </div>
 </template>
 
@@ -49,9 +43,7 @@ const store = useReportStore()
 
 // Ordena por receita (desc)
 const sorted = computed(() => {
-  return [...(store.performanceByUser || [])].sort(
-    (a, b) => b.revenue - a.revenue
-  )
+  return [...(store.performanceByUser || [])].sort((a, b) => b.revenue - a.revenue)
 })
 </script>
 
@@ -94,5 +86,4 @@ const sorted = computed(() => {
 .clickable:hover {
   opacity: 0.8;
 }
-
 </style>

@@ -7,9 +7,7 @@
       :class="`toast--${toast.type}`"
     >
       <span>{{ toast.message }}</span>
-      <button class="toast-close" @click="notificationStore.removeToast(toast.id)">
-        ×
-      </button>
+      <button class="toast-close" @click="notificationStore.removeToast(toast.id)">×</button>
     </div>
   </div>
 </template>
@@ -41,7 +39,7 @@ const notificationStore = useNotificationStore()
   justify-content: space-between;
   align-items: center;
   color: #fff;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
 }
 
 .toast--success {

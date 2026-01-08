@@ -1,6 +1,5 @@
 <template>
   <div class="insights-wrapper">
-
     <!-- SCORE -->
     <div class="score-box">
       <h3>Score Geral</h3>
@@ -49,13 +48,12 @@
         </li>
       </ul>
     </div>
-
   </div>
 </template>
 
 <script setup>
 const props = defineProps({
-  insights: { type: Object, required: true }
+  insights: { type: Object, required: true },
 })
 </script>
 

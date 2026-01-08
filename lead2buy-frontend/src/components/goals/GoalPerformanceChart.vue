@@ -1,11 +1,7 @@
 <template>
   <div class="card">
     <h3>{{ title }}</h3>
-    <BaseChart
-      type="bar"
-      :options="chart.options"
-      :series="chart.series"
-    />
+    <BaseChart type="bar" :options="chart.options" :series="chart.series" />
   </div>
 </template>
 
@@ -20,7 +16,7 @@ const props = defineProps({
   goalRevenue: { type: Number, default: 0 },
   currentLeads: { type: Number, default: 0 },
   currentConverted: { type: Number, default: 0 },
-  currentRevenue: { type: Number, default: 0 }
+  currentRevenue: { type: Number, default: 0 },
 })
 
 const chart = computed(() => {
@@ -31,19 +27,19 @@ const chart = computed(() => {
       chart: { id: 'goals-vs-actual' },
       xaxis: { categories },
       theme: {
-        mode: document.documentElement.classList.contains('dark') ? 'dark' : 'light'
-      }
+        mode: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
+      },
     },
     series: [
       {
         name: 'Meta',
-        data: [props.goalLeads, props.goalConverted, props.goalRevenue]
+        data: [props.goalLeads, props.goalConverted, props.goalRevenue],
       },
       {
         name: 'Realizado',
-        data: [props.currentLeads, props.currentConverted, props.currentRevenue]
-      }
-    ]
+        data: [props.currentLeads, props.currentConverted, props.currentRevenue],
+      },
+    ],
   }
 })
 </script>

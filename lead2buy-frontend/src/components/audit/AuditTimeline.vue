@@ -2,9 +2,7 @@
   <div class="timeline">
     <div v-if="loading" class="loading">Carregando histórico...</div>
 
-    <div v-else-if="logs.length === 0" class="empty">
-      Nenhum evento registrado para este lead.
-    </div>
+    <div v-else-if="logs.length === 0" class="empty">Nenhum evento registrado para este lead.</div>
 
     <ul v-else class="timeline-list">
       <li v-for="log in logs" :key="log.id" class="timeline-item">
@@ -12,9 +10,7 @@
 
         <div class="content">
           <p class="message">{{ log.message }}</p>
-          <p class="meta">
-            {{ formatDate(log.createdAt) }} — {{ log.userName || 'Sistema' }}
-          </p>
+          <p class="meta">{{ formatDate(log.createdAt) }} — {{ log.userName || 'Sistema' }}</p>
         </div>
       </li>
     </ul>
@@ -24,7 +20,7 @@
 <script setup>
 defineProps({
   logs: Array,
-  loading: Boolean
+  loading: Boolean,
 })
 
 function formatDate(date) {

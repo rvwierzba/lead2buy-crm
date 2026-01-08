@@ -33,11 +33,11 @@
 <script setup>
 const props = defineProps({
   history: Array,
-  users: Array
+  users: Array,
 })
 
 function getUserName(id) {
-  return props.users.find(u => u.id === id)?.name ?? '—'
+  return props.users.find((u) => u.id === id)?.name ?? '—'
 }
 </script>
 

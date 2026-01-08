@@ -5,7 +5,6 @@
     </div>
 
     <div class="navbar-right">
-
       <!-- ✅ Botão de Notificações -->
       <button class="notif-btn" @click="$emit('toggle-notifications')">
         🔔
@@ -13,9 +12,7 @@
       </button>
 
       <!-- ✅ Botão de Chat -->
-      <button class="chat-btn" @click="$emit('toggle-chat')">
-        💬
-      </button>
+      <button class="chat-btn" @click="$emit('toggle-chat')">💬</button>
 
       <ThemeToggle />
 

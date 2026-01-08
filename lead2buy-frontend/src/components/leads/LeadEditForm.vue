@@ -14,9 +14,7 @@
       <option value="5">Perdido</option>
     </select>
 
-    <BaseButton full variant="primary" type="submit">
-      Salvar alterações
-    </BaseButton>
+    <BaseButton full variant="primary" type="submit"> Salvar alterações </BaseButton>
   </form>
 </template>
 
@@ -29,7 +27,7 @@ import { useModalStore } from '@/stores/modalStore'
 import { notifySuccess, notifyError } from '@/utils/toast'
 
 const props = defineProps({
-  lead: Object
+  lead: Object,
 })
 
 const leadStore = useLeadStore()
@@ -40,7 +38,7 @@ const form = reactive({
   email: props.lead.email,
   phone: props.lead.phone,
   company: props.lead.company,
-  status: props.lead.status
+  status: props.lead.status,
 })
 
 async function save() {

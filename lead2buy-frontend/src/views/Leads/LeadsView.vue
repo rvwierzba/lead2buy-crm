@@ -21,15 +21,11 @@
         </select>
 
         <!-- ✅ Criar Lead → gestor ou admin -->
-        <button class="btn" @click="goToCreate" v-can="'gestor'">
-          + Novo Lead
-        </button>
+        <button class="btn" @click="goToCreate" v-can="'gestor'">+ Novo Lead</button>
       </div>
     </div>
 
-    <div v-if="leadStore.loading" class="loading">
-      Carregando leads...
-    </div>
+    <div v-if="leadStore.loading" class="loading">Carregando leads...</div>
 
     <div v-if="leadStore.error" class="error">
       {{ leadStore.error }}
@@ -56,16 +52,10 @@
 
             <td class="actions-cell">
               <!-- ✅ Abrir Lead → todos podem -->
-              <button class="btn-small" @click="goToDetail(lead.id)">
-                Abrir
-              </button>
+              <button class="btn-small" @click="goToDetail(lead.id)">Abrir</button>
 
               <!-- ✅ Editar Lead → gestor ou admin -->
-              <button
-                class="btn-small-outline"
-                @click="openEditModal(lead)"
-                v-can="'gestor'"
-              >
+              <button class="btn-small-outline" @click="openEditModal(lead)" v-can="'gestor'">
                 Editar
               </button>
             </td>
@@ -119,7 +109,7 @@ function goToCreate() {
 function openEditModal(lead) {
   modal.open({
     title: 'Editar Lead',
-    content: () => h(LeadEditModal, { lead })
+    content: () => h(LeadEditModal, { lead }),
   })
 }
 
@@ -133,7 +123,7 @@ function formatStatus(s) {
     novo: 'Novo',
     em_andamento: 'Em andamento',
     convertido: 'Convertido',
-    perdido: 'Perdido'
+    perdido: 'Perdido',
   }
   return map[s] || s
 }

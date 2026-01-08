@@ -2,11 +2,11 @@
   <div class="create-lead-view">
     <h1>Novo Lead</h1>
     <div class="steps-container">
-      <div class="step" :class="{ 'active': step === 1 }">
+      <div class="step" :class="{ active: step === 1 }">
         <span>1</span>
         <p>Dados</p>
       </div>
-      <div class="step" :class="{ 'active': step === 2 }">
+      <div class="step" :class="{ active: step === 2 }">
         <span>2</span>
         <p>Classificação</p>
       </div>
@@ -39,7 +39,7 @@ function nextStep(data) {
 
 async function finish(data) {
   leadData.value = { ...leadData.value, ...data }
-  
+
   try {
     const newLead = await leadStore.createLead(leadData.value)
     notifySuccess('Lead criado com sucesso! Agende uma ação para ele.')

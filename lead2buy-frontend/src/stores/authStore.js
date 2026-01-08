@@ -119,6 +119,6 @@ export const useAuthStore = defineStore('auth', () => {
     logout,
     checkAuth,
 
-    getToken // <-- AGORA EXISTE
+    getToken, // <-- AGORA EXISTE
   }
 })

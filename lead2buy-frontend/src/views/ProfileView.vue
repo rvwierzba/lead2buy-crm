@@ -10,9 +10,7 @@
         <input v-model="email" type="email" />
       </div>
 
-      <button @click="updateEmail" class="btn-primary">
-        Atualizar Email
-      </button>
+      <button @click="updateEmail" class="btn-primary">Atualizar Email</button>
     </section>
 
     <section class="card">
@@ -28,9 +26,7 @@
         <input v-model="newPassword" type="password" />
       </div>
 
-      <button @click="updatePassword" class="btn-primary">
-        Atualizar Senha
-      </button>
+      <button @click="updatePassword" class="btn-primary">Atualizar Senha</button>
     </section>
   </div>
 </template>
@@ -48,7 +44,7 @@ const newPassword = ref('')
 
 async function updateEmail() {
   await api.put('/users/update-email', {
-    email: email.value
+    email: email.value,
   })
 
   auth.user.email = email.value
@@ -58,7 +54,7 @@ async function updateEmail() {
 async function updatePassword() {
   await api.put('/users/update-password', {
     currentPassword: currentPassword.value,
-    newPassword: newPassword.value
+    newPassword: newPassword.value,
   })
 
   currentPassword.value = ''
@@ -79,7 +75,7 @@ async function updatePassword() {
   padding: 20px;
   border-radius: 8px;
   margin-bottom: 30px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
 }
 
 .form-group {

@@ -5,29 +5,13 @@
     <div v-if="loading">Carregando...</div>
 
     <div v-else>
-      <div class="goal-item">
-        <strong>Leads:</strong> {{ goal?.leads ?? 0 }}
-      </div>
-      <div class="goal-item">
-        <strong>Oportunidades:</strong> {{ goal?.opportunities ?? 0 }}
-      </div>
-      <div class="goal-item">
-        <strong>Convertidos:</strong> {{ goal?.converted ?? 0 }}
-      </div>
-      <div class="goal-item">
-        <strong>Receita:</strong> R$ {{ goal?.revenue ?? 0 }}
-      </div>
-      <div class="goal-item">
-        <strong>Taxa Conversão:</strong> {{ goal?.conversionRate ?? 0 }}%
-      </div>
+      <div class="goal-item"><strong>Leads:</strong> {{ goal?.leads ?? 0 }}</div>
+      <div class="goal-item"><strong>Oportunidades:</strong> {{ goal?.opportunities ?? 0 }}</div>
+      <div class="goal-item"><strong>Convertidos:</strong> {{ goal?.converted ?? 0 }}</div>
+      <div class="goal-item"><strong>Receita:</strong> R$ {{ goal?.revenue ?? 0 }}</div>
+      <div class="goal-item"><strong>Taxa Conversão:</strong> {{ goal?.conversionRate ?? 0 }}%</div>
 
-      <button
-        v-if="isAdmin"
-        class="btn-edit"
-        @click="openEditor"
-      >
-        Editar Meta
-      </button>
+      <button v-if="isAdmin" class="btn-edit" @click="openEditor">Editar Meta</button>
     </div>
 
     <GoalEditor
@@ -47,9 +31,8 @@ import { useGoalsStore } from '@/stores/goalsStore'
 import { useUserStore } from '@/stores/userStore'
 import GoalEditor from './GoalEditor.vue'
 
-
 const props = defineProps({
-  period: String
+  period: String,
 })
 
 const goalsStore = useGoalsStore()

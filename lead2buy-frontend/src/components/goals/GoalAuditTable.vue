@@ -16,7 +16,7 @@
         <td>{{ formatDate(audit.createdAt) }}</td>
         <td>{{ audit.action }}</td>
         <td>{{ audit.type }}</td>
-        <td>{{ audit.userId ?? "Time" }}</td>
+        <td>{{ audit.userId ?? 'Time' }}</td>
 
         <td>
           <pre>{{ audit.before }}</pre>
@@ -33,10 +33,10 @@
 <script setup>
 const props = defineProps({
   audits: Array,
-});
+})
 
 function formatDate(date) {
-  return new Date(date).toLocaleString("pt-BR");
+  return new Date(date).toLocaleString('pt-BR')
 }
 </script>
 

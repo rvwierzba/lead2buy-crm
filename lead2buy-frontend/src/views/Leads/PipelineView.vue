@@ -2,26 +2,10 @@
   <div class="pipeline-view">
     <h1>Pipeline de Vendas</h1>
     <div class="pipeline-board">
-      <FunnelColumn
-        title="Novo"
-        status="0"
-        :leads="leadsByStatus(0)"
-      />
-      <FunnelColumn
-        title="Contato"
-        status="1"
-        :leads="leadsByStatus(1)"
-      />
-      <FunnelColumn
-        title="Oportunidade"
-        status="2"
-        :leads="leadsByStatus(2)"
-      />
-      <FunnelColumn
-        title="FollowUp"
-        status="3"
-        :leads="leadsByStatus(3)"
-      />
+      <FunnelColumn title="Novo" status="0" :leads="leadsByStatus(0)" />
+      <FunnelColumn title="Contato" status="1" :leads="leadsByStatus(1)" />
+      <FunnelColumn title="Oportunidade" status="2" :leads="leadsByStatus(2)" />
+      <FunnelColumn title="FollowUp" status="3" :leads="leadsByStatus(3)" />
     </div>
   </div>
 </template>
@@ -39,7 +23,7 @@ onMounted(() => {
 })
 
 function leadsByStatus(status) {
-  return leads.value.filter(lead => lead.status === status)
+  return leads.value.filter((lead) => lead.status === status)
 }
 </script>
 

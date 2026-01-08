@@ -12,7 +12,7 @@
 
 <script setup>
 const props = defineProps({
-  funnel: { type: Object, required: true }
+  funnel: { type: Object, required: true },
 })
 </script>
 
@@ -38,7 +38,13 @@ const props = defineProps({
   text-align: center;
 }
 
-.leads { background: #3b82f6; }
-.opps { background: #f59e0b; }
-.conv { background: #16a34a; }
+.leads {
+  background: #3b82f6;
+}
+.opps {
+  background: #f59e0b;
+}
+.conv {
+  background: #16a34a;
+}
 </style>

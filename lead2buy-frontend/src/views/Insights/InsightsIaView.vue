@@ -4,12 +4,8 @@
     <div class="page-header">
       <div>
         <h2>Insights IA</h2>
-        <p class="subtitle">
-          Análise inteligente do seu funil de vendas
-        </p>
-        <p class="last-update" v-if="lastUpdate">
-          Última atualização: {{ lastUpdate }}
-        </p>
+        <p class="subtitle">Análise inteligente do seu funil de vendas</p>
+        <p class="last-update" v-if="lastUpdate">Última atualização: {{ lastUpdate }}</p>
       </div>
 
       <div class="actions">
@@ -20,16 +16,9 @@
           </option>
         </select>
 
-        <input
-          type="month"
-          v-model="period"
-          @change="reload"
-          class="filter-input"
-        />
+        <input type="month" v-model="period" @change="reload" class="filter-input" />
 
-        <button class="btn" @click="reload" :disabled="loading">
-          Atualizar
-        </button>
+        <button class="btn" @click="reload" :disabled="loading">Atualizar</button>
       </div>
     </div>
 
@@ -42,18 +31,10 @@
       >
         Visão Geral & IA
       </button>
-      <button
-        class="tab"
-        :class="{ active: activeTab === 'team' }"
-        @click="activeTab = 'team'"
-      >
+      <button class="tab" :class="{ active: activeTab === 'team' }" @click="activeTab = 'team'">
         Eficiência da Equipe
       </button>
-      <button
-        class="tab"
-        :class="{ active: activeTab === 'funnel' }"
-        @click="activeTab = 'funnel'"
-      >
+      <button class="tab" :class="{ active: activeTab === 'funnel' }" @click="activeTab = 'funnel'">
         Funil de Vendas
       </button>
       <button
@@ -83,9 +64,7 @@
     </div>
 
     <!-- LOADING / ERRO GLOBAL -->
-    <div v-if="loading" class="loading">
-      <span class="spinner"></span> Carregando insights...
-    </div>
+    <div v-if="loading" class="loading"><span class="spinner"></span> Carregando insights...</div>
 
     <div v-if="error" class="error">
       {{ error }}
@@ -109,32 +88,23 @@
           </div>
           <div class="metric-card">
             <span class="label">Conversão Global</span>
-            <strong class="value">
-              {{ globalEff }}%
-            </strong>
+            <strong class="value"> {{ globalEff }}% </strong>
           </div>
           <div class="metric-card">
             <span class="label">Receita Total</span>
-            <strong class="value">
-              R$ {{ format(funnel.revenue) }}
-            </strong>
+            <strong class="value"> R$ {{ format(funnel.revenue) }} </strong>
           </div>
         </div>
 
         <!-- BLOCO: ESTADO IA TEMPORARIAMENTE INDISPONÍVEL -->
-        <div
-          v-if="insightsError"
-          class="ia-warning-card"
-        >
+        <div v-if="insightsError" class="ia-warning-card">
           <h3>Análise IA temporariamente indisponível!</h3>
           <p>Erro técnico temporário. Tentaremos novamente em alguns minutos.</p>
           <div class="actions">
             <button class="btn secondary" @click="usePreviousInsights">
               Usar resultado anterior
             </button>
-            <button class="btn" @click="reloadInsights">
-              Tentar novamente
-            </button>
+            <button class="btn" @click="reloadInsights">Tentar novamente</button>
           </div>
         </div>
 
@@ -146,11 +116,7 @@
             <div class="sub-section">
               <h4>Gargalos Detectados</h4>
               <ul>
-                <li
-                  v-for="item in insights.weaknesses"
-                  :key="'weak-' + item"
-                  class="bad"
-                >
+                <li v-for="item in insights.weaknesses" :key="'weak-' + item" class="bad">
                   {{ item }}
                 </li>
                 <li v-if="insights.weaknesses.length === 0" class="empty">
@@ -162,11 +128,7 @@
             <div class="sub-section">
               <h4>Pontos Fortes</h4>
               <ul>
-                <li
-                  v-for="item in insights.strengths"
-                  :key="'strength-' + item"
-                  class="good"
-                >
+                <li v-for="item in insights.strengths" :key="'strength-' + item" class="good">
                   {{ item }}
                 </li>
                 <li v-if="insights.strengths.length === 0" class="empty">
@@ -178,11 +140,7 @@
             <div class="sub-section">
               <h4>Anomalias</h4>
               <ul>
-                <li
-                  v-for="item in insights.anomalies"
-                  :key="'anom-' + item"
-                  class="warn"
-                >
+                <li v-for="item in insights.anomalies" :key="'anom-' + item" class="warn">
                   {{ item }}
                 </li>
                 <li v-if="insights.anomalies.length === 0" class="empty">
@@ -195,20 +153,13 @@
           <!-- RECOMENDAÇÕES PRIORITÁRIAS -->
           <div class="card">
             <h3>Recomendações Prioritárias</h3>
-            <p class="subtitle">
-              Ações ordenadas por impacto e prioridade
-            </p>
+            <p class="subtitle">Ações ordenadas por impacto e prioridade</p>
 
             <ul class="recommendations">
-              <li
-                v-for="rec in insights.recommendations"
-                :key="rec.title"
-              >
+              <li v-for="rec in insights.recommendations" :key="rec.title">
                 <div class="rec-header">
                   <strong>{{ rec.title }}</strong>
-                  <span class="tag">
-                    Prioridade: {{ rec.priority }}
-                  </span>
+                  <span class="tag"> Prioridade: {{ rec.priority }} </span>
                 </div>
                 <p>{{ rec.description }}</p>
                 <p v-if="rec.estimatedImpact" class="impact">
@@ -231,15 +182,16 @@
             <div class="item">
               <h4>Taxa de Conversão Baixa</h4>
               <p>
-                Conversão atual: <strong>{{ globalEff }}%</strong>.
-                Compare com a meta ou benchmark do seu mercado para entender o desvio.
+                Conversão atual: <strong>{{ globalEff }}%</strong>. Compare com a meta ou benchmark
+                do seu mercado para entender o desvio.
               </p>
             </div>
 
             <div class="item">
               <h4>Organize melhor o funil</h4>
               <p>
-                Use as recomendações de IA para identificar gargalos, priorizar ações e aumentar a eficiência entre etapas.
+                Use as recomendações de IA para identificar gargalos, priorizar ações e aumentar a
+                eficiência entre etapas.
               </p>
             </div>
           </div>
@@ -257,8 +209,8 @@
           </p>
           <p>
             Aqui você pode, por exemplo, integrar diretamente os dados do
-            <strong>Ranking de Responsáveis</strong> e da
-            <strong>Meta do Time</strong> para uma visão consolidada da equipe.
+            <strong>Ranking de Responsáveis</strong> e da <strong>Meta do Time</strong> para uma
+            visão consolidada da equipe.
           </p>
         </div>
       </section>
@@ -293,7 +245,8 @@
           </div>
 
           <p class="subtitle">
-            Para um funil visual completo, use também a tela específica de Funil de Metas que já criamos.
+            Para um funil visual completo, use também a tela específica de Funil de Metas que já
+            criamos.
           </p>
         </div>
       </section>
@@ -305,19 +258,18 @@
         <div class="card full-width">
           <h3>Análise Detalhada</h3>
           <p class="subtitle">
-            Aqui você pode aprofundar os indicadores, cruzar origens, responsáveis,
-            metas e resultados para uma visão 360º.
+            Aqui você pode aprofundar os indicadores, cruzar origens, responsáveis, metas e
+            resultados para uma visão 360º.
           </p>
           <p>
-            A ideia é espelhar a aba de “Análise Detalhada” do Lead2Buy, combinando
-            dados do funil, metas, origens e ranking em blocos analíticos.
+            A ideia é espelhar a aba de “Análise Detalhada” do Lead2Buy, combinando dados do funil,
+            metas, origens e ranking em blocos analíticos.
           </p>
         </div>
       </section>
     </div>
   </DefaultLayout>
 </template>
-
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
@@ -339,13 +291,9 @@ const users = ref([])
 const activeTab = ref('overview')
 
 // LOADING / ERRO GLOBAL
-const loading = computed(() =>
-  funnelStore.loading || insightsStore.loading
-)
+const loading = computed(() => funnelStore.loading || insightsStore.loading)
 
-const error = computed(() =>
-  funnelStore.error || insightsStore.error
-)
+const error = computed(() => funnelStore.error || insightsStore.error)
 
 // DADOS PRINCIPAIS
 const funnel = computed(() => funnelStore.funnel)
@@ -369,23 +317,17 @@ function percent(a, b) {
   return Number(((b / a) * 100).toFixed(1))
 }
 
-const leadToOpp = computed(() =>
-  percent(funnel.value.leads, funnel.value.opportunities)
-)
+const leadToOpp = computed(() => percent(funnel.value.leads, funnel.value.opportunities))
 
-const oppToConv = computed(() =>
-  percent(funnel.value.opportunities, funnel.value.converted)
-)
+const oppToConv = computed(() => percent(funnel.value.opportunities, funnel.value.converted))
 
-const globalEff = computed(() =>
-  percent(funnel.value.leads, funnel.value.converted)
-)
+const globalEff = computed(() => percent(funnel.value.leads, funnel.value.converted))
 
 // FORMATADOR DE VALORES
 function format(value) {
   return Number(value || 0).toLocaleString('pt-BR', {
     minimumFractionDigits: 2,
-    maximumFractionDigits: 2
+    maximumFractionDigits: 2,
   })
 }
 
@@ -395,7 +337,7 @@ function format(value) {
 async function reload() {
   await Promise.all([
     funnelStore.fetchFunnel(period.value, selectedUser.value || null),
-    insightsStore.fetchInsights(period.value, selectedUser.value || null)
+    insightsStore.fetchInsights(period.value, selectedUser.value || null),
   ])
 }
 
@@ -417,7 +359,6 @@ onMounted(async () => {
   await reload()
 })
 </script>
-
 
 <style scoped>
 /* ========================= */
@@ -730,4 +671,3 @@ onMounted(async () => {
   margin-bottom: 0.25rem;
 }
 </style>
-

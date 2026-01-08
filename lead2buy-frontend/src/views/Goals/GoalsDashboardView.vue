@@ -13,16 +13,13 @@
           </option>
         </select>
 
-        <button class="btn" @click="reload" :disabled="loading">
-          Atualizar
-        </button>
+        <button class="btn" @click="reload" :disabled="loading">Atualizar</button>
       </div>
     </div>
 
     <div v-if="loading" class="loading">Carregando...</div>
 
     <div v-if="!loading" class="dashboard">
-
       <!-- KPIs -->
       <DashboardKpis :report="reportStore.report" />
 
@@ -37,7 +34,6 @@
 
       <!-- INSIGHTS MINI -->
       <DashboardInsightsMini :insights="insightsStore.insights" />
-
     </div>
   </DefaultLayout>
 </template>
@@ -72,12 +68,13 @@ const period = ref(new Date().toISOString().slice(0, 7))
 const selectedUser = ref('')
 const users = ref([])
 
-const loading = computed(() =>
-  reportStore.loading ||
-  originStore.loading ||
-  rankingStore.loading ||
-  funnelStore.loading ||
-  insightsStore.loading
+const loading = computed(
+  () =>
+    reportStore.loading ||
+    originStore.loading ||
+    rankingStore.loading ||
+    funnelStore.loading ||
+    insightsStore.loading,
 )
 
 async function reload() {
@@ -86,7 +83,7 @@ async function reload() {
     originStore.fetchOrigins(period.value, selectedUser.value || null),
     rankingStore.fetchRanking(period.value),
     funnelStore.fetchFunnel(period.value, selectedUser.value || null),
-    insightsStore.fetchInsights(period.value, selectedUser.value || null)
+    insightsStore.fetchInsights(period.value, selectedUser.value || null),
   ])
 }
 

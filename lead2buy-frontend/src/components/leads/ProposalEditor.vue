@@ -38,7 +38,7 @@ import api from '@/services/apiService'
 
 const props = defineProps({
   proposal: { type: Object, default: null },
-  leadId: { type: Number, required: true }
+  leadId: { type: Number, required: true },
 })
 
 const emit = defineEmits(['close', 'saved'])
@@ -49,7 +49,7 @@ const form = ref({
   amount: '',
   description: '',
   validUntil: '',
-  status: 'PENDING'
+  status: 'PENDING',
 })
 
 const isEdit = computed(() => !!props.proposal)
@@ -62,18 +62,18 @@ watch(
         amount: p.amount,
         description: p.description,
         validUntil: p.validUntil?.slice(0, 10) || '',
-        status: p.status
+        status: p.status,
       }
     } else {
       form.value = {
         amount: '',
         description: '',
         validUntil: '',
-        status: 'PENDING'
+        status: 'PENDING',
       }
     }
   },
-  { immediate: true }
+  { immediate: true },
 )
 
 function close() {
@@ -87,11 +87,11 @@ async function save() {
     if (isEdit.value) {
       await api.put(`/proposals/${props.proposal.id}`, {
         ...form.value,
-        leadId: props.leadId
+        leadId: props.leadId,
       })
     } else {
       await api.post(`/leads/${props.leadId}/proposals`, {
-        ...form.value
+        ...form.value,
       })
     }
 
@@ -109,7 +109,7 @@ async function save() {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.45);
+  background: rgba(0, 0, 0, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -122,7 +122,7 @@ async function save() {
   border-radius: 8px;
   width: 420px;
   max-width: 95%;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
 }
 
 .form {

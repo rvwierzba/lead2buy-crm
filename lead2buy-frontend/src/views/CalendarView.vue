@@ -8,9 +8,7 @@
         <strong>{{ monthName }} / {{ year }}</strong>
         <button @click="nextMonth">▶</button>
 
-        <button class="btn" @click="openCreateModal">
-          + Novo Evento
-        </button>
+        <button class="btn" @click="openCreateModal">+ Novo Evento</button>
       </div>
     </div>
 
@@ -57,8 +55,8 @@ const leadIdForModal = ref(null)
 
 const monthName = computed(() =>
   new Date(year.value, month.value - 1).toLocaleString('pt-BR', {
-    month: 'long'
-  })
+    month: 'long',
+  }),
 )
 
 onMounted(() => {

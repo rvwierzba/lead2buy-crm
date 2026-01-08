@@ -8,9 +8,7 @@
           {{ executiveMode ? 'Modo Detalhado' : 'Visão Executiva' }}
         </button>
 
-        <button class="btn" @click="reload" :disabled="dashboardStore.loading">
-          Atualizar
-        </button>
+        <button class="btn" @click="reload" :disabled="dashboardStore.loading">Atualizar</button>
       </div>
     </div>
 
@@ -23,7 +21,6 @@
     </div>
 
     <div v-if="!dashboardStore.loading" class="grid">
-
       <!-- ========================= -->
       <!-- VISÃO EXECUTIVA          -->
       <!-- ========================= -->
@@ -39,7 +36,6 @@
       <!-- MODO DETALHADO           -->
       <!-- ========================= -->
       <template v-else>
-
         <!-- METAS INDIVIDUAIS -->
         <div class="card collapsible">
           <h3 @click="toggle('userGoal')">
@@ -48,9 +44,7 @@
           </h3>
 
           <div v-show="open.userGoal">
-            <div v-if="!userGoal">
-              Nenhuma meta definida.
-            </div>
+            <div v-if="!userGoal">Nenhuma meta definida.</div>
 
             <div v-else class="goal-box">
               <p><strong>Leads:</strong> {{ userGoal.leads }}</p>
@@ -70,9 +64,7 @@
           </h3>
 
           <div v-show="open.teamGoal">
-            <div v-if="!teamGoal">
-              Nenhuma meta definida.
-            </div>
+            <div v-if="!teamGoal">Nenhuma meta definida.</div>
 
             <div v-else class="goal-box">
               <p><strong>Leads:</strong> {{ teamGoal.leads }}</p>
@@ -92,15 +84,26 @@
           </h3>
 
           <div v-show="open.progressUser">
-            <div v-if="!userGoal">
-              Nenhuma meta individual definida.
-            </div>
+            <div v-if="!userGoal">Nenhuma meta individual definida.</div>
 
             <div v-else class="progress-col">
               <GoalProgress label="Leads" :current="metrics.leads" :goal="userGoal.leads" />
-              <GoalProgress label="Oportunidades" :current="metrics.opportunities" :goal="userGoal.opportunities" />
-              <GoalProgress label="Convertidos" :current="metrics.converted" :goal="userGoal.converted" />
-              <GoalProgress label="Receita" :current="metrics.revenue" :goal="userGoal.revenue" :isCurrency="true" />
+              <GoalProgress
+                label="Oportunidades"
+                :current="metrics.opportunities"
+                :goal="userGoal.opportunities"
+              />
+              <GoalProgress
+                label="Convertidos"
+                :current="metrics.converted"
+                :goal="userGoal.converted"
+              />
+              <GoalProgress
+                label="Receita"
+                :current="metrics.revenue"
+                :goal="userGoal.revenue"
+                :isCurrency="true"
+              />
             </div>
           </div>
         </div>
@@ -113,14 +116,21 @@
           </h3>
 
           <div v-show="open.progressTeam">
-            <div v-if="!teamGoal">
-              Nenhuma meta de time definida.
-            </div>
+            <div v-if="!teamGoal">Nenhuma meta de time definida.</div>
 
             <div v-else class="progress-col">
               <GoalProgress label="Leads" :current="metrics.leads" :goal="teamGoal.leads" />
-              <GoalProgress label="Convertidos" :current="metrics.converted" :goal="teamGoal.converted" />
-              <GoalProgress label="Receita" :current="metrics.revenue" :goal="teamGoal.revenue" :isCurrency="true" />
+              <GoalProgress
+                label="Convertidos"
+                :current="metrics.converted"
+                :goal="teamGoal.converted"
+              />
+              <GoalProgress
+                label="Receita"
+                :current="metrics.revenue"
+                :goal="teamGoal.revenue"
+                :isCurrency="true"
+              />
             </div>
           </div>
         </div>
@@ -242,12 +252,10 @@
             </ul>
           </div>
         </div>
-
       </template>
     </div>
   </DefaultLayout>
 </template>
-
 
 <script setup>
 import { onMounted, computed, ref, reactive } from 'vue'
@@ -316,7 +324,7 @@ async function reload() {
     originStore.fetchOrigins(period.value, null),
     rankingStore.fetchRanking(period.value),
     funnelStore.fetchFunnel(period.value, null),
-    insightsStore.fetchInsights(period.value, null)
+    insightsStore.fetchInsights(period.value, null),
   ])
 }
 
@@ -336,34 +344,34 @@ function formatDate(date) {
    GRÁFICOS
 ============================================================ */
 const chartLeads = computed(() => {
-  const labels = dashboardStore.leadsOverTime.map(i => i.date)
-  const values = dashboardStore.leadsOverTime.map(i => i.count)
+  const labels = dashboardStore.leadsOverTime.map((i) => i.date)
+  const values = dashboardStore.leadsOverTime.map((i) => i.count)
 
   return {
     options: {
       chart: { id: 'leads-over-time' },
       xaxis: { categories: labels },
       theme: {
-        mode: document.documentElement.classList.contains('dark') ? 'dark' : 'light'
-      }
+        mode: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
+      },
     },
-    series: [{ name: 'Leads', data: values }]
+    series: [{ name: 'Leads', data: values }],
   }
 })
 
 const chartSources = computed(() => {
-  const labels = dashboardStore.performanceBySource.map(i => i.source)
-  const values = dashboardStore.performanceBySource.map(i => i.count)
+  const labels = dashboardStore.performanceBySource.map((i) => i.source)
+  const values = dashboardStore.performanceBySource.map((i) => i.count)
 
   return {
     options: {
       chart: { id: 'performance-by-source' },
       xaxis: { categories: labels },
       theme: {
-        mode: document.documentElement.classList.contains('dark') ? 'dark' : 'light'
-      }
+        mode: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
+      },
     },
-    series: [{ name: 'Leads', data: values }]
+    series: [{ name: 'Leads', data: values }],
   }
 })
 
@@ -381,7 +389,7 @@ const open = reactive({
   leadsOverTime: true,
   sources: true,
   recentLeads: true,
-  upcomingTasks: true
+  upcomingTasks: true,
 })
 
 function toggle(section) {
@@ -434,7 +442,9 @@ function toggle(section) {
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .goal-box p {
@@ -486,5 +496,3 @@ function toggle(section) {
   transition: all 0.25s ease;
 }
 </style>
-
-

@@ -15,7 +15,7 @@
 
 <script setup>
 const props = defineProps({
-  insights: Object
+  insights: Object,
 })
 </script>
 

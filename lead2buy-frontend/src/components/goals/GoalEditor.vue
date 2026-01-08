@@ -31,7 +31,7 @@ import { useGoalsStore } from '@/stores/goalsStore'
 const props = defineProps({
   initialGoal: Object,
   userId: String,
-  period: String
+  period: String,
 })
 
 const emit = defineEmits(['close', 'saved'])
@@ -46,7 +46,7 @@ const form = reactive({
   opportunities: props.initialGoal?.opportunities ?? 0,
   converted: props.initialGoal?.converted ?? 0,
   revenue: props.initialGoal?.revenue ?? 0,
-  conversionRate: props.initialGoal?.conversionRate ?? 0
+  conversionRate: props.initialGoal?.conversionRate ?? 0,
 })
 
 async function save() {
@@ -60,7 +60,7 @@ async function save() {
 .modal {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.4);
+  background: rgba(0, 0, 0, 0.4);
   display: flex;
   align-items: center;
   justify-content: center;

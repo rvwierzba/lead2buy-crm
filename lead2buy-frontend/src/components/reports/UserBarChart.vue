@@ -21,8 +21,8 @@ watch(
 
     if (chart) chart.destroy()
 
-    const labels = store.performanceByUser.map(u => u.user)
-    const values = store.performanceByUser.map(u => u.converted)
+    const labels = store.performanceByUser.map((u) => u.user)
+    const values = store.performanceByUser.map((u) => u.converted)
 
     chart = new Chart(canvas.value, {
       type: 'bar',
@@ -32,13 +32,13 @@ watch(
           {
             label: 'Vendas',
             data: values,
-            backgroundColor: '#2ecc71'
-          }
-        ]
-      }
+            backgroundColor: '#2ecc71',
+          },
+        ],
+      },
     })
   },
-  { immediate: true }
+  { immediate: true },
 )
 </script>
 

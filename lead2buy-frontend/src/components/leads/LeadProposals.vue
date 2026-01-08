@@ -4,17 +4,10 @@
 
     <div v-if="loading" class="loading">Carregando propostas...</div>
 
-    <div v-else-if="proposals.length === 0" class="empty">
-      Nenhuma proposta cadastrada.
-    </div>
+    <div v-else-if="proposals.length === 0" class="empty">Nenhuma proposta cadastrada.</div>
 
     <div v-else class="proposal-list">
-      <div
-        v-for="p in proposals"
-        :key="p.id"
-        class="proposal-item"
-        @click="toggle(p.id)"
-      >
+      <div v-for="p in proposals" :key="p.id" class="proposal-item" @click="toggle(p.id)">
         <div class="header">
           <strong>Proposta #{{ p.id }}</strong>
           <span class="status" :class="p.status.toLowerCase()">
@@ -23,7 +16,9 @@
         </div>
 
         <div class="summary">
-          <span>Valor: <strong>R$ {{ format(p.amount) }}</strong></span>
+          <span
+            >Valor: <strong>R$ {{ format(p.amount) }}</strong></span
+          >
           <span>Criada em: {{ formatDate(p.createdAt) }}</span>
         </div>
 
@@ -58,7 +53,7 @@ import api from '@/services/apiService'
 import ProposalEditor from './ProposalEditor.vue'
 
 const props = defineProps({
-  leadId: { type: Number, required: true }
+  leadId: { type: Number, required: true },
 })
 
 const proposals = ref([])
@@ -77,7 +72,7 @@ function statusLabel(status) {
     PENDING: 'Pendente',
     SENT: 'Enviada',
     ACCEPTED: 'Aprovada',
-    REJECTED: 'Recusada'
+    REJECTED: 'Recusada',
   }
   return map[status] || status
 }
@@ -85,7 +80,7 @@ function statusLabel(status) {
 function format(value) {
   return Number(value).toLocaleString('pt-BR', {
     minimumFractionDigits: 2,
-    maximumFractionDigits: 2
+    maximumFractionDigits: 2,
   })
 }
 
@@ -108,7 +103,7 @@ function openEditor(p) {
 
 async function download(id) {
   const res = await api.get(`/proposals/${id}/pdf`, {
-    responseType: 'blob'
+    responseType: 'blob',
   })
 
   const url = URL.createObjectURL(res.data)
@@ -151,10 +146,18 @@ onMounted(() => {
   color: #fff;
 }
 
-.status.pending { background: #f59e0b; }
-.status.sent { background: #3b82f6; }
-.status.accepted { background: #16a34a; }
-.status.rejected { background: #dc2626; }
+.status.pending {
+  background: #f59e0b;
+}
+.status.sent {
+  background: #3b82f6;
+}
+.status.accepted {
+  background: #16a34a;
+}
+.status.rejected {
+  background: #dc2626;
+}
 
 .summary {
   margin-top: 0.5rem;

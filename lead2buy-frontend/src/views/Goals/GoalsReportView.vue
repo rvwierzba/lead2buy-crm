@@ -7,12 +7,7 @@
       </div>
 
       <div class="actions">
-        <input
-          type="month"
-          v-model="period"
-          @change="reload"
-          class="filter-input"
-        />
+        <input type="month" v-model="period" @change="reload" class="filter-input" />
 
         <select v-model="selectedUser" @change="reload" class="filter-input">
           <option value="">Todos os responsáveis</option>
@@ -21,9 +16,7 @@
           </option>
         </select>
 
-        <button class="btn" @click="reload" :disabled="loading">
-          Atualizar
-        </button>
+        <button class="btn" @click="reload" :disabled="loading">Atualizar</button>
       </div>
     </div>
 
@@ -31,7 +24,6 @@
     <div v-if="error" class="error">{{ error }}</div>
 
     <div v-if="!loading" class="content">
-
       <!-- ===================== -->
       <!-- CARDS DE KPI (TOPO) -->
       <!-- ===================== -->
@@ -41,9 +33,7 @@
           <strong class="value">{{ report.leads.real }}</strong>
           <span class="meta">
             Meta: {{ report.leads.meta }}
-            <span :class="['badge', getBadgeClass(leadsPercent)]">
-              {{ leadsPercent }}%
-            </span>
+            <span :class="['badge', getBadgeClass(leadsPercent)]"> {{ leadsPercent }}% </span>
           </span>
         </div>
 
@@ -52,9 +42,7 @@
           <strong class="value">{{ report.opportunities.real }}</strong>
           <span class="meta">
             Meta: {{ report.opportunities.meta }}
-            <span :class="['badge', getBadgeClass(oppsPercent)]">
-              {{ oppsPercent }}%
-            </span>
+            <span :class="['badge', getBadgeClass(oppsPercent)]"> {{ oppsPercent }}% </span>
           </span>
         </div>
 
@@ -74,9 +62,7 @@
           <strong class="value">R$ {{ formatCurrency(report.revenue.real) }}</strong>
           <span class="meta">
             Meta: R$ {{ formatCurrency(report.revenue.meta) }}
-            <span :class="['badge', getBadgeClass(revenuePercent)]">
-              {{ revenuePercent }}%
-            </span>
+            <span :class="['badge', getBadgeClass(revenuePercent)]"> {{ revenuePercent }}% </span>
           </span>
         </div>
       </div>
@@ -113,9 +99,7 @@
         <div class="card-header">
           <div>
             <h3>Top 3 Origens de Performance</h3>
-            <p class="card-subtitle">
-              As origens que mais impactaram o resultado no período
-            </p>
+            <p class="card-subtitle">As origens que mais impactaram o resultado no período</p>
           </div>
         </div>
 
@@ -134,9 +118,7 @@
         <div class="card-header">
           <div>
             <h3>Mapa de Performance de Metas</h3>
-            <p class="card-subtitle">
-              Comparação entre metas e resultados do período selecionado
-            </p>
+            <p class="card-subtitle">Comparação entre metas e resultados do período selecionado</p>
           </div>
         </div>
 
@@ -166,11 +148,9 @@
           </tbody>
         </table>
       </div>
-
     </div>
   </DefaultLayout>
 </template>
-
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
@@ -213,7 +193,7 @@ function formatCurrency(value) {
   if (!value) return '0,00'
   return Number(value).toLocaleString('pt-BR', {
     minimumFractionDigits: 2,
-    maximumFractionDigits: 2
+    maximumFractionDigits: 2,
   })
 }
 
@@ -237,29 +217,29 @@ const tableRows = computed(() => [
     displayMeta: report.value.leads.meta,
     displayReal: report.value.leads.real,
     percent: leadsPercent.value,
-    ...statusFromPercent(leadsPercent.value)
+    ...statusFromPercent(leadsPercent.value),
   },
   {
     label: 'Oportunidades',
     displayMeta: report.value.opportunities.meta,
     displayReal: report.value.opportunities.real,
     percent: oppsPercent.value,
-    ...statusFromPercent(oppsPercent.value)
+    ...statusFromPercent(oppsPercent.value),
   },
   {
     label: 'Convertidos',
     displayMeta: report.value.converted.meta,
     displayReal: report.value.converted.real,
     percent: convertedPercent.value,
-    ...statusFromPercent(convertedPercent.value)
+    ...statusFromPercent(convertedPercent.value),
   },
   {
     label: 'Receita',
     displayMeta: `R$ ${formatCurrency(report.value.revenue.meta)}`,
     displayReal: `R$ ${formatCurrency(report.value.revenue.real)}`,
     percent: revenuePercent.value,
-    ...statusFromPercent(revenuePercent.value)
-  }
+    ...statusFromPercent(revenuePercent.value),
+  },
 ])
 
 // RELOAD COMPLETO (relatório + origens)
@@ -275,9 +255,6 @@ onMounted(async () => {
   await reload()
 })
 </script>
-
-
-
 
 <style scoped>
 .page-header {

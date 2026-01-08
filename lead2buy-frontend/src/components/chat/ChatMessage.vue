@@ -11,7 +11,7 @@
 import { useAuthStore } from '@/stores/authStore'
 
 const props = defineProps({
-  message: Object
+  message: Object,
 })
 
 const auth = useAuthStore()

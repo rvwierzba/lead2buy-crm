@@ -21,9 +21,7 @@
             <td>{{ u.name }}</td>
             <td>{{ u.role }}</td>
             <td>
-              <button class="btn-danger-small" @click="remove(u.id)">
-                Excluir
-              </button>
+              <button class="btn-danger-small" @click="remove(u.id)">Excluir</button>
             </td>
           </tr>
           <tr v-if="users.length === 0">

@@ -35,7 +35,7 @@ import { computed } from 'vue'
 const props = defineProps({
   month: Number,
   year: Number,
-  events: Array
+  events: Array,
 })
 
 const days = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
@@ -57,7 +57,7 @@ const calendarDays = computed(() => {
         date.getDate() === today.getDate() &&
         date.getMonth() === today.getMonth() &&
         date.getFullYear() === today.getFullYear(),
-      events: props.events.filter((e) => e.date === dateStr)
+      events: props.events.filter((e) => e.date === dateStr),
     })
   }
 

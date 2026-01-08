@@ -9,9 +9,7 @@
     </div>
 
     <div class="actions">
-      <button class="btn" @click="save" :disabled="loading">
-        Criar
-      </button>
+      <button class="btn" @click="save" :disabled="loading">Criar</button>
       <span v-if="error" class="error">{{ error }}</span>
       <span v-if="success" class="success">Administrador criado com sucesso.</span>
     </div>
@@ -25,7 +23,7 @@ import { adminApi } from '@/api'
 const form = ref({
   name: '',
   email: '',
-  password: ''
+  password: '',
 })
 
 const loading = ref(false)

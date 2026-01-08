@@ -14,7 +14,7 @@ import {
   CategoryScale,
   LinearScale,
   BarController,
-  BarElement
+  BarElement,
 } from 'chart.js'
 
 Chart.register(
@@ -24,7 +24,7 @@ Chart.register(
   CategoryScale,
   LinearScale,
   BarController,
-  BarElement
+  BarElement,
 )
 
 const props = defineProps({
@@ -32,7 +32,7 @@ const props = defineProps({
   leads: Array,
   opportunities: Array,
   converted: Array,
-  revenue: Array
+  revenue: Array,
 })
 
 const canvas = ref(null)
@@ -51,17 +51,17 @@ function renderChart() {
         {
           label: 'Leads',
           data: props.leads,
-          backgroundColor: '#3b82f6'
+          backgroundColor: '#3b82f6',
         },
         {
           label: 'Oportunidades',
           data: props.opportunities,
-          backgroundColor: '#f59e0b'
+          backgroundColor: '#f59e0b',
         },
         {
           label: 'Convertidos',
           data: props.converted,
-          backgroundColor: '#10b981'
+          backgroundColor: '#10b981',
         },
         {
           type: 'line',
@@ -69,9 +69,9 @@ function renderChart() {
           data: props.revenue,
           borderColor: '#ef4444',
           backgroundColor: '#ef4444',
-          yAxisID: 'y1'
-        }
-      ]
+          yAxisID: 'y1',
+        },
+      ],
     },
     options: {
       responsive: true,
@@ -80,10 +80,10 @@ function renderChart() {
         y1: {
           beginAtZero: true,
           position: 'right',
-          grid: { drawOnChartArea: false }
-        }
-      }
-    }
+          grid: { drawOnChartArea: false },
+        },
+      },
+    },
   })
 }
 

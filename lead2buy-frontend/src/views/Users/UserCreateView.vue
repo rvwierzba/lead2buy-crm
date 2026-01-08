@@ -1,39 +1,39 @@
 <template>
- <div>
-  <h1>Novo Usuário</h1>
+  <div>
+    <h1>Novo Usuário</h1>
 
-  <form @submit.prevent="save">
-    <div>
-      <label>Nome</label>
-      <input v-model="form.fullName" required />
-    </div>
+    <form @submit.prevent="save">
+      <div>
+        <label>Nome</label>
+        <input v-model="form.fullName" required />
+      </div>
 
-    <div>
-      <label>Email</label>
-      <input v-model="form.email" required />
-    </div>
+      <div>
+        <label>Email</label>
+        <input v-model="form.email" required />
+      </div>
 
-    <div>
-      <label>Senha</label>
-      <input v-model="form.password" type="password" required />
-    </div>
+      <div>
+        <label>Senha</label>
+        <input v-model="form.password" type="password" required />
+      </div>
 
-    <div>
-      <label>Confirmar Senha</label>
-      <input v-model="form.confirmPassword" type="password" required />
-    </div>
+      <div>
+        <label>Confirmar Senha</label>
+        <input v-model="form.confirmPassword" type="password" required />
+      </div>
 
-    <div>
-      <label>Função</label>
-      <select v-model="form.isAdmin">
-        <option :value="false">Usuário</option>
-        <option :value="true">Administrador</option>
-      </select>
-    </div>
+      <div>
+        <label>Função</label>
+        <select v-model="form.isAdmin">
+          <option :value="false">Usuário</option>
+          <option :value="true">Administrador</option>
+        </select>
+      </div>
 
-    <button class="btn-primary">Salvar</button>
-  </form>
-</div>
+      <button class="btn-primary">Salvar</button>
+    </form>
+  </div>
 </template>
 
 <script setup>
@@ -52,7 +52,7 @@ const form = ref({
   password: '',
   confirmPassword: '',
   companyName: auth.user.companyName, // pega automaticamente a empresa do admin logado
-  isAdmin: false
+  isAdmin: false,
 })
 
 async function save() {
@@ -60,4 +60,3 @@ async function save() {
   router.push('/admin/users')
 }
 </script>
-

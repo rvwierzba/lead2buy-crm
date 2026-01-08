@@ -40,11 +40,7 @@
     </div>
 
     <!-- PAINEL LATERAL DO USUÁRIO -->
-    <UserDrillDown
-      :user="selectedUser"
-      :open="userPanelOpen"
-      @close="closeUserPanel"
-    />
+    <UserDrillDown :user="selectedUser" :open="userPanelOpen" @close="closeUserPanel" />
   </DefaultLayout>
 </template>
 
@@ -133,7 +129,7 @@ function handleExportPdf() {
     reports.funnelCompare,
     reports.salesByCity,
     reports.performanceBySource,
-    reports.performanceByUser
+    reports.performanceByUser,
   )
 }
 
@@ -143,7 +139,7 @@ function handleExportExcel() {
     reports.funnelCompare,
     reports.salesByCity,
     reports.performanceBySource,
-    reports.performanceByUser
+    reports.performanceByUser,
   )
 }
 

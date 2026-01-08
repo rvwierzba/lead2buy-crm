@@ -18,19 +18,13 @@
         <div class="actions">
           <a :href="file.url" target="_blank" class="btn-small-outline">Abrir</a>
 
-          <button
-            class="btn-small-outline"
-            v-can="'gestor'"
-            @click="remove(file.id)"
-          >
+          <button class="btn-small-outline" v-can="'gestor'" @click="remove(file.id)">
             Excluir
           </button>
         </div>
       </li>
 
-      <li v-if="files.length === 0" class="empty">
-        Nenhum arquivo enviado.
-      </li>
+      <li v-if="files.length === 0" class="empty">Nenhum arquivo enviado.</li>
     </ul>
   </div>
 </template>

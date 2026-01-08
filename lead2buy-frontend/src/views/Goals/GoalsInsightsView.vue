@@ -13,9 +13,7 @@
           </option>
         </select>
 
-        <button class="btn" @click="reload" :disabled="store.loading">
-          Atualizar
-        </button>
+        <button class="btn" @click="reload" :disabled="store.loading">Atualizar</button>
       </div>
     </div>
 

@@ -9,19 +9,13 @@
     </div>
 
     <!-- ✅ Botão de editar (somente gestor/admin) -->
-    <button
-      class="edit-btn"
-      @click.stop="$emit('edit', lead)"
-      v-can="'gestor'"
-    >
-      ✏️
-    </button>
+    <button class="edit-btn" @click.stop="$emit('edit', lead)" v-can="'gestor'">✏️</button>
   </div>
 </template>
 
 <script setup>
 defineProps({
-  lead: Object
+  lead: Object,
 })
 
 defineEmits(['edit'])

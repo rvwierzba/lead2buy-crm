@@ -14,7 +14,7 @@
 const props = defineProps({
   leads: Number,
   opportunities: Number,
-  converted: Number
+  converted: Number,
 })
 
 function pct(a, b) {
@@ -26,18 +26,18 @@ const stages = [
   {
     label: 'Leads',
     value: props.leads,
-    percent: 100
+    percent: 100,
   },
   {
     label: 'Oportunidades',
     value: props.opportunities,
-    percent: pct(props.leads, props.opportunities)
+    percent: pct(props.leads, props.opportunities),
   },
   {
     label: 'Convertidos',
     value: props.converted,
-    percent: pct(props.leads, props.converted)
-  }
+    percent: pct(props.leads, props.converted),
+  },
 ]
 </script>
 

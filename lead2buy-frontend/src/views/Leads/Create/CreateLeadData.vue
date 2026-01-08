@@ -4,9 +4,7 @@
     <BaseInput label="Email" v-model="form.email" type="email" />
     <BaseInput label="Telefone" v-model="form.phone" required />
     <BaseInput label="Empresa" v-model="form.company" />
-    <BaseButton full variant="primary" type="submit">
-      Avançar
-    </BaseButton>
+    <BaseButton full variant="primary" type="submit"> Avançar </BaseButton>
   </form>
 </template>
 
@@ -21,7 +19,7 @@ const form = reactive({
   name: '',
   email: '',
   phone: '',
-  company: ''
+  company: '',
 })
 
 function next() {

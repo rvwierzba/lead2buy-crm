@@ -1,6 +1,5 @@
 <template>
   <div class="kpi-grid">
-
     <!-- LEADS -->
     <div class="kpi-card">
       <h4>Leads</h4>
@@ -16,9 +15,7 @@
       <h4>Oportunidades</h4>
       <p class="value">{{ current?.opportunities ?? 0 }}</p>
 
-      <p class="variation" :style="{ color: color(oppVar) }">
-        {{ arrow(oppVar) }} {{ oppVar }}%
-      </p>
+      <p class="variation" :style="{ color: color(oppVar) }">{{ arrow(oppVar) }} {{ oppVar }}%</p>
     </div>
 
     <!-- VENDAS -->
@@ -34,15 +31,10 @@
     <!-- RECEITA -->
     <div class="kpi-card">
       <h4>Receita</h4>
-      <p class="value">
-        R$ {{ (current?.revenue ?? 0).toLocaleString('pt-BR') }}
-      </p>
+      <p class="value">R$ {{ (current?.revenue ?? 0).toLocaleString('pt-BR') }}</p>
 
-      <p class="variation" :style="{ color: color(revVar) }">
-        {{ arrow(revVar) }} {{ revVar }}%
-      </p>
+      <p class="variation" :style="{ color: color(revVar) }">{{ arrow(revVar) }} {{ revVar }}%</p>
     </div>
-
   </div>
 </template>
 
@@ -77,21 +69,15 @@ function color(value) {
 }
 
 // KPIs calculados
-const leadVar = computed(() =>
-  variation(current.value?.totalLeads, previous.value?.totalLeads)
-)
+const leadVar = computed(() => variation(current.value?.totalLeads, previous.value?.totalLeads))
 
 const oppVar = computed(() =>
-  variation(current.value?.opportunities, previous.value?.opportunities)
+  variation(current.value?.opportunities, previous.value?.opportunities),
 )
 
-const convVar = computed(() =>
-  variation(current.value?.converted, previous.value?.converted)
-)
+const convVar = computed(() => variation(current.value?.converted, previous.value?.converted))
 
-const revVar = computed(() =>
-  variation(current.value?.revenue, previous.value?.revenue)
-)
+const revVar = computed(() => variation(current.value?.revenue, previous.value?.revenue))
 </script>
 
 <style scoped>

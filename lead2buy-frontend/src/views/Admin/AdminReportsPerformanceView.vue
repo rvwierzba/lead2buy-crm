@@ -10,9 +10,7 @@
         <li v-for="item in performance" :key="item.team">
           <strong>{{ item.team }}:</strong> {{ item.score }} pontos
         </li>
-        <li v-if="performance.length === 0" class="empty">
-          Nenhum dado disponível.
-        </li>
+        <li v-if="performance.length === 0" class="empty">Nenhum dado disponível.</li>
       </ul>
     </div>
   </div>

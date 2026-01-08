@@ -15,9 +15,7 @@
         <p class="last">{{ c.lastMessage || 'Sem mensagens' }}</p>
       </li>
 
-      <li v-if="conversations.length === 0" class="empty">
-        Nenhuma conversa encontrada.
-      </li>
+      <li v-if="conversations.length === 0" class="empty">Nenhuma conversa encontrada.</li>
     </ul>
   </div>
 </template>

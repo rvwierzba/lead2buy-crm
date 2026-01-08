@@ -1,10 +1,8 @@
 <template>
   <div class="goal-create">
-
     <h1>Criar Meta</h1>
 
     <form @submit.prevent="save">
-
       <!-- Tipo de meta: Individual ou Empresa -->
       <div class="form-group">
         <label>Tipo de Meta</label>
@@ -55,7 +53,6 @@
 
       <button class="btn-primary">Salvar Meta</button>
     </form>
-
   </div>
 </template>
 
@@ -79,11 +76,11 @@ onMounted(async () => {
 
 // Formulário
 const form = ref({
-  scope: 'user',     // user | team
+  scope: 'user', // user | team
   userId: '',
   type: 'Leads',
   period: 'Monthly',
-  target: 0
+  target: 0,
 })
 
 async function save() {
@@ -92,7 +89,7 @@ async function save() {
     userId: form.value.scope === 'user' ? form.value.userId : null,
     type: form.value.type,
     period: form.value.period,
-    target: form.value.target
+    target: form.value.target,
   }
 
   const result = await goalsStore.saveGoal(payload)

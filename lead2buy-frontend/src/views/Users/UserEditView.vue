@@ -38,12 +38,12 @@ const store = useUserStore()
 const form = ref({
   fullName: '',
   role: 'User',
-  isActive: true
+  isActive: true,
 })
 
 onMounted(async () => {
   await store.loadUsers()
-  const user = store.users.find(u => u.id === route.params.id)
+  const user = store.users.find((u) => u.id === route.params.id)
   Object.assign(form.value, user)
 })
 

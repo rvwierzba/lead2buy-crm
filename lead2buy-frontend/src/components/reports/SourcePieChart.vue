@@ -21,8 +21,8 @@ watch(
 
     if (chart) chart.destroy()
 
-    const labels = store.performanceBySource.map(s => s.source)
-    const values = store.performanceBySource.map(s => s.leads)
+    const labels = store.performanceBySource.map((s) => s.source)
+    const values = store.performanceBySource.map((s) => s.leads)
 
     chart = new Chart(canvas.value, {
       type: 'pie',
@@ -31,19 +31,13 @@ watch(
         datasets: [
           {
             data: values,
-            backgroundColor: [
-              '#3498db',
-              '#9b59b6',
-              '#e67e22',
-              '#2ecc71',
-              '#e74c3c'
-            ]
-          }
-        ]
-      }
+            backgroundColor: ['#3498db', '#9b59b6', '#e67e22', '#2ecc71', '#e74c3c'],
+          },
+        ],
+      },
     })
   },
-  { immediate: true }
+  { immediate: true },
 )
 </script>
 

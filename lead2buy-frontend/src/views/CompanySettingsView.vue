@@ -75,7 +75,7 @@ const form = ref({
   number: '',
   neighborhood: '',
   city: '',
-  state: ''
+  state: '',
 })
 
 onMounted(async () => {

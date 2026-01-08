@@ -28,13 +28,13 @@
 
 <script setup>
 const props = defineProps({
-  report: { type: Object, required: true }
+  report: { type: Object, required: true },
 })
 
 function format(value) {
   return Number(value).toLocaleString('pt-BR', {
     minimumFractionDigits: 2,
-    maximumFractionDigits: 2
+    maximumFractionDigits: 2,
   })
 }
 </script>
