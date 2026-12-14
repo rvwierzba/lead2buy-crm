@@ -33,10 +33,10 @@ var dbProvider = Environment.GetEnvironmentVariable("DB_PROVIDER")
     ?? builder.Configuration["Database:Provider"];
 var envDbConnection = Environment.GetEnvironmentVariable("DB_CONNECTION");
 
-var useSqlite = string.Equals(dbProvider, "sqlite", StringComparison.OrdinalIgnoreCase)
+var useSqlite = !isEfCli && (string.Equals(dbProvider, "sqlite", StringComparison.OrdinalIgnoreCase)
     || (builder.Environment.IsDevelopment()
         && string.IsNullOrWhiteSpace(envDbConnection)
-        && !string.Equals(dbProvider, "postgres", StringComparison.OrdinalIgnoreCase));
+        && !string.Equals(dbProvider, "postgres", StringComparison.OrdinalIgnoreCase)));
 
 if (useSqlite)
 {
