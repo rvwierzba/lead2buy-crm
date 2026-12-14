@@ -2,6 +2,7 @@ using System.Security.Claims;
 using System.Text;
 using DotNetEnv;
 using Lead2Buy.API.Data;
+using Lead2Buy.API.Hubs;
 using Lead2Buy.API.Services.Interfaces;
 using Lead2Buy.API.Services.Implementations;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -26,37 +27,59 @@ else
 
 var builder = WebApplication.CreateBuilder(args);
 
-#region Database (Postgres)
+#region Database (Postgres / SQLite Demo)
 
+var dbProvider = Environment.GetEnvironmentVariable("DB_PROVIDER")
+    ?? builder.Configuration["Database:Provider"];
 var envDbConnection = Environment.GetEnvironmentVariable("DB_CONNECTION");
 
-var connectionString =
-    isEfCli
-        ? builder.Configuration.GetConnectionString("DefaultConnection")
-        : (!string.IsNullOrWhiteSpace(envDbConnection)
-            ? envDbConnection
-            : (builder.Environment.IsDevelopment()
-                ? builder.Configuration.GetConnectionString("DefaultConnection")
-                : builder.Configuration.GetConnectionString("DockerConnection")));
+var useSqlite = string.Equals(dbProvider, "sqlite", StringComparison.OrdinalIgnoreCase)
+    || (builder.Environment.IsDevelopment()
+        && string.IsNullOrWhiteSpace(envDbConnection)
+        && !string.Equals(dbProvider, "postgres", StringComparison.OrdinalIgnoreCase));
 
-if (string.IsNullOrWhiteSpace(connectionString))
-    throw new InvalidOperationException("String de conexão não configurada.");
+if (useSqlite)
+{
+    SQLitePCL.Batteries.Init();
+    var sqliteConn = builder.Configuration.GetConnectionString("SqliteConnection")
+        ?? "Data Source=lead2buy_demo.db";
 
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(connectionString));
+    builder.Services.AddDbContext<AppDbContext>(options =>
+        options.UseSqlite(sqliteConn));
+}
+else
+{
+    var connectionString =
+        isEfCli
+            ? builder.Configuration.GetConnectionString("DefaultConnection")
+            : (!string.IsNullOrWhiteSpace(envDbConnection)
+                ? envDbConnection
+                : (builder.Environment.IsDevelopment()
+                    ? builder.Configuration.GetConnectionString("DefaultConnection")
+                    : builder.Configuration.GetConnectionString("DockerConnection")));
+
+    if (string.IsNullOrWhiteSpace(connectionString))
+        throw new InvalidOperationException("String de conexão não configurada.");
+
+    builder.Services.AddDbContext<AppDbContext>(options =>
+        options.UseNpgsql(connectionString));
+}
 
 #endregion
 
-#region Redis
+#region Redis (Resilient)
 
 builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
 {
     var redisEnv = Environment.GetEnvironmentVariable("REDIS_CONNECTION");
     var redisConfig = !string.IsNullOrEmpty(redisEnv)
         ? redisEnv
-        : builder.Configuration.GetConnectionString("Redis") ?? "lead2buy-redis:6379";
+        : builder.Configuration["Redis"] ?? builder.Configuration.GetConnectionString("Redis") ?? "localhost:6379";
 
-    return ConnectionMultiplexer.Connect(redisConfig);
+    var options = ConfigurationOptions.Parse(redisConfig);
+    options.AbortOnConnectFail = false;
+    options.ConnectTimeout = 1000;
+    return ConnectionMultiplexer.Connect(options);
 });
 
 #endregion
@@ -93,6 +116,8 @@ builder.Services.AddScoped<ICompanyService, CompanyService>();
 
 #endregion
 
+builder.Services.AddSignalR();
+
 #region Controllers + JSON
 
 builder.Services
@@ -122,10 +147,18 @@ builder.Services.AddCors(opts =>
 #region Autenticação JWT
 
 var jwtSecret = Environment.GetEnvironmentVariable("JWT_KEY")
-    ?? throw new InvalidOperationException("JWT_KEY não configurada.");
+    ?? builder.Configuration["JWT_KEY"]
+    ?? builder.Configuration["Jwt:Key"]
+    ?? (builder.Environment.IsProduction()
+        ? throw new InvalidOperationException("JWT_KEY não configurada.")
+        : "Lead2Buy-Dev-Fallback-Secret-Key-Min-32-Chars!!");
 
-var jwtIssuer = Environment.GetEnvironmentVariable("JWT_ISSUER");
-var jwtAudience = Environment.GetEnvironmentVariable("JWT_AUDIENCE");
+var jwtIssuer = Environment.GetEnvironmentVariable("JWT_ISSUER")
+    ?? builder.Configuration["JWT_ISSUER"]
+    ?? builder.Configuration["Jwt:Issuer"];
+var jwtAudience = Environment.GetEnvironmentVariable("JWT_AUDIENCE")
+    ?? builder.Configuration["JWT_AUDIENCE"]
+    ?? builder.Configuration["Jwt:Audience"];
 
 var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret));
 
@@ -156,6 +189,20 @@ builder.Services
 
             RoleClaimType = ClaimTypes.Role,
             NameClaimType = ClaimTypes.Name
+        };
+
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                var accessToken = context.Request.Query["access_token"];
+                var path = context.HttpContext.Request.Path;
+                if (!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments("/hubs"))
+                {
+                    context.Token = accessToken;
+                }
+                return Task.CompletedTask;
+            }
         };
     });
 
@@ -218,12 +265,22 @@ builder.Services.AddSwaggerGen(c =>
 
 var app = builder.Build();
 
-#region Migrations automáticas
+#region Migrations automáticas e Seed
 
-using (var scope = app.Services.CreateScope())
+if (!isEfCli)
 {
+    using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    db.Database.Migrate();
+    if (db.Database.IsSqlite())
+    {
+        db.Database.EnsureCreated();
+    }
+    else if (db.Database.IsRelational())
+    {
+        db.Database.Migrate();
+    }
+
+    await DbSeeder.SeedAsync(db);
 }
 
 #endregion
@@ -235,6 +292,34 @@ if (app.Environment.IsDevelopment())
     app.UseDeveloperExceptionPage();
 }
 
+app.Use(async (context, next) =>
+{
+    try
+    {
+        await next();
+    }
+    catch (UnauthorizedAccessException ex)
+    {
+        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        await context.Response.WriteAsJsonAsync(new { message = ex.Message });
+    }
+    catch (KeyNotFoundException ex)
+    {
+        context.Response.StatusCode = StatusCodes.Status404NotFound;
+        await context.Response.WriteAsJsonAsync(new { message = ex.Message });
+    }
+    catch (ArgumentException ex)
+    {
+        context.Response.StatusCode = StatusCodes.Status400BadRequest;
+        await context.Response.WriteAsJsonAsync(new { message = ex.Message });
+    }
+    catch (InvalidOperationException ex)
+    {
+        context.Response.StatusCode = StatusCodes.Status400BadRequest;
+        await context.Response.WriteAsJsonAsync(new { message = ex.Message });
+    }
+});
+
 app.UseCors("Default");
 
 app.UseSwagger();
@@ -244,6 +329,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHub<NotificationsHub>("/hubs/notifications");
 
 app.MapGet("/api/health", () => Results.Ok(new
 {
@@ -253,8 +339,11 @@ app.MapGet("/api/health", () => Results.Ok(new
 
 #endregion
 
-app.Urls.Clear();
-app.Urls.Add("http://0.0.0.0:8080");
+if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ASPNETCORE_URLS")) && args.Length == 0)
+{
+    app.Urls.Clear();
+    app.Urls.Add("http://0.0.0.0:8080");
+}
 
 app.Run();
 

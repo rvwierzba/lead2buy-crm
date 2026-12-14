@@ -504,5 +504,123 @@ namespace Lead2Buy.API.Controllers
                 Ticket = ticket
             };
         }
+
+        [HttpGet("admin")]
+        public async Task<IActionResult> GetAdminReport()
+        {
+            var totalUsers = await _context.Users.CountAsync(u => u.IsActive);
+            var totalLeads = await _context.Leads.CountAsync();
+            var totalConverted = await _context.Leads.CountAsync(l => l.Status == LeadStatus.Venda);
+            var totalRevenue = await _context.ConvertedClients.SumAsync(c => (decimal?)c.PaidValue) ?? 0m;
+
+            return Ok(new
+            {
+                totalUsers,
+                totalLeads,
+                totalConverted,
+                totalRevenue,
+                conversionRate = totalLeads > 0 ? Math.Round((double)totalConverted / totalLeads * 100, 1) : 0
+            });
+        }
+
+        [HttpGet("team-performance")]
+        public async Task<IActionResult> GetTeamPerformance([FromQuery] string? team)
+        {
+            var users = await _context.Users.Where(u => u.IsActive).ToListAsync();
+            var leads = await _context.Leads.Include(l => l.ConvertedClient).ToListAsync();
+
+            var result = users.Select(u =>
+            {
+                var uLeads = leads.Where(l => l.ResponsibleUserId == u.Id).ToList();
+                var converted = uLeads.Count(l => l.Status == LeadStatus.Venda);
+                var revenue = uLeads.Where(l => l.ConvertedClient != null).Sum(l => l.ConvertedClient!.PaidValue);
+                return new
+                {
+                    userId = u.Id,
+                    userName = u.FullName,
+                    leads = uLeads.Count,
+                    converted,
+                    revenue,
+                    conversionRate = uLeads.Count > 0 ? Math.Round((double)converted / uLeads.Count * 100, 1) : 0
+                };
+            });
+
+            return Ok(result);
+        }
+
+        [HttpGet("campaign-performance")]
+        public async Task<IActionResult> GetCampaignPerformance()
+        {
+            var leads = await _context.Leads.Include(l => l.Source).Include(l => l.ConvertedClient).ToListAsync();
+            var result = leads
+                .GroupBy(l => l.Source?.Name ?? "Sem origem")
+                .Select(g => new
+                {
+                    campaign = g.Key,
+                    leads = g.Count(),
+                    converted = g.Count(l => l.Status == LeadStatus.Venda),
+                    revenue = g.Where(l => l.ConvertedClient != null).Sum(l => l.ConvertedClient!.PaidValue)
+                });
+            return Ok(result);
+        }
+
+        [HttpGet("conversion-indicators")]
+        public async Task<IActionResult> GetConversionIndicators()
+        {
+            var total = await _context.Leads.CountAsync();
+            var opportunities = await _context.Leads.CountAsync(l => l.Status == LeadStatus.Oportunidade || l.Opportunity != null);
+            var converted = await _context.Leads.CountAsync(l => l.Status == LeadStatus.Venda);
+            var lost = await _context.Leads.CountAsync(l => l.Status == LeadStatus.Perdido);
+
+            return Ok(new
+            {
+                leadToOpportunity = total > 0 ? Math.Round((double)opportunities / total * 100, 1) : 0,
+                opportunityToSale = opportunities > 0 ? Math.Round((double)converted / opportunities * 100, 1) : 0,
+                globalConversion = total > 0 ? Math.Round((double)converted / total * 100, 1) : 0,
+                lossRate = total > 0 ? Math.Round((double)lost / total * 100, 1) : 0
+            });
+        }
+
+        [HttpGet("user-history/{userId:guid}")]
+        public async Task<IActionResult> GetUserHistory(Guid userId)
+        {
+            var leads = await _context.Leads
+                .Include(l => l.ConvertedClient)
+                .Where(l => l.ResponsibleUserId == userId)
+                .ToListAsync();
+
+            var history = leads
+                .GroupBy(l => l.CreatedAt.ToString("yyyy-MM"))
+                .OrderBy(g => g.Key)
+                .Select(g => new
+                {
+                    period = g.Key,
+                    leads = g.Count(),
+                    converted = g.Count(l => l.Status == LeadStatus.Venda),
+                    revenue = g.Where(l => l.ConvertedClient != null).Sum(l => l.ConvertedClient!.PaidValue)
+                });
+
+            return Ok(history);
+        }
+
+        [HttpGet("user-sources/{userId:guid}")]
+        public async Task<IActionResult> GetUserSources(Guid userId)
+        {
+            var leads = await _context.Leads
+                .Include(l => l.Source)
+                .Where(l => l.ResponsibleUserId == userId)
+                .ToListAsync();
+
+            var sources = leads
+                .GroupBy(l => l.Source?.Name ?? "Sem origem")
+                .Select(g => new
+                {
+                    source = g.Key,
+                    count = g.Count(),
+                    converted = g.Count(l => l.Status == LeadStatus.Venda)
+                });
+
+            return Ok(sources);
+        }
     }
 }

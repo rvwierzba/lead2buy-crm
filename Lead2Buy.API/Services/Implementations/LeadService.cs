@@ -63,7 +63,7 @@ namespace Lead2Buy.API.Services.Implementations
                 .FirstOrDefaultAsync(l => l.Id == id);
 
             if (lead == null)
-                throw new Exception("Lead não encontrado.");
+                throw new KeyNotFoundException("Lead não encontrado.");
 
             if (lead.Status != dto.Status)
             {
@@ -76,7 +76,8 @@ namespace Lead2Buy.API.Services.Implementations
                 };
                 _db.Interactions.Add(interaction);
 
-                if (dto.Status == LeadStatus.Venda)
+                if (dto.Status == LeadStatus.Venda &&
+                    !await _db.ConvertedClients.AnyAsync(c => c.LeadId == lead.Id))
                 {
                     var convertedClient = new ConvertedClient
                     {
@@ -90,8 +91,10 @@ namespace Lead2Buy.API.Services.Implementations
                 }
             }
 
-            lead.Name = dto.Name;
-            lead.Phone = dto.Phone;
+            if (!string.IsNullOrWhiteSpace(dto.Name))
+                lead.Name = dto.Name;
+            if (!string.IsNullOrWhiteSpace(dto.Phone))
+                lead.Phone = dto.Phone;
             lead.Email = dto.Email;
             lead.Company = dto.Company;
             lead.Gender = dto.Gender;
@@ -190,8 +193,8 @@ namespace Lead2Buy.API.Services.Implementations
                     Company = l.Company,
                     Phone = l.Phone,
                     Email = l.Email,
-                    SourceName = l.Source.Name,
-                    ResponsibleName = l.ResponsibleUser.FullName,
+                    SourceName = l.Source != null ? l.Source.Name : null,
+                    ResponsibleName = l.ResponsibleUser != null ? l.ResponsibleUser.FullName : null,
                     Status = l.Status,
                     Temperature = l.Temperature,
                     CreatedAt = l.CreatedAt,

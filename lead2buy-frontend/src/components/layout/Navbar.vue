@@ -16,12 +16,17 @@
 
       <ThemeToggle />
 
+      <span v-if="authStore.user?.fullName" class="user-badge">
+        {{ authStore.user.fullName }}
+      </span>
+
       <button class="navbar-user" @click="logout">Sair</button>
     </div>
   </header>
 </template>
 
 <script setup>
+import { computed } from 'vue'
 import { useAuthStore } from '@/stores/authStore'
 import ThemeToggle from '@/components/ui/ThemeToggle.vue'
 import AppLogo from '@/components/base/AppLogo.vue'
@@ -30,7 +35,7 @@ import { useNotificationStore } from '@/stores/notificationStore'
 const authStore = useAuthStore()
 const notifStore = useNotificationStore()
 
-const unread = notifStore.unread
+const unread = computed(() => notifStore.unread)
 
 function logout() {
   authStore.logout()
@@ -104,5 +109,11 @@ function logout() {
   padding: 0.35rem 0.7rem;
   border-radius: 6px;
   font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.user-badge {
+  font-size: 0.85rem;
+  color: var(--text-color-muted);
 }
 </style>

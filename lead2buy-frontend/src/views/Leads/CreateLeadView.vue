@@ -1,5 +1,6 @@
 <template>
-  <div class="create-lead-view">
+  <DefaultLayout>
+    <div class="create-lead-view">
     <h1>Novo Lead</h1>
     <div class="steps-container">
       <div class="step" :class="{ active: step === 1 }">
@@ -17,11 +18,13 @@
       <CreateLeadClassification v-if="step === 2" @finish="finish" />
     </div>
   </div>
+  </DefaultLayout>
 </template>
 
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import DefaultLayout from '@/layouts/DefaultLayout.vue'
 import { useLeadStore } from '@/stores/leadStore'
 import { notifySuccess, notifyError } from '@/utils/toast'
 import CreateLeadData from './Create/CreateLeadData.vue'

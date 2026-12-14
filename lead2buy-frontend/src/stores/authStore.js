@@ -37,7 +37,14 @@ export const useAuthStore = defineStore('auth', () => {
 
   function can(requiredRole) {
     if (!role.value) return false
-    return hierarchy.indexOf(role.value) >= hierarchy.indexOf(requiredRole)
+    const roleMap = {
+      vendedor: 'User',
+      user: 'User',
+      gestor: 'Admin',
+      admin: 'Admin',
+    }
+    const normalizedReq = roleMap[String(requiredRole).toLowerCase()] || requiredRole
+    return hierarchy.indexOf(role.value) >= hierarchy.indexOf(normalizedReq)
   }
 
   // ============================
@@ -62,11 +69,24 @@ export const useAuthStore = defineStore('auth', () => {
   // ============================
   // LOGIN
   // ============================
+  function normalizeUser(data) {
+    if (data?.user) return data.user
+    return {
+      id: data?.userId || data?.id,
+      userId: data?.userId || data?.id,
+      companyId: data?.companyId,
+      fullName: data?.fullName,
+      companyName: data?.companyName,
+      email: data?.email,
+      role: data?.role,
+    }
+  }
+
   async function login(credentials) {
     loading.value = true
     try {
       const { data } = await apiService.login(credentials)
-      setSession(data.token, data.user)
+      setSession(data.token, normalizeUser(data))
     } finally {
       loading.value = false
     }
@@ -84,20 +104,20 @@ export const useAuthStore = defineStore('auth', () => {
   // ============================
   async function checkAuth() {
     const storedToken = localStorage.getItem('token')
-    const storedUser = localStorage.getItem('user')
 
-    if (!storedToken || !storedUser) {
+    if (!storedToken) {
       clearSession()
       return
     }
 
     try {
       const { data } = await apiService.me()
+      const normalized = normalizeUser(data)
 
       token.value = storedToken
-      user.value = data
+      user.value = normalized
 
-      localStorage.setItem('user', JSON.stringify(data))
+      localStorage.setItem('user', JSON.stringify(normalized))
     } catch {
       clearSession()
     }

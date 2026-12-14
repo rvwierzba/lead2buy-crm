@@ -36,7 +36,7 @@ import LeadEditModal from '@/components/leads/LeadEditModal.vue'
 
 const props = defineProps({
   title: String,
-  status: String,
+  status: [String, Number],
   leads: Array,
 })
 
@@ -57,7 +57,7 @@ async function onChange(evt) {
   const lead = evt?.added?.element
   if (!lead) return
 
-  await leadStore.updateLead(lead.id, { status: props.status })
+  await leadStore.updateLeadStatus(lead.id, Number(props.status))
 }
 
 function openEditModal(lead) {

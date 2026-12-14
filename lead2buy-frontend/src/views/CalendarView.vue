@@ -20,7 +20,7 @@
       @select-event="openEditModal"
     />
 
-    <Modal v-if="modalOpen" @close="closeModal">
+    <BaseModal v-if="modalOpen" :title="selectedEvent ? 'Editar Evento' : 'Novo Evento'" @close="closeModal">
       <CalendarEventModal
         :event="selectedEvent"
         :date="selectedDate"
@@ -28,7 +28,7 @@
         @saved="onSaved"
         @deleted="onDeleted"
       />
-    </Modal>
+    </BaseModal>
   </DefaultLayout>
 </template>
 
@@ -38,7 +38,7 @@ import { useRoute } from 'vue-router'
 import DefaultLayout from '@/layouts/DefaultLayout.vue'
 import CalendarGrid from '@/components/calendar/CalendarGrid.vue'
 import CalendarEventModal from '@/components/calendar/CalendarEventModal.vue'
-import Modal from '@/components/ui/Modal.vue'
+import BaseModal from '@/components/base/BaseModal.vue'
 import { useCalendarStore } from '@/stores/calendarStore'
 
 const calendar = useCalendarStore()

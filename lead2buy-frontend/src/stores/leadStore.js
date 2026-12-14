@@ -73,6 +73,20 @@ export const useLeadStore = defineStore('leads', () => {
     }
   }
 
+  async function updateLeadStatus(id, status) {
+    try {
+      const { data } = await apiClient.patch(`/leads/${id}/status`, { status })
+      const idx = leads.value.findIndex((l) => l.id === id)
+      if (idx !== -1) leads.value[idx] = data
+      if (selectedLead.value?.id === id) selectedLead.value = data
+      return data
+    } catch (err) {
+      console.error('Erro ao atualizar status do lead:', err)
+      error.value = 'Não foi possível atualizar o status do lead.'
+      throw err
+    }
+  }
+
   async function deleteLead(id) {
     loading.value = true
     error.value = null
@@ -95,7 +109,9 @@ export const useLeadStore = defineStore('leads', () => {
     registerSignalREvents._registered = true
 
     signalRService.on('LeadCreated', (lead) => {
-      leads.value.push(lead)
+      if (!leads.value.some((l) => l.id === lead.id)) {
+        leads.value.push(lead)
+      }
     })
 
     signalRService.on('LeadUpdated', (lead) => {
@@ -124,6 +140,7 @@ export const useLeadStore = defineStore('leads', () => {
     fetchLeadById,
     createLead,
     updateLead,
+    updateLeadStatus,
     deleteLead,
   }
 })

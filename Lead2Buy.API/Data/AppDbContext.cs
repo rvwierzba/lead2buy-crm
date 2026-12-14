@@ -25,6 +25,13 @@ namespace Lead2Buy.API.Data
         public DbSet<Company> Companies { get; set; } = null!;
         public DbSet<Goal> Goals => Set<Goal>();
         public DbSet<PasswordResetToken> PasswordResetTokens { get; set; }
+        public DbSet<NetworkContact> NetworkContacts => Set<NetworkContact>();
+        public DbSet<Proposal> Proposals => Set<Proposal>();
+        public DbSet<LeadFile> LeadFiles => Set<LeadFile>();
+        public DbSet<NotificationItem> Notifications => Set<NotificationItem>();
+        public DbSet<UserPreference> UserPreferences => Set<UserPreference>();
+        public DbSet<ChatConversation> ChatConversations => Set<ChatConversation>();
+        public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

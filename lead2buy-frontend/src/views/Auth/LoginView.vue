@@ -21,6 +21,18 @@
       </p>
 
       <p v-if="error" class="error">{{ error }}</p>
+
+      <div class="demo-box">
+        <span class="demo-title">Acesso rápido (Demo)</span>
+        <div class="demo-actions">
+          <button type="button" class="demo-btn" @click="fillDemo('admin@lead2buy.com', 'Admin@123')">
+            Admin Demo
+          </button>
+          <button type="button" class="demo-btn" @click="fillDemo('carlos@lead2buy.com', 'User@123')">
+            Vendedor Demo
+          </button>
+        </div>
+      </div>
     </form>
   </AuthLayout>
 </template>
@@ -44,6 +56,11 @@ const loading = computed(() => authStore.loading)
 watch([email, password], () => {
   error.value = null
 })
+
+function fillDemo(demoEmail, demoPassword) {
+  email.value = demoEmail
+  password.value = demoPassword
+}
 
 async function submit() {
   error.value = null
@@ -96,5 +113,41 @@ async function submit() {
 .error {
   margin-top: 0.5rem;
   color: red;
+}
+
+.demo-box {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--ui-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.demo-title {
+  font-size: 0.8rem;
+  color: var(--text-color-muted);
+  text-align: center;
+}
+
+.demo-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.demo-btn {
+  flex: 1;
+  background: transparent;
+  color: var(--text-color);
+  border: 1px solid var(--ui-border);
+  padding: 0.45rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.demo-btn:hover {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
 }
 </style>

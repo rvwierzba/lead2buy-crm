@@ -30,3 +30,9 @@ packages/
 
 # Gemini CLI
 .gemini/
+
+# Local SQLite demo database & uploads
+*.db
+*.db-shm
+*.db-wal
+Lead2Buy.API/uploads/

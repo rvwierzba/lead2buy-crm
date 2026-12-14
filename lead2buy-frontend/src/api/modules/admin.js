@@ -17,12 +17,12 @@ export const adminApi = {
   },
 
   getUsers() {
-    return apiClient.get('/user')
+    return apiClient.get('/users')
   },
   deleteUser(id) {
-    return apiClient.delete(`/user/${id}`)
+    return apiClient.delete(`/users/${id}`)
   },
   createAdmin(data) {
-    return apiClient.post('/user/create-admin', data)
+    return apiClient.post('/auth/register-admin', data)
   },
 }

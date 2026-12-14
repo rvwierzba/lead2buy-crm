@@ -3,13 +3,17 @@
     <h2>Funil de Vendas</h2>
 
     <div class="kanban">
-      <FunnelColumn title="Novos" status="novo" :leads="filter('novo')" />
+      <FunnelColumn title="Novo" :status="0" :leads="filter(0)" />
 
-      <FunnelColumn title="Em andamento" status="em_andamento" :leads="filter('em_andamento')" />
+      <FunnelColumn title="Contato" :status="1" :leads="filter(1)" />
 
-      <FunnelColumn title="Convertidos" status="convertido" :leads="filter('convertido')" />
+      <FunnelColumn title="Oportunidade" :status="2" :leads="filter(2)" />
 
-      <FunnelColumn title="Perdidos" status="perdido" :leads="filter('perdido')" />
+      <FunnelColumn title="Follow-Up" :status="3" :leads="filter(3)" />
+
+      <FunnelColumn title="Venda" :status="4" :leads="filter(4)" />
+
+      <FunnelColumn title="Perdido" :status="5" :leads="filter(5)" />
     </div>
   </DefaultLayout>
 </template>
@@ -27,14 +31,14 @@ onMounted(() => {
 })
 
 function filter(status) {
-  return leadStore.leads.filter((l) => l.status === status)
+  return leadStore.leads.filter((l) => Number(l.status) === Number(status))
 }
 </script>
 
 <style scoped>
 .kanban {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 1rem;
 }
 </style>

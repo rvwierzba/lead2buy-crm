@@ -9,6 +9,7 @@
       <RouterLink to="/" class="link" active-class="link-active">Dashboard</RouterLink>
       <RouterLink to="/leads" class="link" active-class="link-active">Leads</RouterLink>
       <RouterLink to="/funil" class="link" active-class="link-active">Funil</RouterLink>
+      <RouterLink to="/pipeline" class="link" active-class="link-active">Pipeline</RouterLink>
       <RouterLink to="/agenda" class="link" active-class="link-active">Agenda</RouterLink>
       <RouterLink to="/network" class="link" active-class="link-active">Network</RouterLink>
       <RouterLink to="/relatorios" class="link" active-class="link-active">Relatórios</RouterLink>
@@ -62,7 +63,14 @@
         <RouterLink to="/admin/create-admin" class="link" active-class="link-active">
           Criar Admin
         </RouterLink>
+
+        <RouterLink to="/configuracoes-empresa" class="link" active-class="link-active">
+          Empresa
+        </RouterLink>
       </template>
+
+      <div class="group-title">Conta</div>
+      <RouterLink to="/profile" class="link" active-class="link-active">Meu Perfil</RouterLink>
     </nav>
   </aside>
 </template>

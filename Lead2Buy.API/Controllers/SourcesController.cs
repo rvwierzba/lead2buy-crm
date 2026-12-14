@@ -7,6 +7,7 @@ namespace Lead2Buy.API.Controllers
 {
     [ApiController]
     [Route("api/sources")]
+    [Route("api/lead-sources")]
     public class SourcesController : ControllerBase
     {
         private readonly ISourceService _sources;

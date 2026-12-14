@@ -36,6 +36,12 @@ export const privateRoutes = [
     meta: { requiresAuth: true },
   },
   {
+    path: '/agenda',
+    name: 'calendar',
+    component: () => import('@/views/CalendarView.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
     path: '/network',
     name: 'network',
     component: () => import('@/views/Network/NetworkView.vue'),

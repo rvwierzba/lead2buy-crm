@@ -127,10 +127,10 @@ namespace Lead2Buy.API.Services.Implementations
                 .FirstOrDefaultAsync(u => u.Email == dto.Email);
 
             if (user == null)
-                throw new Exception("Credenciais inválidas.");
+                throw new UnauthorizedAccessException("Credenciais inválidas.");
 
             if (!BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash))
-                throw new Exception("Credenciais inválidas.");
+                throw new UnauthorizedAccessException("Credenciais inválidas.");
 
             return GenerateToken(user);
         }
@@ -171,9 +171,16 @@ namespace Lead2Buy.API.Services.Implementations
         // ============================================================
         private AuthResponseDto GenerateToken(User user)
         {
-            var jwtKey = _config["JWT_KEY"]!;
-            var jwtIssuer = _config["JWT_ISSUER"];
-            var jwtAudience = _config["JWT_AUDIENCE"];
+            var jwtKey = Environment.GetEnvironmentVariable("JWT_KEY")
+                ?? _config["JWT_KEY"]
+                ?? _config["Jwt:Key"]
+                ?? "Lead2Buy-Dev-Fallback-Secret-Key-Min-32-Chars!!";
+            var jwtIssuer = Environment.GetEnvironmentVariable("JWT_ISSUER")
+                ?? _config["JWT_ISSUER"]
+                ?? _config["Jwt:Issuer"];
+            var jwtAudience = Environment.GetEnvironmentVariable("JWT_AUDIENCE")
+                ?? _config["JWT_AUDIENCE"]
+                ?? _config["Jwt:Audience"];
 
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);

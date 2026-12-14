@@ -14,11 +14,15 @@
 
         <select v-model="status" @change="onFilter" class="input">
           <option value="">Todos</option>
-          <option value="novo">Novo</option>
-          <option value="em_andamento">Em andamento</option>
-          <option value="convertido">Convertido</option>
-          <option value="perdido">Perdido</option>
+          <option value="0">Novo</option>
+          <option value="1">Contato</option>
+          <option value="2">Oportunidade</option>
+          <option value="3">Follow-Up</option>
+          <option value="4">Venda</option>
+          <option value="5">Perdido</option>
         </select>
+
+        <button class="btn-small-outline" @click="exportCsv">Exportar CSV</button>
 
         <!-- ✅ Criar Lead → gestor ou admin -->
         <button class="btn" @click="goToCreate" v-can="'gestor'">+ Novo Lead</button>
@@ -75,6 +79,7 @@ import { ref, onMounted, h } from 'vue'
 import { useRouter } from 'vue-router'
 import { useLeadStore } from '@/stores/leadStore'
 import { useModalStore } from '@/stores/modalStore'
+import apiService from '@/services/apiService'
 import LeadEditModal from '@/components/leads/LeadEditModal.vue'
 import DefaultLayout from '@/layouts/DefaultLayout.vue'
 
@@ -102,7 +107,22 @@ function goToDetail(id) {
 }
 
 function goToCreate() {
-  router.push('/leads/create')
+  router.push('/leads/novo')
+}
+
+async function exportCsv() {
+  try {
+    const res = await apiService.exportLeads()
+    const url = window.URL.createObjectURL(new Blob([res.data]))
+    const link = document.createElement('a')
+    link.href = url
+    link.setAttribute('download', 'leads.csv')
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+  } catch (err) {
+    console.error('Erro ao exportar leads:', err)
+  }
 }
 
 /* ✅ Abrir modal de edição */
@@ -120,12 +140,20 @@ function formatDate(date) {
 
 function formatStatus(s) {
   const map = {
-    novo: 'Novo',
-    em_andamento: 'Em andamento',
-    convertido: 'Convertido',
-    perdido: 'Perdido',
+    0: 'Novo',
+    1: 'Contato',
+    2: 'Oportunidade',
+    3: 'Follow-Up',
+    4: 'Venda',
+    5: 'Perdido',
+    Novo: 'Novo',
+    Contato: 'Contato',
+    Oportunidade: 'Oportunidade',
+    FollowUp: 'Follow-Up',
+    Venda: 'Venda',
+    Perdido: 'Perdido',
   }
-  return map[s] || s
+  return map[s] ?? s
 }
 </script>
 
